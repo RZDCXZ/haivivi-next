@@ -11,6 +11,8 @@ env:
 
 jobs:
   clean:
+    # 跳过 Dependabot 的 PR（没有部署，无需清理）
+    if: github.actor != 'dependabot[bot]'
     runs-on: arc-runners-haivivi
     timeout-minutes: 30
 
