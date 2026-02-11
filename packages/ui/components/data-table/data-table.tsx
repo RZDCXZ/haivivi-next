@@ -198,8 +198,6 @@ export function DataTable<TData, TValue = unknown>({
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = useState({});
 
-  // FIX: useControl 在受控模式下会忽略 setPending 调用，导致 DataTableRefresh 无法触发遮罩
-  // const [pendingState, setPendingState] = useControl(false, pending, undefined);
   // metaPending: 由子组件（如 DataTableRefresh）通过 table.options.meta.setPending 控制
   // pending prop: 由外部（如 useDataTableSearch 的 URL transition）控制
   // 两者取 OR，任一为 true 都显示遮罩

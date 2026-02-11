@@ -90,7 +90,7 @@ export function DataTablePagination<TData>({
 
   return (
     <div className="flex items-center justify-between">
-      <div className="text-muted-foreground text-sm">
+      <div className="font-medium text-muted-foreground text-sm">
         共 {total} 条{selectedRows > 0 && `, ${selectedRows} 被选中`}
       </div>
       <div className="flex items-center gap-6">
@@ -103,7 +103,7 @@ export function DataTablePagination<TData>({
             }}
             value={`${size}`}
           >
-            <SelectTrigger className="!h-8 w-[80px] text-sm focus-visible:border-input focus-visible:ring-0">
+            <SelectTrigger className="!h-8 w-fit text-sm focus-visible:border-input focus-visible:ring-0">
               <SelectValue placeholder={`${size}`} />
             </SelectTrigger>
             <SelectContent side="top">
@@ -169,7 +169,9 @@ export function DataTablePagination<TData>({
                     isActive={pageNumber === currentPage}
                     onClick={(e: React.MouseEvent) => {
                       e.preventDefault();
-                      table.setPageIndex(pageNumber);
+                      if (pageNumber !== currentPage) {
+                        table.setPageIndex(pageNumber);
+                      }
                     }}
                     size="sm"
                   >
