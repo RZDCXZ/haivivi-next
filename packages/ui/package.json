@@ -64,7 +64,7 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@storybook/addon-onboarding": "^10.1.4",
-    "@storybook/addon-themes": "^10.1.4",
+    "@storybook/addon-themes": "^10.2.8",
     "@storybook/nextjs": "^10.1.4",
     "@storybook/react": "^10.1.4",
     "@tailwindcss/postcss": "^4.1.17",
