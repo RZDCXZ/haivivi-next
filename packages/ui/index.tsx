@@ -88,6 +88,7 @@ export * from "./components/shadcn/tooltip";
 export * from "./components/side-nav";
 export * from "./components/side-panel-dialog";
 export * from "./components/side-tabs";
+export * from "./components/truncatable";
 
 // ============================================
 // Hooks 统一导出
@@ -95,6 +96,7 @@ export * from "./components/side-tabs";
 
 export * from "./hooks/use-control";
 export * from "./hooks/use-mobile";
+export * from "./hooks/use-overflow-title";
 
 // ============================================
 // Lib 统一导出
