@@ -1,7 +1,7 @@
-import { database } from "@repo/database";
+import { listPages } from "@repo/services/haivivi";
 import { redirect } from "next/navigation";
 
-import { Header } from "../components/header";
+import { Header } from "@/components/header";
 
 type SearchPageProperties = {
   searchParams: Promise<{
@@ -22,21 +22,16 @@ export const generateMetadata = async ({
 
 const SearchPage = async ({ searchParams }: SearchPageProperties) => {
   const { q } = await searchParams;
-  const pages = await database.page.findMany({
-    where: {
-      name: {
-        contains: q,
-      },
-    },
-  });
 
   if (!q) {
     redirect("/");
   }
 
+  const pages = await listPages({ search: q });
+
   return (
     <>
-      <Header page="Search" pages={["Building Your Application"]} />
+      <Header />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <div className="grid auto-rows-min gap-4 md:grid-cols-3">
           {pages.map((page) => (

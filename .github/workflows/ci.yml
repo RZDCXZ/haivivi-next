@@ -19,7 +19,7 @@ env:
   CLUSTER_DIR: ~/Workspace/36node-cluster
   PLAYBOOK: playbooks/sites/haivivi/deploy.yaml
   HARBOR_DOMAIN: harbor.36node.com
-  HARBOR_PROJECT: haivivi
+  HARBOR_PROJECT: haivivi-next
 
   # =====================================================
   # Turbo 远程缓存配置
@@ -35,22 +35,37 @@ jobs:
     runs-on: arc-runners-haivivi
     timeout-minutes: 60
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: haivivi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     outputs:
       admin_image_tag: ${{ steps.meta-admin.outputs.version }}
       www_image_tag: ${{ steps.meta-www.outputs.version }}
 
     steps:
-      - name: Extract env from pr body
-        id: pr-env
-        uses: 36node/action-pr-env@v1.0.0
-        with:
-          text: '${{ github.event.pull_request.body }}'
-
       - name: Checkout
         uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+
+      - name: Extract env from pr body
+        id: pr-env
+        uses: ./.github/actions/pr-env
+        with:
+          text: '${{ github.event.pull_request.body }}'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -58,10 +73,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # ===========================================
+      # 构建 - 并行构建所有应用，利用 Turbo 缓存
+      # ===========================================
+      - name: Build
+        run: pnpm turbo build:ci --summarize
+        env:
+          NODE_ENV: production
+          BUILD_STANDALONE: 'true'
+
+      # ===========================================
       # 代码质量检查
       # ===========================================
       - name: Code check
-        run: pnpm check
+        run: pnpm check && pnpm typecheck
 
       # ===========================================
       # 测试 - 利用 Turbo 缓存，自动判断哪些需要测试
@@ -72,13 +96,25 @@ jobs:
           NODE_ENV: test
 
       # ===========================================
-      # 构建 - 并行构建所有应用，利用 Turbo 缓存
+      # E2E 测试 - 需要数据库和 dev server
       # ===========================================
-      - name: Build
-        run: pnpm turbo build:ci --summarize
+      - name: Setup database
+        run: pnpm db:setup
         env:
-          NODE_ENV: production
-          BUILD_STANDALONE: 'true'
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/haivivi_test
+
+      - name: E2E test
+        run: pnpm test:e2e
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/haivivi_test
+
+      - name: Upload E2E test report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: apps/admin/playwright-report/
+          retention-days: 30
 
       # ===========================================
       # Docker 构建准备（Dependabot 跳过）
@@ -124,6 +160,18 @@ jobs:
             type=semver,pattern={{version}}
             type=sha
 
+      - name: Docker meta for db
+        if: github.actor != 'dependabot[bot]'
+        id: meta-db
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.HARBOR_DOMAIN }}/${{ env.HARBOR_PROJECT }}/db
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=sha
+
       - name: Build and push images (parallel)
         if: github.actor != 'dependabot[bot]'
         uses: docker/bake-action@v6
@@ -134,6 +182,7 @@ jobs:
         env:
           ADMIN_TAGS: ${{ steps.meta-admin.outputs.tags }}
           WWW_TAGS: ${{ steps.meta-www.outputs.tags }}
+          DB_TAGS: ${{ steps.meta-db.outputs.tags }}
 
       # ===========================================
       # 构建结果摘要
@@ -147,6 +196,7 @@ jobs:
           echo "|------|----------|" >> $GITHUB_STEP_SUMMARY
           echo "| Admin | \`${{ env.HARBOR_DOMAIN }}/${{ env.HARBOR_PROJECT }}/admin:${{ steps.meta-admin.outputs.version }}\` |" >> $GITHUB_STEP_SUMMARY
           echo "| WWW | \`${{ env.HARBOR_DOMAIN }}/${{ env.HARBOR_PROJECT }}/www:${{ steps.meta-www.outputs.version }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| DB | \`${{ env.HARBOR_DOMAIN }}/${{ env.HARBOR_PROJECT }}/db:${{ steps.meta-db.outputs.version }}\` |" >> $GITHUB_STEP_SUMMARY
 
   # ===========================================
   # 部署到 stage（Dependabot 跳过）
@@ -162,6 +212,7 @@ jobs:
       deploy_name: ${{ steps.deploy-name.outputs.deploy_name }}
       admin_url: ${{ steps.deploy-urls.outputs.admin_url }}
       www_url: ${{ steps.deploy-urls.outputs.www_url }}
+      db_url: ${{ steps.deploy-urls.outputs.db_url }}
 
     steps:
       - name: Prepare SSH key
@@ -199,7 +250,7 @@ jobs:
             EXPORT_COMMANDS=$(echo '${{ toJson(env) }}' | jq -r 'to_entries | .[] | "export \(.key)=\(.value)"')
             eval "$EXPORT_COMMANDS"
             tag=$(echo sha-${{ github.sha }} | cut -c1-11)
-            ansible-playbook ${{ env.PLAYBOOK }} -e "haivivi_admin_tag=${tag} haivivi_www_tag=${tag} deploy=${{ steps.deploy-name.outputs.deploy_name }}"
+            ansible-playbook ${{ env.PLAYBOOK }} -e "haivivi_admin_tag=${tag} haivivi_www_tag=${tag} haivivi_db_tag=${tag} deploy=${{ steps.deploy-name.outputs.deploy_name }}"
           ENDSSH
 
           if [ $? -eq 0 ]; then
@@ -211,21 +262,21 @@ jobs:
 
           rm -f ~/.ssh/deploy_key
 
-      # 构建部署地址
+      # 构建部署地址（PR 和 UAT 都需要）
       - name: Build deploy URLs
         id: deploy-urls
-        if: ${{ github.event_name == 'pull_request' }}
         run: |
           DEPLOY_NAME="${{ steps.deploy-name.outputs.deploy_name }}"
           echo "admin_url=http://admin.haivivi-next-${DEPLOY_NAME}.36node.com" >> $GITHUB_OUTPUT
           echo "www_url=http://www.haivivi-next-${DEPLOY_NAME}.36node.com" >> $GITHUB_OUTPUT
+          echo "db_url=http://db.haivivi-next-${DEPLOY_NAME}.36node.com" >> $GITHUB_OUTPUT
 
   # ===========================================
-  # 通知 (PR comment + 飞书)
+  # 通知 (飞书 + PR comment)
   # ===========================================
   notify:
-    needs: [deploy]
-    if: ${{ github.event_name == 'pull_request' && needs.deploy.result == 'success' }}
+    needs: [test-and-build, deploy]
+    if: ${{ always() && github.actor != 'dependabot[bot]' && needs.test-and-build.result != 'cancelled' && needs.deploy.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -233,97 +284,60 @@ jobs:
       - name: Checkout (for local actions)
         uses: actions/checkout@v4
 
-      # 获取 PR comments 中的 feishu message_id（判断是否首次部署）
-      - name: Get Feishu message ID from PR comments
-        id: pr-comments
-        uses: ./.github/actions/pr-comment-data
+      # ===========================================
+      # 构建通知内容（PR 和 UAT 共用逻辑）
+      # ===========================================
+      - name: Build notification content
+        id: notify
+        uses: ./.github/actions/ci-notify-content
         with:
-          pattern: '<!-- feishu_message_id: ([\w-]+) -->'
+          build_result: ${{ needs.test-and-build.result }}
+          deploy_result: ${{ needs.deploy.result }}
+          deploy_urls: >-
+            [
+              {"name": "Admin", "url": "${{ needs.deploy.outputs.admin_url }}"},
+              {"name": "WWW", "url": "${{ needs.deploy.outputs.www_url }}"},
+              {"name": "DB", "url": "${{ needs.deploy.outputs.db_url }}"}
+            ]
+          run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
       # ===========================================
-      # 首次部署：创建飞书话题 + 发 PR comment
+      # UAT 通知（push to main → 飞书）
       # ===========================================
-
-      # 构建 PR 链接消息内容
-      - name: Build PR link content
-        if: ${{ steps.pr-comments.outputs.found == 'false' }}
-        id: pr-content
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: |
-          POST_CONTENT=$(jq -cn \
-            --arg pr_number "$PR_NUMBER" \
-            --arg pr_title "$PR_TITLE" \
-            --arg pr_url "$PR_URL" \
-            '{"zh_cn":{"content":[[{"tag":"a","text":"\($pr_title) #\($pr_number)","href":$pr_url}]]}}')
-          echo "content=$POST_CONTENT" >> $GITHUB_OUTPUT
-
-      # 首次部署：创建飞书话题
-      - name: Create Feishu thread (first deploy)
-        if: ${{ steps.pr-comments.outputs.found == 'false' }}
-        id: create-thread
+      - name: Send UAT notification
+        if: ${{ github.event_name == 'push' }}
         uses: ./.github/actions/feishu-send
         with:
           app_id: ${{ secrets.FEISHU_APP_ID }}
           app_secret: ${{ secrets.FEISHU_APP_SECRET }}
           chat_id: ${{ secrets.FEISHU_CHAT_ID }}
-          msg_type: post
-          content: ${{ steps.pr-content.outputs.content }}
-
-      # 首次部署：回复 PR body
-      - name: Reply Feishu thread with PR body (first deploy)
-        if: ${{ steps.pr-comments.outputs.found == 'false' }}
-        uses: ./.github/actions/feishu-reply
-        with:
-          app_id: ${{ secrets.FEISHU_APP_ID }}
-          app_secret: ${{ secrets.FEISHU_APP_SECRET }}
-          message_id: ${{ steps.create-thread.outputs.message_id }}
-          content: ${{ github.event.pull_request.body || '(无描述)' }}
-
-      # 首次部署：回复部署地址
-      - name: Reply Feishu thread with deploy URLs (first deploy)
-        if: ${{ steps.pr-comments.outputs.found == 'false' }}
-        uses: ./.github/actions/feishu-reply
-        with:
-          app_id: ${{ secrets.FEISHU_APP_ID }}
-          app_secret: ${{ secrets.FEISHU_APP_SECRET }}
-          message_id: ${{ steps.create-thread.outputs.message_id }}
-          content: |
-            ✅ 部署成功 (${{ needs.deploy.outputs.deploy_name }})
-
-            📍 访问地址:
-            - Admin: ${{ needs.deploy.outputs.admin_url }}
-            - WWW: ${{ needs.deploy.outputs.www_url }}
-
-      # 首次部署：发 PR comment（保存 message_id + 部署地址）
-      - name: Comment PR with deploy URLs (first deploy)
-        if: ${{ steps.pr-comments.outputs.found == 'false' }}
-        uses: thollander/actions-comment-pull-request@v3
-        with:
-          message: |
-            <!-- feishu_message_id: ${{ steps.create-thread.outputs.message_id }} -->
-            ## 🚀 部署成功
-
-            | 应用 | 地址 |
-            |------|------|
-            | Admin | ${{ needs.deploy.outputs.admin_url }} |
-            | WWW | ${{ needs.deploy.outputs.www_url }} |
-
-            📢 已在飞书群创建话题，后续更新将在该话题中通知。
-          comment-tag: deploy-urls
-          reactions: rocket
+          msg_type: text
+          content: ${{ steps.notify.outputs.content }}
 
       # ===========================================
-      # 后续部署：飞书回复重新部署通知
+      # PR 通知（飞书话题回复 + PR comment）
       # ===========================================
-      - name: Reply Feishu thread with redeploy notice
-        if: ${{ steps.pr-comments.outputs.found == 'true' }}
+      - name: Get Feishu message ID from PR comments
+        if: ${{ github.event_name == 'pull_request' }}
+        id: pr-comments
+        uses: ./.github/actions/pr-comment-data
+        with:
+          pattern: '<!-- feishu_message_id: ([\w-]+) -->'
+
+      - name: Reply Feishu thread
+        if: ${{ github.event_name == 'pull_request' && steps.pr-comments.outputs.found == 'true' }}
         uses: ./.github/actions/feishu-reply
         with:
           app_id: ${{ secrets.FEISHU_APP_ID }}
           app_secret: ${{ secrets.FEISHU_APP_SECRET }}
           message_id: ${{ steps.pr-comments.outputs.value }}
-          content: |
-            🔄 应用已重新部署 (${{ needs.deploy.outputs.deploy_name }})
+          content: ${{ steps.notify.outputs.content }}
+
+      - name: Comment PR
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: thollander/actions-comment-pull-request@v3
+        with:
+          message: |
+            <!-- feishu_message_id: ${{ steps.pr-comments.outputs.value }} -->
+            ${{ steps.notify.outputs.content }}
+          comment-tag: deploy-urls

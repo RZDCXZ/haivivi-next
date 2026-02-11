@@ -1,0 +1,34 @@
+name: 'PR Env'
+description: '从 PR body 中提取 +env:KEY=VALUE 格式的环境变量'
+
+inputs:
+  text:
+    description: 'PR body 文本'
+    required: true
+
+outputs:
+  env:
+    description: '提取到的环境变量（JSON 格式）'
+    value: ${{ steps.extract.outputs.env }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Extract env from PR body
+      id: extract
+      shell: bash
+      env:
+        TEXT: ${{ inputs.text }}
+      run: |
+        # 提取 +env:KEY=VALUE 并导出为环境变量
+        ENV_JSON="{}"
+        while IFS= read -r line; do
+          if [[ "$line" =~ \+env:(.+)=(.+) ]]; then
+            KEY="${BASH_REMATCH[1]}"
+            VALUE="${BASH_REMATCH[2]}"
+            echo "${KEY}=${VALUE}" >> $GITHUB_ENV
+            ENV_JSON=$(echo "$ENV_JSON" | jq -c --arg k "$KEY" --arg v "$VALUE" '. + {($k): $v}')
+          fi
+        done <<< "$TEXT"
+
+        echo "env=$ENV_JSON" >> $GITHUB_OUTPUT

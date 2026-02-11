@@ -1,4 +1,4 @@
-import { Button } from "@repo/design/components/ui/button";
+import { Button } from "@repo/ui";
 import { Check, Minus, MoveRight, PhoneCall } from "lucide-react";
 import Link from "next/link";
 

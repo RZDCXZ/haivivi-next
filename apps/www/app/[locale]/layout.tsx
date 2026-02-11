@@ -1,6 +1,5 @@
-import { DesignSystemProvider } from "@repo/design";
-import { fonts } from "@repo/design/lib/fonts";
-import { cn } from "@repo/design/lib/utils";
+import { cn, DesignSystemProvider } from "@repo/ui";
+import { fonts } from "@repo/ui/lib/fonts";
 import type { ReactNode } from "react";
 
 import { defaultLocale, getDictionary } from "@/i18n";

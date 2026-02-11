@@ -1,4 +1,4 @@
-import { capitalize } from "@repo/design/lib/utils";
+import { capitalize } from "@repo/ui";
 import type { ReactNode } from "react";
 
 type SidebarProperties = {

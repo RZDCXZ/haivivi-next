@@ -5,7 +5,7 @@ import {
   type CarouselApi,
   CarouselContent,
   CarouselItem,
-} from "@repo/design/components/ui/carousel";
+} from "@repo/ui";
 import { useEffect, useState } from "react";
 
 import type { Dictionary } from "@/i18n";

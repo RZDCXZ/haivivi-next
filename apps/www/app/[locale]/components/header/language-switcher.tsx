@@ -1,12 +1,12 @@
 "use client";
 
-import { Button } from "@repo/design/components/ui/button";
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@repo/design/components/ui/dropdown-menu";
+} from "@repo/ui";
 import { Languages } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 

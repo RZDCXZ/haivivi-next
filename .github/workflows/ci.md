@@ -7,6 +7,7 @@
 | Workflow | 触发时机 | 功能 |
 |----------|---------|------|
 | `ci.yml` | push main / PR | 测试、构建、部署、通知 |
+| `pr-feishu-thread.yml` | PR opened | 在飞书群创建话题并关联 PR |
 | `pr-clean.yml` | PR closed | 清理 PR 部署环境 |
 | `issue-link.yml` | PR opened/edited | 验证 PR 包含 ticket 链接 |
 | `semantic-pr-title.yml` | PR opened/edited | 验证 PR 标题符合语义化规范 |
@@ -19,6 +20,7 @@
 
 - **快速**：充分利用 Turbo 缓存，Docker 镜像并行构建
 - **智能**：根据代码变化自动判断哪些需要测试和构建
+- **全面**：在构建阶段完成单元测试和 E2E 测试，提前发现问题
 - **自动部署**：构建成功后自动部署到对应环境
 - **话题通知**：在飞书群创建话题，集中讨论 PR 相关信息
 
@@ -30,14 +32,19 @@
 │  ┌─────────────────────────────────────────────────────────┐│
 │  │ Checkout + pnpm install                                 ││
 │  │          ↓                                              ││
-│  │ Code check (Biome)                                      ││
-│  │          ↓                                              ││
-│  │ turbo test (自动判断哪些需要测试)                        ││
-│  │          ↓                                              ││
 │  │ turbo build:ci --summarize (并行构建)                   ││
 │  │          ↓                                              ││
-│  │ Docker Buildx Bake (并行构建 admin + www 镜像)          ││
+│  │ Code check (Biome + typecheck)                          ││
+│  │          ↓                                              ││
+│  │ turbo test (单元测试)                                   ││
+│  │          ↓                                              ││
+│  │ db:setup (PostgreSQL 迁移 + mock seed)                  ││
+│  │          ↓                                              ││
+│  │ E2E test (Playwright，自动启动 dev server)              ││
+│  │          ↓                                              ││
+│  │ Docker Buildx Bake (并行构建 admin + www + db 镜像)     ││
 │  └─────────────────────────────────────────────────────────┘│
+│  [services: PostgreSQL 16]                                   │
 └─────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────┐
@@ -49,15 +56,21 @@
 └─────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────┐
-│  notify job (仅 PR)                                         │
+│  notify job                                                 │
 │  ┌─────────────────────────────────────────────────────────┐│
-│  │ 首次部署:                                               ││
-│  │   - 飞书创建话题 (PR title 作为标题)                     ││
-│  │   - 飞书回复 PR body                                    ││
-│  │   - 飞书回复部署地址                                    ││
-│  │   - PR comment 保存 message_id + 部署地址               ││
-│  │ 后续部署:                                               ││
-│  │   - 飞书回复重新部署通知                                 ││
+│  │ 构建通知内容（成功→部署地址 / 失败→Actions 链接）       ││
+│  │          ↓                                              ││
+│  │ UAT (push main): 飞书群发消息                           ││
+│  │ PR: 飞书话题回复 + 更新 PR comment                      ││
+│  └─────────────────────────────────────────────────────────┘│
+└─────────────────────────────────────────────────────────────┘
+
+独立 workflow:
+┌─────────────────────────────────────────────────────────────┐
+│  pr-feishu-thread (仅 PR opened 时执行一次)                  │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │ 飞书创建话题 (PR title) → 回复 PR body                  ││
+│  │ PR comment 保存 feishu_message_id                       ││
 │  └─────────────────────────────────────────────────────────┘│
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -68,7 +81,11 @@
 
 测试、构建、发版镜像，合并在一个 Job 中避免重复拉取代码和安装依赖。
 
-**Docker 并行构建**：使用 Docker Buildx Bake 同时构建 admin 和 www 镜像，配置文件为 `docker-bake.hcl`。
+**PostgreSQL Service**：Job 中启动 PostgreSQL 16 容器，供 E2E 测试使用。数据库通过 `pnpm db:setup` 完成迁移和 mock 数据填充。
+
+**E2E 测试**：使用 Playwright 运行端到端测试。Playwright 会自动启动 dev server（`pnpm dev`），在本地 `localhost:3000` 上运行测试。测试报告上传为 Artifact 保留 30 天。
+
+**Docker 并行构建**：使用 Docker Buildx Bake 同时构建 admin、www 和 db 镜像，配置文件为 `docker-bake.hcl`。
 
 #### deploy
 
@@ -85,10 +102,54 @@
 
 #### notify
 
-PR 场景下的通知：
-- **首次部署**：在飞书群创建话题，发送 PR 信息和部署地址
-- **后续部署**：在话题内回复重新部署通知
-- 使用 PR comment 存储 `feishu_message_id` 用于后续回复
+通知（仅非 Dependabot 触发时执行），消息内容统一格式：
+- **成功**：各阶段状态图标 + 部署地址
+- **失败**：各阶段状态图标 + Actions run 详情链接
+
+通知渠道：
+- **push main**：飞书群发送 UAT 通知
+- **PR**：飞书话题回复 + 更新 PR comment（内容一致）
+
+### PR Feishu Thread Workflow (pr-feishu-thread.yml)
+
+PR 首次创建时独立执行一次：
+1. 在飞书群创建话题（以 PR title 为标题）
+2. 在话题内回复 PR body
+3. 在 PR comment 中保存 `feishu_message_id`，供后续 CI notify 回复使用
+
+---
+
+## 本地开发
+
+### 数据库初始化
+
+```bash
+# 一键初始化：迁移 + 填充 mock 数据
+pnpm db:setup
+```
+
+### E2E 测试
+
+```bash
+# 本地运行（自动启动 dev server）
+pnpm test:e2e
+
+# 针对已部署环境手动测试
+ADMIN_URL=https://admin.haivivi-next-uat.36node.com pnpm test:e2e
+
+# 查看测试报告
+pnpm test:report
+```
+
+### 代码检查
+
+```bash
+# 手动运行
+pnpm check
+
+# 每次 commit 前自动运行（通过 husky pre-commit hook）
+git commit -m "feat: xxx"  # 自动触发 pnpm check
+```
 
 ---
 
@@ -133,7 +194,7 @@ PR 场景下的通知：
 - uses: ./.github/actions/pr-comment-data
   id: extract
   with:
-    pattern: '<!-- feishu_message_id: ([\\w-]+) -->'
+    pattern: '<!-- feishu_message_id: ([\w-]+) -->'
 # 输出: value, found
 ```
 
@@ -143,29 +204,39 @@ PR 场景下的通知：
 
 ### 1. Test 和 Build 放在同一个 Job
 
-避免重复拉取代码和安装依赖，节省时间。
+避免重复拉取代码和安装依赖，节省时间。E2E 测试也在此阶段完成，利用 PostgreSQL service container 提供数据库环境。
 
-### 2. 使用 Turbo 自动判断构建范围
+### 2. E2E 测试在构建阶段运行
+
+E2E 测试不再依赖部署环境，而是在 CI 中启动本地 dev server + PostgreSQL 完成：
+- 更快的反馈：不需要等待部署完成
+- 更稳定：不受网络和部署环境影响
+- 仍可通过 `ADMIN_URL` 环境变量手动测试已部署环境
+
+### 3. 使用 Turbo 自动判断构建范围
 
 不使用 paths-filter，直接依赖 Turbo 的依赖图分析和缓存机制：
 - Turbo 会根据文件内容哈希判断是否需要重新构建
 - 缓存命中时秒级完成
 - 逻辑简单，维护成本低
 
-### 3. Docker Buildx Bake 并行构建
+### 4. Docker Buildx Bake 并行构建
 
-使用 `docker-bake.hcl` 配置文件，同时构建 admin 和 www 镜像：
+使用 `docker-bake.hcl` 配置文件，同时构建 admin、www 和 db 镜像：
 - 并行构建，节省约 30-50% 时间
 - 统一配置管理
 
-### 4. 飞书话题通知
+### 5. 飞书话题与 CI 通知分离
 
-使用飞书 Open API（不是 Webhook）实现话题功能：
-- 首次部署创建话题
-- 后续更新在话题内回复
-- 通过 `reply_in_thread: true` 确保在话题内
+飞书话题创建独立为 `pr-feishu-thread.yml`，仅在 PR opened 时执行一次：
+- 避免 CI 每次运行都判断是否首次
+- 话题创建和 CI 流程解耦
 
-### 5. 通知独立为单独 Job
+CI 的 notify job 只负责回复话题和更新 PR comment，消息格式统一：
+- 成功时展示部署地址，失败时展示 Actions 详情链接
+- 飞书回复和 PR comment 内容一致
+
+### 6. 通知独立为单独 Job
 
 notify job 独立运行在 `ubuntu-latest`，与构建/部署解耦：
 - 不占用 self-hosted runner 资源
@@ -218,8 +289,9 @@ TURBO_TEAM: haivivi
 
 ## 镜像产物
 
-- `harbor.36node.com/haivivi/admin:sha-xxx`
-- `harbor.36node.com/haivivi/www:sha-xxx`
+- `harbor.36node.com/haivivi-next/admin:sha-xxx`
+- `harbor.36node.com/haivivi-next/www:sha-xxx`
+- `harbor.36node.com/haivivi-next/db:sha-xxx`
 
 ---
 
@@ -228,3 +300,4 @@ TURBO_TEAM: haivivi
 PR 部署地址格式：
 - Admin: `http://admin.haivivi-next-pr-<number>.36node.com`
 - WWW: `http://www.haivivi-next-pr-<number>.36node.com`
+- DB: `http://db.haivivi-next-pr-<number>.36node.com`

@@ -3,8 +3,8 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@repo/design/components/ui/accordion";
-import { Button } from "@repo/design/components/ui/button";
+  Button,
+} from "@repo/ui";
 import { PhoneCall } from "lucide-react";
 import Link from "next/link";
 

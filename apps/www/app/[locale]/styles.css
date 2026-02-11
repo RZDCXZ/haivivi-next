@@ -1,4 +1,7 @@
-@import "@repo/design/styles/globals.css";
+@import "@repo/ui/styles/globals.css";
+
+/* 扫描 www 应用的源文件，确保任意值类能被编译 */
+@source "../../**/*.{ts,tsx}";
 
 .shiki {
   background-color: var(--shiki-light-bg);

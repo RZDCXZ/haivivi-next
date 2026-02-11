@@ -4,13 +4,11 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@repo/design/components/ui/avatar";
-import {
   Carousel,
   type CarouselApi,
   CarouselContent,
   CarouselItem,
-} from "@repo/design/components/ui/carousel";
+} from "@repo/ui";
 import { User } from "lucide-react";
 import { useEffect, useState } from "react";
 

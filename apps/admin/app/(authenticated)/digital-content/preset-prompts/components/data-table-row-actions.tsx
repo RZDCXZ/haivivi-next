@@ -1,0 +1,64 @@
+"use client";
+
+import type { PresetPrompt } from "@repo/services/haivivi";
+import {
+  Button,
+  confirm,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@repo/ui";
+import type { Row } from "@tanstack/react-table";
+import { MoreHorizontalIcon } from "lucide-react";
+import { toast } from "sonner";
+
+import { deletePrompt } from "../actions";
+
+type DataTableRowActionsProps = {
+  row: Row<PresetPrompt>;
+};
+
+export function DataTableRowActions({ row }: DataTableRowActionsProps) {
+  const prompt = row.original;
+
+  const handleDelete = async () => {
+    const confirmed = await confirm({
+      title: "确认删除",
+      description: "确定要删除此预设提示词吗？此操作无法撤销。",
+      confirmText: "删除",
+      cancelText: "取消",
+      variant: "destructive",
+    });
+
+    if (confirmed) {
+      const result = await deletePrompt(prompt.id);
+      if (result.success) {
+        toast.success("删除成功");
+      } else {
+        toast.error(result.error || "删除失败");
+      }
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          className="h-8 w-8 data-[state=open]:bg-muted"
+          size="icon"
+          variant="ghost"
+        >
+          <MoreHorizontalIcon className="size-4" />
+          <span className="sr-only">打开菜单</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuItem>编辑</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleDelete} variant="destructive">
+          删除
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

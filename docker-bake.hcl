@@ -6,9 +6,13 @@ variable "WWW_TAGS" {
   default = ""
 }
 
+variable "DB_TAGS" {
+  default = ""
+}
+
 # 默认构建所有目标
 group "default" {
-  targets = ["admin", "www"]
+  targets = ["admin", "www", "db"]
 }
 
 target "admin" {
@@ -21,4 +25,10 @@ target "www" {
   context    = "."
   dockerfile = "apps/www/Dockerfile"
   tags       = WWW_TAGS != "" ? split("\n", trimspace(WWW_TAGS)) : []
+}
+
+target "db" {
+  context    = "."
+  dockerfile = "packages/db/Dockerfile"
+  tags       = DB_TAGS != "" ? split("\n", trimspace(DB_TAGS)) : []
 }

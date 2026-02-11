@@ -2,32 +2,6 @@
 
 基于 [next-forge](https://github.com/haydenbleasel/next-forge) 构建的 Monorepo 项目。
 
-## 项目结构
-
-```
-.
-├── apps/
-│   ├── admin/          # 管理后台应用
-│   └── www/            # 营销网站（支持国际化）
-├── packages/
-│   ├── database/       # 数据库（Prisma ORM）
-│   ├── design/         # UI 组件库（shadcn/ui + Storybook）
-│   ├── i18n/           # 国际化工具
-│   ├── next-config/    # Next.js 共享配置
-│   ├── seo/            # SEO 元数据与 JSON-LD
-│   └── typescript-config/  # TypeScript 共享配置
-└── turbo/
-    └── generators/     # Turborepo 代码生成器
-```
-
-## 技术栈
-
-- **框架**: Next.js 15 (App Router)
-- **包管理**: pnpm + Turborepo
-- **UI**: Tailwind CSS + shadcn/ui
-- **数据库**: Prisma
-- **国际化**: 支持中文、英文、德语、法语、西班牙语、葡萄牙语
-
 ## 快速开始
 
 ### 环境要求
@@ -36,22 +10,19 @@
 - [pnpm](https://pnpm.io) 10.x
 - [Docker](https://www.docker.com/)（用于本地数据库）
 
-### 启动本地数据库等服务
-
-项目使用 Docker Compose 管理依赖的服务，包括 PostgreSQL 数据库等。
+### 1. 安装依赖
 
 ```bash
-# 启动数据库
-docker compose up -d
-
-# 查看数据库状态
-docker compose ps
-
-# 停止数据库
-docker compose down
+pnpm install
 ```
 
-Postgresql 数据库连接信息：
+### 2. 启动本地数据库
+
+```bash
+docker compose up -d
+```
+
+数据库连接信息：
 
 | 参数 | 值 |
 |------|------|
@@ -61,155 +32,183 @@ Postgresql 数据库连接信息：
 | User | postgres |
 | Password | 123456 |
 
-### 安装依赖
+### 3. 初始化数据库
+
+一键完成迁移 + 填充 mock 数据：
 
 ```bash
-pnpm install
+pnpm db:setup
 ```
 
-### 开发
+> 等价于 `pnpm db:migrate`（生成 Prisma Client → 应用迁移）+ `DB_SEED_MOCK=true pnpm db:seed`（填充 mock 数据）。
+
+### 4. 启动开发服务
 
 ```bash
-# 启动所有应用
 pnpm dev
-
-# 启动数据库管理界面
-pnpm db:studio
-
-# 启动 Storybook
-pnpm storybook
 ```
 
-### 构建
+该命令同时启动所有服务：
+
+| 应用 | 地址 |
+|------|------|
+| Admin 管理后台 | http://localhost:3000 |
+| WWW 营销网站 | http://localhost:3003 |
+| Prisma Studio | http://localhost:5555 |
+
+也可以单独启动某个应用：
 
 ```bash
-pnpm build
+pnpm --filter @haivivi/admin dev
+pnpm --filter @haivivi/www dev
 ```
 
-### 代码检查
+## 项目结构
+
+```
+.
+├── apps/
+│   ├── admin/              # 管理后台应用 (Next.js :3000)
+│   ├── api/               # 公开 API 服务 (Hono :3002)
+│   └── www/                # 营销网站 (Next.js :3003)
+├── packages/
+│   ├── db/                 # 数据库 (Prisma ORM)
+│   ├── services/
+│   │   └── haivivi/        # 业务服务层（供 admin/www 复用）
+│   ├── ui/                 # UI 组件库 (shadcn/ui + Storybook)
+│   ├── i18n/               # 国际化工具
+│   ├── lib/                # 通用工具库
+│   ├── seo/                # SEO 元数据与 JSON-LD
+│   ├── next-config/        # Next.js 共享配置
+│   └── typescript-config/  # TypeScript 共享配置
+└── turbo/
+    └── generators/         # Turborepo 代码生成器
+```
+
+## 架构概览
+
+```
+┌─────────────────┐     ┌─────────────────┐
+│   apps/admin    │     │    apps/www     │
+│   (Next.js)     │     │   (Next.js)     │
+└────────┬────────┘     └────────┬────────┘
+         │                       │
+         └───────────┬───────────┘
+                     │ 直接调用
+                     ▼
+         ┌─────────────────────┐
+         │  packages/services  │
+         │     /haivivi        │
+         └──────────┬──────────┘
+                    │ Prisma
+                    ▼
+         ┌─────────────────────┐
+         │     PostgreSQL      │
+         └─────────────────────┘
+```
+
+**关键设计原则：**
+- 前端应用（admin/www）通过服务层直连数据库
+- 服务层 (`packages/services/haivivi`) 封装业务逻辑，供多个应用复用
+- 无额外的内部 API 服务，减少网络开销
+
+## 技术栈
+
+- **框架**: Next.js 16 (App Router)
+- **API**: Hono (api，公开 RESTful API)
+- **包管理**: pnpm + Turborepo
+- **UI**: Tailwind CSS + shadcn/ui
+- **数据库**: PostgreSQL + Prisma
+- **国际化**: 支持中文、英文、德语、法语、西班牙语、葡萄牙语
+
+## 数据库开发
+
+### 修改数据模型
+
+编辑 `packages/db/prisma/schema.prisma`，然后生成迁移：
 
 ```bash
-# 检查代码规范
-pnpm check
-
-# 自动修复
-pnpm fix
-
-# 运行测试
-pnpm test
+pnpm db:migrate --name <迁移名称>
 ```
+
+命名建议使用蛇形命名法描述变更，例如：
+
+```bash
+pnpm db:migrate --name add_user_table
+pnpm db:migrate --name add_avatar_to_user
+```
+
+该命令会：
+1. 根据 schema 变更生成 SQL 迁移文件（`packages/db/prisma/migrations/`）
+2. 在本地数据库上执行迁移
+3. 重新生成 Prisma Client
+4. 运行 seed 确保基础数据存在
+
+### Seed 数据
+
+`packages/db/prisma/seed.ts` 包含两部分：
+
+1. **基础数据**：系统运行所必需的数据，所有环境都会执行
+2. **Mock 数据**：仅在 `DB_SEED_MOCK=true` 时执行，用于开发和测试
+
+Mock 数据位于 `packages/db/prisma/mock/`，使用固定 ID + 幂等写入，可安全多次运行。
+
+- `pnpm db:seed` — 仅填充基础数据
+- `pnpm db:setup` — 迁移 + 填充基础数据和 mock 数据（本地开发推荐）
+
+### 部署时的数据库初始化
+
+Helm chart 的 migration Job 会在每次部署时自动执行 `prisma migrate deploy` + `seed`，无需手动操作。
+
+### 常用数据库命令
+
+| 命令 | 说明 |
+|------|------|
+| `pnpm db:setup` | 一键初始化：迁移 + 填充 mock 数据 |
+| `pnpm db:migrate` | 开发环境迁移（自动 generate + seed） |
+| `pnpm db:migrate --name xxx` | 创建新迁移 |
+| `pnpm db:seed` | 手动运行 seed（仅基础数据） |
+| `pnpm db:studio` | 启动 Prisma Studio |
 
 ## 常用命令
 
 | 命令 | 说明 |
 |------|------|
-| `pnpm dev` | 启动开发服务器 |
+| `pnpm dev` | 启动所有服务（admin + www + Prisma Studio） |
 | `pnpm build` | 构建所有应用 |
-| `pnpm check` | 代码规范检查 |
+| `pnpm check` | 代码规范检查（commit 时自动执行） |
 | `pnpm fix` | 自动修复代码规范 |
-| `pnpm test` | 运行测试 |
+| `pnpm test` | 运行单元测试 |
+| `pnpm test:e2e` | 运行 E2E 测试（自动启动 dev server） |
+| `pnpm test:report` | 查看 E2E 测试报告 |
+| `pnpm db:setup` | 一键初始化数据库（迁移 + mock 数据） |
+| `pnpm db:migrate` | 数据库迁移（开发） |
+| `pnpm db:seed` | 填充基础数据 |
 | `pnpm db:studio` | 启动 Prisma Studio |
 | `pnpm storybook` | 启动 Storybook |
-| `pnpm translate` | 翻译国际化文件 |
-| `pnpm bump-deps` | 更新依赖版本 |
-| `pnpm bump-ui` | 更新 shadcn/ui 组件 |
-| `pnpm clean` | 清理 node_modules |
 
-## 首次初始化
+## 开发指南
 
-首次克隆项目后，需要执行以下步骤：
+详细的开发文档请查看 **[DEVELOPMENT.md](./DEVELOPMENT.md)**，包括：
 
-### 1. 安装依赖
+- [数据库开发](./DEVELOPMENT.md#数据库开发) — 添加表结构、生成代码
+- [服务层开发](./DEVELOPMENT.md#服务层开发) — 创建业务服务函数
+- [Admin 前端开发](./DEVELOPMENT.md#admin-前端开发) — Server Component / Server Action 调用
+- [服务启动与端口](./DEVELOPMENT.md#服务启动与端口) — 端口配置与修改
 
-```bash
-pnpm install
-```
+## 构建与部署
 
-安装完成后会提示一些构建脚本被忽略，这是正常的，因为项目已在 `package.json` 中配置了 `onlyBuiltDependencies`：
-
-```json
-{
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@prisma/engines",
-      "bufferutil",
-      "core-js-pure",
-      "esbuild",
-      "prisma",
-      "sharp"
-    ]
-  }
-}
-```
-
-### 2. 启动本地数据库
-
-项目使用 Docker 运行 PostgreSQL：
-
-```bash
-docker-compose up -d
-```
-
-数据库连接信息：
-- 主机：`localhost`
-- 端口：`5432`
-- 用户名：`postgres`
-- 密码：`123456`
-- 数据库名：`cyclops`
-
-### 3. 配置环境变量
-
-复制示例环境变量文件：
-
-```bash
-cp apps/admin/.env.local.xx apps/admin/.env.local
-cp apps/www/.env.local.xx apps/www/.env.local
-```
-
-> **注意**：`.env.local` 被 `.gitignore` 忽略，不会提交到仓库。
-
-### 4. 生成 Prisma 客户端
-
-构建前必须先生成 Prisma 客户端代码：
-
-```bash
-pnpm -C packages/database prisma generate
-```
-
-或者直接运行完整构建（会自动生成）：
+### 本地构建
 
 ```bash
 pnpm build
 ```
 
-## 开发与构建命令
+### CI/CD 构建
 
-### 命令说明
-
-| 命令 | 说明 | 需要 `.env.local` |
-|------|------|-------------------|
-| `pnpm dev` | 启动开发服务器（热更新） | ✅ 需要 |
-| `pnpm build` | 生产构建（完整模式） | ✅ 需要 |
-| `pnpm build:ci` | 生产构建（仅编译模式，CI 专用） | ❌ 不需要 |
-
-### 使用场景
-
-**`pnpm dev`** — 日常开发（最常用）
-- 启动开发服务器，支持热更新
-- 需要配置 `.env.local` 环境变量
-- 访问 http://localhost:3000 (admin) 或 http://localhost:3001 (www)
-
-**`pnpm build`** — 本地生产构建
-- 执行完整的 `next build`，包括静态页面生成
-- 需要完整的环境变量配置
-- 用于本地测试生产构建
-
-**`pnpm build:ci`** — CI/CD 专用构建
-- 使用 `--experimental-build-mode compile` 仅编译代码
-- 不需要环境变量，适合 CI 环境
-- 生成 standalone 产物用于 Docker 镜像打包
-
-### 为什么 CI 使用 `build:ci`？
+```bash
+pnpm build:ci
+```
 
 项目采用 Next.js standalone 部署模式：
 
@@ -217,7 +216,9 @@ pnpm build
 CI 构建 (build:ci)  →  Docker 镜像  →  K8s Pod 运行时注入环境变量
 ```
 
-- **CI 环境**没有 `.env.local`，所以使用 `compile` 模式跳过静态页面生成
-- **K8s 运行时**通过 ConfigMap/Secrets 注入环境变量，页面动态渲染（SSR）
-- 这是 Next.js 推荐的 CI/CD 最佳实践
+- **CI 环境**使用 `compile` 模式跳过静态页面生成
+- **K8s 运行时**通过 ConfigMap/Secrets 注入环境变量
 
+## License
+
+Private

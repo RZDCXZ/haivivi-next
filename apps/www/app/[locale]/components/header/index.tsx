@@ -1,15 +1,15 @@
 "use client";
 
-import { ModeToggle } from "@repo/design/components/mode-toggle";
-import { Button } from "@repo/design/components/ui/button";
 import {
+  Button,
+  ModeToggle,
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from "@repo/design/components/ui/navigation-menu";
+} from "@repo/ui";
 import { Menu, MoveRight, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";

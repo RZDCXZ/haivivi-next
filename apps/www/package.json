@@ -9,12 +9,12 @@
     "start": "next start",
     "analyze": "ANALYZE=true npm run build",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
-    "typecheck": "tsc --noEmit --emitDeclarationOnly false",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "translate": "npx -y languine@latest translate --cwd lib/i18n"
   },
   "dependencies": {
     "@radix-ui/react-icons": "^1.3.2",
-    "@repo/design": "workspace:*",
+    "@repo/ui": "workspace:*",
     "@repo/i18n": "workspace:*",
     "@repo/next-config": "workspace:*",
     "@repo/seo": "workspace:*",
