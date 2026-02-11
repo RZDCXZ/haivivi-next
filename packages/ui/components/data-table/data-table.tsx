@@ -291,7 +291,7 @@ export function DataTable<TData, TValue = unknown>({
       {DataTableToolbar && <DataTableToolbar table={table} />}
       <div
         className={cn(
-          "relative overflow-hidden rounded-md border bg-background",
+          "relative overflow-hidden rounded-md border bg-card",
           className
         )}
       >
