@@ -34,6 +34,11 @@ export const routes: RouteItem[] = [
         detailPrefixes: ["/chat-theme/"],
       },
       {
+        title: "播客",
+        href: "/digital-content/podcasts",
+        detailPrefixes: ["/podcast/"],
+      },
+      {
         title: "专辑",
         href: "/digital-content/albums",
         detailPrefixes: ["/album/"],
@@ -188,6 +193,14 @@ export const detailNavs: Record<string, DetailNavConfig> = {
     navs: (id) => [
       { title: "基本信息", href: `/chat-theme/${id}/info` },
       { title: "触发器", href: `/chat-theme/${id}/triggers` },
+    ],
+  },
+  memory: {
+    title: "记忆体详情",
+    backPath: "/users",
+    navs: (id) => [
+      { title: "基本信息", href: `/memory/${id}/info` },
+      { title: "泡泡屋", href: `/memory/${id}/bubble-house` },
     ],
   },
 };
