@@ -103,7 +103,7 @@ export function DataTablePagination<TData>({
             }}
             value={`${size}`}
           >
-            <SelectTrigger className="!h-8 w-fit text-sm focus-visible:border-input focus-visible:ring-0">
+            <SelectTrigger className="h-8! w-fit text-sm focus-visible:border-input focus-visible:ring-0">
               <SelectValue placeholder={`${size}`} />
             </SelectTrigger>
             <SelectContent side="top">

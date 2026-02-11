@@ -1,4 +1,9 @@
 {
+  "tailwindCSS.experimental.configFile": {
+    "packages/ui/styles/globals.css": "packages/ui/**",
+    "apps/admin/app/styles.css": "apps/admin/**",
+    "apps/www/app/[locale]/styles.css": "apps/www/**"
+  },
   "[javascript]": {
     "editor.defaultFormatter": "biomejs.biome"
   },
