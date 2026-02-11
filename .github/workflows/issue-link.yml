@@ -16,7 +16,7 @@ jobs:
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Verify Linked Ticket
         uses: 36node/verify-linked-ticket-action@v1.1.0
         env:

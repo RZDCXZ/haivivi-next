@@ -282,7 +282,7 @@ jobs:
 
     steps:
       - name: Checkout (for local actions)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # ===========================================
       # 构建通知内容（PR 和 UAT 共用逻辑）
