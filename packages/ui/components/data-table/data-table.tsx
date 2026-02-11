@@ -104,6 +104,8 @@ type DataTableProps<TData, TValue = unknown> = {
   defaultExpandAll?: boolean;
   /** 在第一列显示树形展开/折叠图标（需数据含 children） */
   showTreeToggle?: boolean;
+  /** 启用 table-layout: fixed，列宽由 meta.width 严格控制，未设宽度的列均分剩余空间 */
+  tableFixed?: boolean;
 };
 
 // 定义 DataTableToolbarProps 接口
@@ -195,6 +197,7 @@ export function DataTable<TData, TValue = unknown>({
   pending,
   defaultExpandAll = false,
   showTreeToggle = false,
+  tableFixed = false,
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = useState({});
 
@@ -303,7 +306,7 @@ export function DataTable<TData, TValue = unknown>({
             </div>
           </div>
         )}
-        <Table>
+        <Table className={cn(tableFixed && "table-fixed")}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -312,6 +315,11 @@ export function DataTable<TData, TValue = unknown>({
                     className="px-3"
                     colSpan={header.colSpan}
                     key={header.id}
+                    style={
+                      header.column.columnDef.meta?.width
+                        ? { width: header.column.columnDef.meta.width }
+                        : undefined
+                    }
                   >
                     {header.isPlaceholder
                       ? null

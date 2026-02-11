@@ -10,21 +10,19 @@ const columnHelper = createColumnHelper<PresetPrompt>();
 export const columns = [
   columnHelper.accessor("title", {
     header: "标题",
-    cell: ({ getValue }) => (
-      <Truncatable className="max-w-xs">{getValue()}</Truncatable>
-    ),
+    cell: ({ getValue }) => <Truncatable>{getValue()}</Truncatable>,
+    meta: { width: 270 },
     enableHiding: true,
   }),
   columnHelper.accessor("content", {
     header: "内容",
-    cell: ({ getValue }) => (
-      <Truncatable className="max-w-md">{getValue()}</Truncatable>
-    ),
+    cell: ({ getValue }) => <Truncatable>{getValue()}</Truncatable>,
     enableHiding: true,
   }),
   columnHelper.display({
     id: "actions",
     header: "操作",
+    meta: { width: 60 },
     cell: ({ row }) => <DataTableRowActions row={row} />,
   }),
 ] as ColumnDef<PresetPrompt>[];

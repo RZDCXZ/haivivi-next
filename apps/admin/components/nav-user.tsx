@@ -16,7 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@repo/ui";
-import { ChevronsUpDownIcon } from "lucide-react";
+import { ChevronsUpDownIcon, UserIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
@@ -63,7 +63,7 @@ export function NavUser({ user }: NavUserProps) {
               <Avatar className="size-8 rounded-lg">
                 <AvatarImage alt={user.name} src={user.avatar} />
                 <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">
-                  {user.name.slice(0, 2).toUpperCase()}
+                  <UserIcon className="size-4" />
                 </AvatarFallback>
               </Avatar>
               {open && (

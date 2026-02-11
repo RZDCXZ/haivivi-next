@@ -16,7 +16,6 @@ export function PromptsDataTable({ prompts, total }: PromptsDataTableProps) {
 
   return (
     <DataTable
-      className="[&_td:last-child]:w-[60px] [&_th:last-child]:w-[60px]"
       columns={columns}
       data={prompts}
       defaultColumnVisibility={{
@@ -24,6 +23,7 @@ export function PromptsDataTable({ prompts, total }: PromptsDataTableProps) {
         content: true,
       }}
       rowCount={total}
+      tableFixed
       toolbarComponent={DataTableToolbar}
       {...tableSearch}
     />
