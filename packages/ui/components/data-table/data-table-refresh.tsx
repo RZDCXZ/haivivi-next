@@ -5,7 +5,8 @@ import { cn } from "@repo/ui/lib/utils";
 import type { Table } from "@tanstack/react-table";
 import { RotateCwIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useRef, useTransition } from "react";
+import { toast } from "sonner";
 
 type DataTableRefreshProps<TData = unknown> = {
   className?: string;
@@ -32,10 +33,25 @@ export function DataTableRefresh<TData = unknown>({
   // 表格整体 pending 状态：包含外部 pending 和内部 metaPending
   const tablePending = table.options.meta?.pending ?? false;
 
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
+
   const handleRefresh = () => {
     table.options.meta?.setPending?.(true);
+
+    // 超时兜底：15s 后自动恢复状态，允许用户重试
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    timeoutRef.current = setTimeout(() => {
+      table.options.meta?.setPending?.(false);
+      toast.error("刷新超时，请检查网络后重试");
+    }, 15_000);
+
     startTransition(() => {
       router.refresh();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
       table.options.meta?.setPending?.(false);
     });
   };

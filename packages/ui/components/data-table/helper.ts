@@ -2,6 +2,7 @@
 
 import { get, isEmpty, set } from "@repo/lib/lang";
 import type { ColumnFiltersState, Table } from "@tanstack/react-table";
+import { z } from "zod";
 
 import type { Query } from "./types";
 
@@ -28,33 +29,43 @@ export type TableQuery = {
   }>;
 };
 
+/** 基础搜索 Schema，包含分页和排序字段 */
+export const baseSearchSchema = z.object({
+  page: z.coerce.number().optional(),
+  size: z.coerce.number().optional(),
+  sort: z.union([z.string(), z.array(z.string())]).optional(),
+});
+
+type BaseSearchOutput = z.output<typeof baseSearchSchema>;
+
+/** searchToTableQuery 接受的 schema 类型 */
+export type SearchSchema = z.ZodType<
+  BaseSearchOutput & Record<string, unknown>
+>;
+
 /**
  * 搜索对象转换为表格查询格式
  * 将搜索对象转换为 useDataTableSearch 格式，包含 pagination, columnFilters, sorting
  * @param search 包含表格状态和过滤器的搜索对象
+ * @param schema 包含基础字段（page/size/sort）和过滤器字段的完整 Zod schema
  * @returns 适用于 useDataTableSearch 的查询对象
  */
-export function searchToTableQuery<
-  T extends Record<string, unknown> = Record<string, unknown>,
->(search: Query<T>): TableQuery {
-  // 解构数据，分离基础字段和过滤器字段
-  const { page, size, sort, ...filter } = search;
-
-  // 将 page 和 size 转换为数字（URL 参数是字符串）
-  const pageNum = page !== undefined ? Number(page) : undefined;
-  const sizeNum = size !== undefined ? Number(size) : undefined;
+export function searchToTableQuery(
+  search: Record<string, unknown>,
+  schema?: z.ZodType<BaseSearchOutput & Record<string, unknown>>
+): TableQuery {
+  const { page, size, sort, ...filter } = schema
+    ? schema.parse(search)
+    : { ...search, ...baseSearchSchema.parse(search) };
 
   // 构建分页信息
-  // 如果有 page 或 size 任一参数，则构建分页对象（使用默认值填充缺失的参数）
-  const hasPaginationParams = page !== undefined || size !== undefined;
-  const pagination = hasPaginationParams
-    ? {
-        pageIndex:
-          pageNum !== undefined && !Number.isNaN(pageNum) ? pageNum : 0,
-        pageSize:
-          sizeNum !== undefined && !Number.isNaN(sizeNum) ? sizeNum : 10,
-      }
-    : undefined;
+  const pagination =
+    page !== undefined && size !== undefined
+      ? {
+          pageIndex: page,
+          pageSize: size,
+        }
+      : undefined;
 
   // 从过滤器对象构建列过滤器
   const columnFilters = filter

@@ -24,7 +24,7 @@ export type UpdatePresetPromptInput = Partial<CreatePresetPromptInput>;
 
 /** 预设提示词筛选条件 */
 export type PresetPromptFilter = {
-  search?: string; // 搜索关键词
+  q?: string; // 搜索关键词
 };
 
 /** 预设提示词列表查询参数 */

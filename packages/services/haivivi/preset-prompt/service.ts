@@ -14,10 +14,10 @@ import type {
  * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
  */
 
-const buildWhereClause = ({ search, ...rest }: PresetPromptFilter) => ({
+const buildWhereClause = ({ q, ...rest }: PresetPromptFilter) => ({
   ...rest,
-  ...(search && {
-    title: { contains: search, mode: "insensitive" as const },
+  ...(q && {
+    title: { contains: q, mode: "insensitive" as const },
   }),
 });
 
@@ -30,7 +30,7 @@ export async function listPresetPrompts(
 
   const prompts = await db.presetPrompt.findMany({
     where: buildWhereClause(filter),
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
     take: size,
   });

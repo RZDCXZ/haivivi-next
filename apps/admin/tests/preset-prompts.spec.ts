@@ -16,7 +16,7 @@ import { expect, test } from "@playwright/test";
 const PAGE_URL = "/digital-content/preset-prompts";
 
 /** URL 匹配正则（提取到顶层以满足 biome lint 规范） */
-const SEARCH_RE = /search=/;
+const SEARCH_RE = /q=/;
 
 test.describe("预设提示词列表", () => {
   test.beforeEach(async ({ page }) => {

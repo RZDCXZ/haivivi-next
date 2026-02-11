@@ -12,4 +12,5 @@ export * from "./data-table-tree-filter";
 export * from "./data-table-view-options";
 export { formToTableFilter, tableFilterToForm } from "./helper";
 export * from "./use-data-table-search";
+export * from "./use-table-filters";
 export * from "./utils";

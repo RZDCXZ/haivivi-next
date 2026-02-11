@@ -12,6 +12,7 @@ import type {
 import { useCallback, useMemo, useRef } from "react";
 
 import {
+  type SearchSchema,
   searchToTableQuery,
   type TableQuery,
   tableQueryToSearch,
@@ -58,6 +59,7 @@ export type UseDataTableSearchReturn = {
 };
 
 export type UseDataTableSearchOptions = {
+  schema?: SearchSchema;
   facets?: { [columnId: string]: Map<unknown, number> };
   manualPagination?: boolean;
   manualSorting?: boolean;
@@ -71,13 +73,18 @@ export type UseDataTableSearchOptions = {
  * @param options 配置选项
  * @returns 返回 sorting、pagination、columnFilters 的状态和更新函数
  */
-export function useDataTableSearch<
-  TFilter extends Record<string, unknown> = Record<string, unknown>,
->(options: UseDataTableSearchOptions = {}): UseDataTableSearchReturn {
-  const { facets, manualPagination = true, manualSorting = true } = options;
+export function useDataTableSearch(
+  options: UseDataTableSearchOptions
+): UseDataTableSearchReturn {
+  const {
+    schema,
+    facets,
+    manualPagination = true,
+    manualSorting = true,
+  } = options;
 
   // useSearch 返回元组 [search, setSearch, pending]
-  const [search, setSearch, pending] = useSearch<Query<TFilter>>({
+  const [search, setSearch, pending] = useSearch<Query>({
     scroll: false,
   });
 
@@ -87,8 +94,8 @@ export function useDataTableSearch<
 
   // 使用 utils 中的方法将 search 转换为 TableQuery 格式
   const tableQuery: TableQuery = useMemo(
-    () => searchToTableQuery<TFilter>(search),
-    [search]
+    () => searchToTableQuery(search, schema),
+    [search, schema]
   );
 
   // 排序变化处理
@@ -101,7 +108,7 @@ export function useDataTableSearch<
 
       // 使用 utils 方法转换为 search 对象并更新 URL
       const newSearch = tableQueryToSearch({ sorting: newSorting });
-      setSearchRef.current((old: Query<TFilter>) => ({
+      setSearchRef.current((old: Query) => ({
         ...old,
         sort: newSearch.sort,
       }));
@@ -121,7 +128,7 @@ export function useDataTableSearch<
 
       // 使用 utils 方法转换为 search 对象并更新 URL
       const newSearch = tableQueryToSearch({ pagination: newPagination });
-      setSearchRef.current((old: Query<TFilter>) => ({
+      setSearchRef.current((old: Query) => ({
         ...old,
         page: newSearch.page,
         size: newSearch.size,
@@ -154,7 +161,7 @@ export function useDataTableSearch<
       const newSearch = tableQueryToSearch(newTableQuery);
 
       // 使用 updater 函数更新搜索参数
-      setSearchRef.current((old: Query<TFilter>) => {
+      setSearchRef.current((old: Query) => {
         // 获取旧的过滤字段 key（排除基础字段 page, size, sort）
         const oldFilterKeys = Object.keys(old).filter(
           (key) => !["page", "size", "sort"].includes(key)
@@ -163,7 +170,7 @@ export function useDataTableSearch<
         // 构造清空对象（将所有旧的过滤字段设置为 undefined）
         const clearFilterObj = Object.fromEntries(
           oldFilterKeys.map((key) => [key, undefined])
-        ) as Partial<Query<TFilter>>;
+        ) as Partial<Query>;
 
         // 先清空所有过滤字段，然后应用新的搜索参数
         return {

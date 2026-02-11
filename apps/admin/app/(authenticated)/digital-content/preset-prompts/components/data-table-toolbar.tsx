@@ -5,31 +5,33 @@ import {
   Button,
   DataTableRefresh,
   DataTableViewOptions,
-  getTableFilter,
   SearchInput,
-  setTableFilters,
+  useTableFilters,
 } from "@repo/ui";
+import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
 import type { Table } from "@tanstack/react-table";
 import { PlusIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+
+import { searchSchema } from "../schema";
 
 type DataTableToolbarProps = {
   table: Table<PresetPrompt>;
 };
 
 export function DataTableToolbar({ table }: DataTableToolbarProps) {
-  // 从表格列过滤器获取当前搜索值
-  const currentSearch = getTableFilter<string>(table, "search");
-  const [searchValue, setSearchValue] = useState(currentSearch);
+  const { filters, setFilters } = useTableFilters(table, searchSchema);
+  // 本地搜索输入状态
+  const [searchValue, setSearchValue] = useState(filters.q);
 
-  // 同步过滤器到搜索框
-  useEffect(() => {
-    setSearchValue(currentSearch);
-  }, [currentSearch]);
+  // 同步过滤器到搜索框（跳过首次渲染，避免多渲染一次）
+  useUpdateEffect(() => {
+    setSearchValue(filters.q);
+  }, [filters.q]);
 
   // 处理搜索 — 通过表格的列过滤器机制，自动触发加载遮罩
   const handleSearch = (value: string) => {
-    setTableFilters(table, { search: value });
+    setFilters({ q: value });
   };
 
   return (
