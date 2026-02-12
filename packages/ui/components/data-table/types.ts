@@ -12,6 +12,13 @@ declare module "@tanstack/react-table" {
     unimportable?: boolean;
     /** 是否可导出 */
     unexportable?: boolean;
+    /**
+     * 列级空值占位符配置
+     * - string：覆盖全局占位符（如 "N/A"）
+     * - false：禁用该列的空值占位符
+     * - undefined（默认）：使用全局 emptyCellText
+     */
+    emptyCellText?: string | false;
   }
 
   // biome-ignore lint: Interface required for module augmentation

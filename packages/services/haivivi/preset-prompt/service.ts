@@ -30,7 +30,7 @@ export async function listPresetPrompts(
 
   const prompts = await db.presetPrompt.findMany({
     where: buildWhereClause(filter),
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    orderBy: { createdAt: "desc" },
     skip,
     take: size,
   });

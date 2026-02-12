@@ -35,6 +35,17 @@ import { useEffect, useState } from "react";
 import { DataTablePagination } from "./data-table-pagination";
 
 const DefaultPageSize = 10;
+const DEFAULT_EMPTY_CELL_TEXT = "--";
+
+/**
+ * 判断单元格值是否为空
+ * - null / undefined / 空字符串视为空
+ * - 0 和 false 是有意义的数据，不视为空
+ */
+function isCellEmpty(value: unknown): boolean {
+  return value === null || value === undefined || value === "";
+}
+
 const DefaultLargePageSize = 10_000;
 
 export type WithChildren<TData> = TData & { children?: WithChildren<TData>[] };
@@ -106,6 +117,15 @@ type DataTableProps<TData, TValue = unknown> = {
   showTreeToggle?: boolean;
   /** 启用 table-layout: fixed，列宽由 meta.width 严格控制，未设宽度的列均分剩余空间 */
   tableFixed?: boolean;
+  /**
+   * 全局空值占位符
+   * 当单元格值为 null / undefined / 空字符串时显示此文本，以浅色（muted）样式呈现。
+   * - 0 和 false 等有意义的值不会被视为空值
+   * - 仅对有 accessor 的数据列生效，display 列（如操作列）不受影响
+   * - 可在列 meta.emptyCellText 中按列覆盖或关闭
+   * @default "--"
+   */
+  emptyCellText?: React.ReactNode;
 };
 
 // 定义 DataTableToolbarProps 接口
@@ -193,6 +213,7 @@ export function DataTable<TData, TValue = unknown>({
   className,
   meta,
   emptyDesc = "暂无数据",
+  emptyCellText = DEFAULT_EMPTY_CELL_TEXT,
 
   pending,
   defaultExpandAll = false,
@@ -346,6 +367,35 @@ export function DataTable<TData, TValue = unknown>({
                     key={row.id}
                   >
                     {cells.map((cell, idx) => {
+                      const columnMeta = cell.column.columnDef.meta;
+
+                      // 空值占位符：仅对 accessor 列生效（排除 display 列如操作列）
+                      const columnEmptyText = columnMeta?.emptyCellText;
+                      const isAccessorColumn = !!cell.column.accessorFn;
+                      const shouldShowPlaceholder =
+                        columnEmptyText !== false &&
+                        isAccessorColumn &&
+                        isCellEmpty(cell.getValue());
+
+                      // 渲染单元格内容（或空值占位符）
+                      const renderCellContent = () => {
+                        if (shouldShowPlaceholder) {
+                          const placeholder =
+                            typeof columnEmptyText === "string"
+                              ? columnEmptyText
+                              : (emptyCellText ?? DEFAULT_EMPTY_CELL_TEXT);
+                          return (
+                            <span className="text-muted-foreground/60">
+                              {placeholder}
+                            </span>
+                          );
+                        }
+                        return flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        );
+                      };
+
                       // 如果启用了树形切换，则在第一列渲染图标与缩进
                       if (idx === 0 && showTreeToggle) {
                         return (
@@ -373,10 +423,7 @@ export function DataTable<TData, TValue = unknown>({
                                     "text-muted-foreground": depth > 0,
                                   })}
                                 >
-                                  {flexRender(
-                                    cell.column.columnDef.cell,
-                                    cell.getContext()
-                                  )}
+                                  {renderCellContent()}
                                 </div>
                               </div>
                             </div>
@@ -400,10 +447,7 @@ export function DataTable<TData, TValue = unknown>({
                               "text-muted-foreground": isChild,
                             })}
                           >
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
+                            {renderCellContent()}
                           </div>
                         </TableCell>
                       );
