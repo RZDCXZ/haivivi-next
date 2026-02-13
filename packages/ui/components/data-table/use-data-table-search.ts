@@ -54,6 +54,9 @@ export type UseDataTableSearchReturn = {
   // 是否处于过渡状态
   pending: boolean;
 
+  // 手动刷新（复用 useSearch 的 startTransition，走同一条 isPending 路径）
+  refresh: () => void;
+
   // meta
   meta?: TableMeta<unknown>;
 };
@@ -83,8 +86,8 @@ export function useDataTableSearch(
     manualSorting = true,
   } = options;
 
-  // useSearch 返回元组 [search, setSearch, pending]
-  const [search, setSearch, pending] = useSearch<Query>({
+  // useSearch 返回元组 [search, setSearch, pending, refresh]
+  const [search, setSearch, pending, refresh] = useSearch<Query>({
     scroll: false,
   });
 
@@ -203,6 +206,7 @@ export function useDataTableSearch(
     manualFiltering: true,
     manualSorting,
     pending,
+    refresh,
     getFacetedUniqueValues: manualPagination
       ? getFacetedUniqueValues
       : undefined,

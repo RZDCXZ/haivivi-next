@@ -110,6 +110,8 @@ type DataTableProps<TData, TValue = unknown> = {
 
   // 其他属性
   pending?: boolean;
+  /** 手动刷新回调（来自 useDataTableSearch，挂到 table.meta 供 DataTableRefresh 调用） */
+  refresh?: () => void;
   emptyDesc?: React.ReactNode;
   /** 如果为 true，初始时展开所有行（默认折叠） */
   defaultExpandAll?: boolean;
@@ -216,14 +218,15 @@ export function DataTable<TData, TValue = unknown>({
   emptyCellText = DEFAULT_EMPTY_CELL_TEXT,
 
   pending,
+  refresh,
   defaultExpandAll = false,
   showTreeToggle = false,
   tableFixed = false,
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = useState({});
 
-  // metaPending: 由子组件（如 DataTableRefresh）通过 table.options.meta.setPending 控制
-  // pending prop: 由外部（如 useDataTableSearch 的 URL transition）控制
+  // metaPending: 预留给外部通过 table.options.meta.setPending 手动控制
+  // pending prop: 由 useDataTableSearch 的 URL transition 控制（分页/筛选/排序/刷新共用）
   // 两者取 OR，任一为 true 都显示遮罩
   const [metaPending, setMetaPending] = useState(false);
   const pendingState = (pending ?? false) || metaPending;
@@ -269,6 +272,7 @@ export function DataTable<TData, TValue = unknown>({
     meta: {
       pending: pendingState,
       setPending: setMetaPending,
+      refresh,
       ...meta,
     },
     rowCount,

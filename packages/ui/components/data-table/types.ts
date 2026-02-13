@@ -27,6 +27,8 @@ declare module "@tanstack/react-table" {
     pending?: boolean;
     /** 设置表格 pending 状态 */
     setPending?: (value: boolean) => void;
+    /** 手动刷新（复用 useSearch 的 startTransition，触发表格 loading 遮罩） */
+    refresh?: () => void;
   }
 }
 

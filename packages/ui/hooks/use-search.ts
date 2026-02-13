@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { isEmpty } from "@repo/lib/lang";
 
@@ -57,23 +58,32 @@ function generateQueryString(data: Record<string, any>): string {
   return params.toString();
 }
 
+/** isPending 卡死时的超时恢复时间（毫秒） */
+const STUCK_TIMEOUT_MS = 15_000;
+
 /**
  * useSearch Hook
  *
  * 用于处理 URL 搜索参数的 React Hook
  *
+ * 内置超时安全网：如果 transition 卡死超过 15s，自动恢复 pending 为 false，
+ * 避免表格 loading 遮罩永远挡住界面。
+ *
  * @example
- * const [search, setSearch, pending] = useSearch<{ page: number; q: string }>();
+ * const [search, setSearch, pending, refresh] = useSearch<{ page: number; q: string }>();
  *
  * // 直接设置
  * setSearch({ page: 2 });
  *
  * // 使用 updater 函数
  * setSearch((old) => ({ page: old.page + 1 }));
+ *
+ * // 手动刷新（复用同一个 startTransition，走同一条 isPending 路径）
+ * refresh();
  */
 export function useSearch<T extends Record<string, any>>(
   options: UseSearchOptions = {}
-): [T, SetSearch<T>, boolean] {
+): [T, SetSearch<T>, boolean, () => void] {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const { scroll = false } = options;
@@ -82,6 +92,20 @@ export function useSearch<T extends Record<string, any>>(
   const [search, setSearchState] = useState<T>(
     () => parseSearchParams(searchParams) as T
   );
+
+  // 超时安全网：如果 isPending 卡死超过阈值，强制恢复 loading 状态
+  const [isTimedOut, setIsTimedOut] = useState(false);
+  useEffect(() => {
+    if (isPending) {
+      setIsTimedOut(false);
+      const timer = setTimeout(() => {
+        setIsTimedOut(true);
+        toast.error("请求超时，请检查网络后重试");
+      }, STUCK_TIMEOUT_MS);
+      return () => clearTimeout(timer);
+    }
+    setIsTimedOut(false);
+  }, [isPending]);
 
   // 用于标记是否是内部触发的 URL 变化，避免重复执行
   const isInternalUpdate = useRef(false);
@@ -94,7 +118,10 @@ export function useSearch<T extends Record<string, any>>(
       isInternalUpdate.current = false;
       return;
     }
-    setSearchState(parseSearchParams(searchParams) as T);
+    const newSearch = parseSearchParams(searchParams) as T;
+    if (JSON.stringify(newSearch) !== JSON.stringify(search)) {
+      setSearchState(newSearch);
+    }
   }, [searchParams.toString()]);
 
   // 使用 ref 存储最新的 search 状态，用于在 setSearch 中计算新值
@@ -124,5 +151,12 @@ export function useSearch<T extends Record<string, any>>(
     [router, scroll]
   );
 
-  return [search, setSearch, isPending];
+  // 手动刷新：复用同一个 startTransition，走同一条 isPending → pending 路径
+  const refresh = useCallback(() => {
+    startTransition(() => {
+      router.refresh();
+    });
+  }, [router]);
+
+  return [search, setSearch, isPending && !isTimedOut, refresh];
 }

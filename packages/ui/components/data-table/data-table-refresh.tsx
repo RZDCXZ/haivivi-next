@@ -4,63 +4,44 @@ import { Button } from "@repo/ui/components/shadcn/button";
 import { cn } from "@repo/ui/lib/utils";
 import type { Table } from "@tanstack/react-table";
 import { RotateCwIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useRef, useTransition } from "react";
-import { toast } from "sonner";
+import { useCallback } from "react";
 
 type DataTableRefreshProps<TData = unknown> = {
   className?: string;
-  /** table 实例，用于读取/设置表格 pending 状态 */
+  /** table 实例，通过 meta.refresh 触发刷新 */
   table: Table<TData>;
 };
 
 /**
  * 通用数据表格刷新按钮
  *
- * 使用 router.refresh() 重新获取服务端数据，
- * 自动保留当前 URL 上的所有筛选、搜索、分页参数。
+ * 通过 table.options.meta.refresh() 触发刷新，复用 useSearch 的
+ * startTransition，与分页/排序/筛选走同一条 isPending → pending 路径，
+ * 自动触发表格 loading 遮罩。
  *
- * - tablePending: 表格整体 pending 状态（来自 table.meta），为 true 时禁用按钮
- * - refreshing: 本次刷新的 transition 状态（来自 useTransition），为 true 时展示旋转动画
+ * 按钮状态与 table.options.meta.pending 同步：
+ * - 点击后旋转动画持续到数据返回（pending 变为 false），与表格遮罩一致
+ * - pending 期间按钮 disabled，天然防止重复点击
+ * - useSearch 内置 15s 超时安全网，从根本上消除按钮卡死的可能性
  */
 export function DataTableRefresh<TData = unknown>({
   className,
   table,
 }: DataTableRefreshProps<TData>) {
-  const router = useRouter();
-  const [refreshing, startTransition] = useTransition();
+  const pending = !!table.options.meta?.pending;
 
-  // 表格整体 pending 状态：包含外部 pending 和内部 metaPending
-  const tablePending = table.options.meta?.pending ?? false;
-
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
-
-  const handleRefresh = () => {
-    table.options.meta?.setPending?.(true);
-
-    // 超时兜底：15s 后自动恢复状态，允许用户重试
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
+  const handleClick = useCallback(() => {
+    if (pending) {
+      return;
     }
-    timeoutRef.current = setTimeout(() => {
-      table.options.meta?.setPending?.(false);
-      toast.error("刷新超时，请检查网络后重试");
-    }, 15_000);
-
-    startTransition(() => {
-      router.refresh();
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      table.options.meta?.setPending?.(false);
-    });
-  };
+    table.options.meta?.refresh?.();
+  }, [table, pending]);
 
   return (
     <Button
       className={className ?? "h-8 w-8"}
-      disabled={tablePending}
-      onClick={handleRefresh}
+      disabled={pending}
+      onClick={handleClick}
       size="icon"
       title="刷新"
       variant="ghost"
@@ -68,7 +49,7 @@ export function DataTableRefresh<TData = unknown>({
       <RotateCwIcon
         className={cn(
           "size-4 text-foreground/80 hover:text-foreground",
-          refreshing && "animate-spin"
+          pending && "animate-spin"
         )}
         strokeWidth={1.5}
       />
