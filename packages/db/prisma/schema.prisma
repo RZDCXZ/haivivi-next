@@ -30,3 +30,16 @@ model PresetPrompt {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// ============================================
+// 数字内容 - 标签
+// ============================================
+
+/// 标签
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique // 标签名称（唯一）
+  color     String   // 颜色（HEX格式，如 #FF6B00）
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

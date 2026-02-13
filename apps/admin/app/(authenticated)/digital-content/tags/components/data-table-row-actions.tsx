@@ -1,0 +1,31 @@
+"use client";
+
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@repo/ui";
+import { MoreHorizontalIcon } from "lucide-react";
+
+export function DataTableRowActions() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          className="h-8 w-8 data-[state=open]:bg-muted"
+          size="icon"
+          variant="ghost"
+        >
+          <MoreHorizontalIcon className="size-4" />
+          <span className="sr-only">打开菜单</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuItem>添加其他语言</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">删除</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
