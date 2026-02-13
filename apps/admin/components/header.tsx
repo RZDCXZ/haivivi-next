@@ -35,10 +35,10 @@ export function Header() {
           <BreadcrumbList>
             {breadcrumb.parent && (
               <>
-                <BreadcrumbItem className="hidden md:block">
+                <BreadcrumbItem>
                   <span>{breadcrumb.parent}</span>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
+                <BreadcrumbSeparator />
               </>
             )}
             <BreadcrumbItem>

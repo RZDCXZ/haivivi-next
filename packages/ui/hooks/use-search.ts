@@ -61,6 +61,9 @@ function generateQueryString(data: Record<string, any>): string {
 /** isPending 卡死时的超时恢复时间（毫秒） */
 const STUCK_TIMEOUT_MS = 15_000;
 
+/** 重复查询去重的时间窗口（毫秒）：窗口内相同条件的查询会被跳过 */
+const DEDUP_WINDOW_MS = 5_000;
+
 /**
  * useSearch Hook
  *
@@ -128,6 +131,12 @@ export function useSearch<T extends Record<string, any>>(
   const searchRef = useRef(search);
   searchRef.current = search;
 
+  // 去重：记录上一次查询的序列化 key 和时间戳
+  const lastSearchRef = useRef<{ key: string; time: number }>({
+    key: "",
+    time: 0,
+  });
+
   const setSearch = useCallback(
     (paramsOrUpdater: Partial<T> | ((old: T) => Partial<T>)) => {
       const prev = searchRef.current;
@@ -137,6 +146,17 @@ export function useSearch<T extends Record<string, any>>(
           : paramsOrUpdater;
 
       const merged = { ...prev, ...newParams } as T;
+
+      // 时间窗口去重：相同条件在窗口内不重复触发查询
+      const mergedKey = JSON.stringify(merged);
+      const now = Date.now();
+      if (
+        mergedKey === lastSearchRef.current.key &&
+        now - lastSearchRef.current.time < DEDUP_WINDOW_MS
+      ) {
+        return;
+      }
+      lastSearchRef.current = { key: mergedKey, time: now };
 
       // 标记为内部更新
       isInternalUpdate.current = true;
