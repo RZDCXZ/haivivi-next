@@ -92,7 +92,7 @@ export const routes: RouteItem[] = [
     children: [
       { title: "心愿单", href: "/feedback/wishlist" },
       { title: "不良信息反馈", href: "/feedback/reports" },
-      { title: "订阅邮箱", href: "/feedback/subscriptions" },
+      { title: "订阅邮箱", href: "/feedback/leads" },
     ],
   },
   {

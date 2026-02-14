@@ -100,3 +100,14 @@ model Promotion {
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 }
+
+// ============================================
+// 用户反馈 - 订阅邮箱
+// ============================================
+
+/// 订阅邮箱
+model Lead {
+  id        String   @id @default(cuid())
+  email     String   // 邮箱地址
+  createdAt DateTime @default(now()) // 订阅时间
+}

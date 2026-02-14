@@ -18,6 +18,7 @@
  */
 
 export * from "./facet";
+export * from "./lead";
 export * from "./page";
 // 按业务模块导出命名空间
 export * from "./preset-prompt";

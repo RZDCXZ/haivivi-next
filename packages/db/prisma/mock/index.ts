@@ -7,6 +7,7 @@
 
 import { db } from "../../index";
 import { mockFigurines } from "./figurines";
+import { mockLeads } from "./leads";
 import { mockPresetPrompts } from "./preset-prompts";
 import { mockPromotions } from "./promotions";
 import { mockTags } from "./tags";
@@ -76,6 +77,16 @@ async function seedPromotions() {
   console.log(`  ✅ 促销: ${mockPromotions.length} 条`);
 }
 
+/** seed 订阅邮箱 */
+async function seedLeads() {
+  const ids = mockLeads.map((s) => s.id);
+
+  await db.lead.deleteMany({ where: { id: { in: ids } } });
+  await db.lead.createMany({ data: mockLeads });
+
+  console.log(`  ✅ 订阅邮箱: ${mockLeads.length} 条`);
+}
+
 /** 执行所有 mock 数据 seeding */
 export async function seedMock() {
   console.log("🎭 开始创建 Mock 数据...");
@@ -86,6 +97,7 @@ export async function seedMock() {
   await seedTags();
   await seedFigurines();
   await seedPromotions(); // 依赖 figurines，需在其后执行
+  await seedLeads();
 
   console.log("🎭 Mock 数据创建完成！");
 }
