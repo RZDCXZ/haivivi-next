@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # ===========================================
 # Haivivi Public API Dockerfile
 # 外部公开 API 的生产镜像

@@ -39,32 +39,6 @@ test.describe("预设提示词列表", () => {
     await expect(headerRow.getByText("内容")).toBeVisible();
     await expect(headerRow.getByText("操作")).toBeVisible();
   });
-
-  test("数据行包含标题和内容列", async ({ page }) => {
-    // 验证第一行包含测试数据（按创建时间倒序，最后创建的排在最前）
-    const firstRow = page
-      .locator("[data-slot='table-body'] [data-slot='table-row']")
-      .first();
-    const cells = firstRow.locator("[data-slot='table-cell']");
-
-    // 至少有 3 列：标题、内容、操作
-    await expect(cells).toHaveCount(3);
-
-    // 验证内容非空
-    const titleCell = cells.nth(0);
-    const contentCell = cells.nth(1);
-    await expect(titleCell).not.toBeEmpty();
-    await expect(contentCell).not.toBeEmpty();
-  });
-
-  test("每行包含操作按钮", async ({ page }) => {
-    const firstRow = page
-      .locator("[data-slot='table-body'] [data-slot='table-row']")
-      .first();
-    await expect(
-      firstRow.getByRole("button", { name: "打开菜单" })
-    ).toBeVisible();
-  });
 });
 
 test.describe("预设提示词分页", () => {

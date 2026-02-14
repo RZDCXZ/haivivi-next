@@ -24,20 +24,20 @@ docker compose up -d
 
 数据库连接信息：
 
-| 参数 | 值 |
-|------|------|
-| Host | localhost |
-| Port | 5432 |
-| Database | haivivi |
-| User | postgres |
-| Password | 123456 |
+| 参数     | 值        |
+| -------- | --------- |
+| Host     | localhost |
+| Port     | 5432      |
+| Database | haivivi   |
+| User     | postgres  |
+| Password | 123456    |
 
 ### 3. 初始化数据库
 
 一键完成迁移 + 填充 mock 数据：
 
 ```bash
-pnpm db:setup
+pnpm seed
 ```
 
 > 等价于 `pnpm db:migrate`（生成 Prisma Client → 应用迁移）+ `DB_SEED_MOCK=true pnpm db:seed`（填充 mock 数据）。
@@ -50,11 +50,11 @@ pnpm dev
 
 该命令同时启动所有服务：
 
-| 应用 | 地址 |
-|------|------|
+| 应用           | 地址                  |
+| -------------- | --------------------- |
 | Admin 管理后台 | http://localhost:3000 |
-| WWW 营销网站 | http://localhost:3003 |
-| Prisma Studio | http://localhost:5555 |
+| WWW 营销网站   | http://localhost:3003 |
+| Prisma Studio  | http://localhost:5555 |
 
 也可以单独启动某个应用：
 
@@ -108,6 +108,7 @@ pnpm --filter @haivivi/www dev
 ```
 
 **关键设计原则：**
+
 - 前端应用（admin/www）通过服务层直连数据库
 - 服务层 (`packages/services/haivivi`) 封装业务逻辑，供多个应用复用
 - 无额外的内部 API 服务，减少网络开销
@@ -139,6 +140,7 @@ pnpm db:migrate --name add_avatar_to_user
 ```
 
 该命令会：
+
 1. 根据 schema 变更生成 SQL 迁移文件（`packages/db/prisma/migrations/`）
 2. 在本地数据库上执行迁移
 3. 重新生成 Prisma Client
@@ -162,30 +164,30 @@ Helm chart 的 migration Job 会在每次部署时自动执行 `prisma migrate d
 
 ### 常用数据库命令
 
-| 命令 | 说明 |
-|------|------|
-| `pnpm db:setup` | 一键初始化：迁移 + 填充 mock 数据 |
-| `pnpm db:migrate` | 开发环境迁移（自动 generate + seed） |
-| `pnpm db:migrate --name xxx` | 创建新迁移 |
-| `pnpm db:seed` | 手动运行 seed（仅基础数据） |
-| `pnpm db:studio` | 启动 Prisma Studio |
+| 命令                         | 说明                                 |
+| ---------------------------- | ------------------------------------ |
+| `pnpm db:setup`              | 一键初始化：迁移 + 填充 mock 数据    |
+| `pnpm db:migrate`            | 开发环境迁移（自动 generate + seed） |
+| `pnpm db:migrate --name xxx` | 创建新迁移                           |
+| `pnpm db:seed`               | 手动运行 seed（仅基础数据）          |
+| `pnpm db:studio`             | 启动 Prisma Studio                   |
 
 ## 常用命令
 
-| 命令 | 说明 |
-|------|------|
-| `pnpm dev` | 启动所有服务（admin + www + Prisma Studio） |
-| `pnpm build` | 构建所有应用 |
-| `pnpm check` | 代码规范检查（commit 时自动执行） |
-| `pnpm fix` | 自动修复代码规范 |
-| `pnpm test` | 运行单元测试 |
-| `pnpm test:e2e` | 运行 E2E 测试（自动启动 dev server） |
-| `pnpm test:report` | 查看 E2E 测试报告 |
-| `pnpm db:setup` | 一键初始化数据库（迁移 + mock 数据） |
-| `pnpm db:migrate` | 数据库迁移（开发） |
-| `pnpm db:seed` | 填充基础数据 |
-| `pnpm db:studio` | 启动 Prisma Studio |
-| `pnpm storybook` | 启动 Storybook |
+| 命令               | 说明                                        |
+| ------------------ | ------------------------------------------- |
+| `pnpm dev`         | 启动所有服务（admin + www + Prisma Studio） |
+| `pnpm build`       | 构建所有应用                                |
+| `pnpm check`       | 代码规范检查（commit 时自动执行）           |
+| `pnpm fix`         | 自动修复代码规范                            |
+| `pnpm test`        | 运行单元测试                                |
+| `pnpm test:e2e`    | 运行 E2E 测试（自动启动 dev server）        |
+| `pnpm test:report` | 查看 E2E 测试报告                           |
+| `pnpm db:setup`    | 一键初始化数据库（迁移 + mock 数据）        |
+| `pnpm db:migrate`  | 数据库迁移（开发）                          |
+| `pnpm db:seed`     | 填充基础数据                                |
+| `pnpm db:studio`   | 启动 Prisma Studio                          |
+| `pnpm storybook`   | 启动 Storybook                              |
 
 ## 开发指南
 

@@ -1,6 +1,11 @@
+import { listUsers } from "@repo/services/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui";
 
-export default function UsersPage() {
+export default async function UsersPage() {
+  const users = await listUsers();
+
+  console.log(users);
+
   return (
     <Card>
       <CardHeader>

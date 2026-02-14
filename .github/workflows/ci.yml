@@ -98,8 +98,8 @@ jobs:
       # ===========================================
       # E2E 测试 - 需要数据库和 dev server
       # ===========================================
-      - name: Setup database
-        run: pnpm db:setup
+      - name: Migrate database
+        run: pnpm db:migrate
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/haivivi_test
 

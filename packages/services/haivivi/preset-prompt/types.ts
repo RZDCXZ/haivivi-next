@@ -1,4 +1,4 @@
-import type { Query } from "../../base/types";
+import type { Query } from "../../types";
 
 /* -------------------------------------------------------------------------------------------------
  * PresetPrompt 预设提示词

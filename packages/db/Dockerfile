@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # ===========================================
 # Database Toolkit Dockerfile
 # 提供 prisma migrate deploy、seed 和 prisma studio

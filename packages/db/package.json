@@ -14,13 +14,11 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
+    "migrate:reset": "prisma migrate reset",
     "prisma": "prisma",
-    "seed": "tsx prisma/seed.ts",
+    "seed": "prisma db seed",
     "studio": "prisma studio",
     "typecheck": "tsc -p tsconfig.json --noEmit"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.3.0",
