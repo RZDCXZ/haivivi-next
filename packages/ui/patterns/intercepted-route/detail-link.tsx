@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@repo/ui";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
@@ -13,6 +14,7 @@ type DetailLinkProps = ComponentProps<typeof Link>;
  * 在点击时自动保存当前页面作为来源，以便返回时能够回到正确的页面
  */
 export function DetailLink({ onClick, ...props }: DetailLinkProps) {
+  const { className, ...rest } = props;
   const history = useDetailHistory();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -22,5 +24,11 @@ export function DetailLink({ onClick, ...props }: DetailLinkProps) {
     onClick?.(e);
   };
 
-  return <Link {...props} onClick={handleClick} />;
+  return (
+    <Link
+      {...rest}
+      className={cn("text-primary", className)}
+      onClick={handleClick}
+    />
+  );
 }

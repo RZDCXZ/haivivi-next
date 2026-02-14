@@ -4,6 +4,7 @@ import { seedMock } from "./mock/index";
 async function main() {
   // 1. 生产环境必须的初始化数据（所有环境都会执行）
   // await seedEssentialData();
+  console.log("process.env.DB_SEED_MOCK:", process.env.DB_SEED_MOCK);
 
   // 2. Mock 数据（仅在 DB_SEED_MOCK=true 时执行）
   console.log("DB_SEED_MOCK:", process.env.DB_SEED_MOCK);

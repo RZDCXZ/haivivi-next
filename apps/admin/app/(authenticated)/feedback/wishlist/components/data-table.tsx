@@ -29,7 +29,6 @@ export function WishlistDataTable({
         uid: true,
       }}
       rowCount={total}
-      tableFixed
       toolbarComponent={DataTableToolbar}
       {...tableSearch}
     />

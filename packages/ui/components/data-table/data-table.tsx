@@ -38,12 +38,67 @@ const DefaultPageSize = 10;
 const DEFAULT_EMPTY_CELL_TEXT = "--";
 
 /**
- * 判断单元格值是否为空
+ * 判断单元格原始值是否为空
  * - null / undefined / 空字符串视为空
  * - 0 和 false 是有意义的数据，不视为空
  */
-function isCellEmpty(value: unknown): boolean {
+function isCellValueEmpty(value: unknown): boolean {
   return value === null || value === undefined || value === "";
+}
+
+/**
+ * 判断单元格渲染结果是否为空
+ * - 当 accessor 返回整行对象（如 `(row) => row`）时，原始值不为空，
+ *   但 cell 渲染函数可能返回 null，此时仍应显示占位符
+ */
+function isRenderedEmpty(rendered: React.ReactNode): boolean {
+  return (
+    rendered === null ||
+    rendered === undefined ||
+    rendered === false ||
+    rendered === ""
+  );
+}
+
+/**
+ * 渲染单元格内容，支持空值占位符
+ *
+ * 直接调用 cell 函数获取原始返回值（而非通过 flexRender），
+ * 因为 flexRender 会将函数当作 React 组件渲染，即使函数返回 null，
+ * 结果也是一个 React Element 对象，无法判断空值。
+ */
+function renderCell<TData extends RowData>(
+  cell: import("@tanstack/react-table").Cell<TData, unknown>,
+  placeholderText: React.ReactNode
+): React.ReactNode {
+  const columnMeta = cell.column.columnDef.meta;
+  const columnEmptyText = columnMeta?.emptyCellText;
+  const isAccessorColumn = !!cell.column.accessorFn;
+  const canShowPlaceholder = columnEmptyText !== false && isAccessorColumn;
+
+  const renderPlaceholder = () => {
+    const placeholder =
+      typeof columnEmptyText === "string" ? columnEmptyText : placeholderText;
+    return <span className="text-muted-foreground/60">{placeholder}</span>;
+  };
+
+  // 快速路径：原始值为空时直接显示占位符，无需渲染 cell
+  if (canShowPlaceholder && isCellValueEmpty(cell.getValue())) {
+    return renderPlaceholder();
+  }
+
+  const cellDef = cell.column.columnDef.cell;
+  const rendered =
+    typeof cellDef === "function"
+      ? cellDef(cell.getContext())
+      : flexRender(cellDef, cell.getContext());
+
+  // 渲染结果为空时（如 cell 函数返回 null）也显示占位符
+  if (canShowPlaceholder && isRenderedEmpty(rendered)) {
+    return renderPlaceholder();
+  }
+
+  return rendered;
 }
 
 const DefaultLargePageSize = 10_000;
@@ -371,34 +426,11 @@ export function DataTable<TData, TValue = unknown>({
                     key={row.id}
                   >
                     {cells.map((cell, idx) => {
-                      const columnMeta = cell.column.columnDef.meta;
+                      const placeholderText =
+                        emptyCellText ?? DEFAULT_EMPTY_CELL_TEXT;
 
-                      // 空值占位符：仅对 accessor 列生效（排除 display 列如操作列）
-                      const columnEmptyText = columnMeta?.emptyCellText;
-                      const isAccessorColumn = !!cell.column.accessorFn;
-                      const shouldShowPlaceholder =
-                        columnEmptyText !== false &&
-                        isAccessorColumn &&
-                        isCellEmpty(cell.getValue());
-
-                      // 渲染单元格内容（或空值占位符）
-                      const renderCellContent = () => {
-                        if (shouldShowPlaceholder) {
-                          const placeholder =
-                            typeof columnEmptyText === "string"
-                              ? columnEmptyText
-                              : (emptyCellText ?? DEFAULT_EMPTY_CELL_TEXT);
-                          return (
-                            <span className="text-muted-foreground/60">
-                              {placeholder}
-                            </span>
-                          );
-                        }
-                        return flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        );
-                      };
+                      const renderCellContent = () =>
+                        renderCell(cell, placeholderText);
 
                       // 如果启用了树形切换，则在第一列渲染图标与缩进
                       if (idx === 0 && showTreeToggle) {
