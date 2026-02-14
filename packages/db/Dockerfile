@@ -3,7 +3,7 @@
 # 提供 prisma migrate deploy、seed 和 prisma studio
 # ===========================================
 
-FROM node:22-alpine AS runner
+FROM harbor.36node.com/common/node:22-alpine3.23 AS runner
 
 WORKDIR /app
 
