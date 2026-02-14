@@ -43,7 +43,7 @@ export function DataTableMoreButton<T = unknown>({
       columnFilters
         .filter(
           (filter) =>
-            !excludes.includes(filter.id) && noValue(filter as ColumnFilter)
+            !(excludes.includes(filter.id) || noValue(filter as ColumnFilter))
         )
         .map((filter) => {
           if (fieldMap && filter.id in fieldMap) {

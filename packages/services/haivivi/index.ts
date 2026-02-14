@@ -17,12 +17,10 @@
  * ```
  */
 
+export * from "./facet";
 export * from "./page";
 // 按业务模块导出命名空间
 export * from "./preset-prompt";
+export * from "./promotion";
 export * from "./tag";
 export * from "./wishlist";
-
-// 将来添加更多模块:
-// export * as userService from "./user";
-// export * as orderService from "./order";

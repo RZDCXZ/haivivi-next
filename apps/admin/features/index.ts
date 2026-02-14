@@ -15,5 +15,5 @@
  * └── ...
  */
 
-// TODO: 添加模块导出
-export {};
+export * from "./common";
+export * from "./promotion";

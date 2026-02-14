@@ -53,7 +53,11 @@ export const routes: RouteItem[] = [
     title: "兑换卡",
     icon: <DockIcon />,
     children: [
-      { title: "促销", href: "/redemption/promotions" },
+      {
+        title: "促销",
+        href: "/redemption/promotions",
+        detailPrefixes: ["/promotion/"],
+      },
       { title: "设备礼品卡", href: "/redemption/device-gift-cards" },
       { title: "通用礼品卡", href: "/redemption/general-gift-cards" },
       { title: "小塑像兑换卡", href: "/redemption/figurine-cards" },

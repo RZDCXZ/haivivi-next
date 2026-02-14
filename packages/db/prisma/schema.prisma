@@ -71,3 +71,32 @@ model Tag {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// ============================================
+// 兑换卡 - 小塑像 / 促销
+// ============================================
+
+/// 小塑像
+model Figurine {
+  id         String      @id @default(cuid())
+  name       String      // 名称
+  figure     String?     // 形象图
+  cover      String?     // 封面图
+  avatar     String?     // 头像
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  promotions Promotion[]
+}
+
+/// 促销
+model Promotion {
+  id         String    @id @default(cuid())
+  name       String
+  type       String    // membership_duration | figurine
+  figurineId String?   // 关联小塑像 ID
+  figurine   Figurine? @relation(fields: [figurineId], references: [id])
+  quantity   Int
+  gtmTag     String?   // ordinary | founder | pioneer
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}

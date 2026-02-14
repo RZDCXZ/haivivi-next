@@ -6,7 +6,9 @@
  */
 
 import { db } from "../../index";
+import { mockFigurines } from "./figurines";
 import { mockPresetPrompts } from "./preset-prompts";
+import { mockPromotions } from "./promotions";
 import { mockTags } from "./tags";
 import { mockUsers } from "./users";
 import { mockWishlists } from "./wishlist";
@@ -54,6 +56,26 @@ async function seedTags() {
   console.log(`  ✅ 标签: ${mockTags.length} 条`);
 }
 
+/** seed 小塑像 */
+async function seedFigurines() {
+  const ids = mockFigurines.map((f) => f.id);
+
+  await db.figurine.deleteMany({ where: { id: { in: ids } } });
+  await db.figurine.createMany({ data: mockFigurines });
+
+  console.log(`  ✅ 小塑像: ${mockFigurines.length} 条`);
+}
+
+/** seed 促销 */
+async function seedPromotions() {
+  const ids = mockPromotions.map((p) => p.id);
+
+  await db.promotion.deleteMany({ where: { id: { in: ids } } });
+  await db.promotion.createMany({ data: mockPromotions });
+
+  console.log(`  ✅ 促销: ${mockPromotions.length} 条`);
+}
+
 /** 执行所有 mock 数据 seeding */
 export async function seedMock() {
   console.log("🎭 开始创建 Mock 数据...");
@@ -62,9 +84,8 @@ export async function seedMock() {
   await seedUsers();
   await seedWishlists();
   await seedTags();
-  // 后续新增模块在此追加，例如：
-  // await seedUsers();
-  // await seedProducts();
+  await seedFigurines();
+  await seedPromotions(); // 依赖 figurines，需在其后执行
 
   console.log("🎭 Mock 数据创建完成！");
 }

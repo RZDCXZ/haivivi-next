@@ -1,7 +1,7 @@
 import type { ThemeProviderProps } from "next-themes";
 
 import { Toaster } from "./components/shadcn/sonner";
-import { TooltipProvider } from "./components/shadcn/tooltip";
+import { TooltipProvider } from "./components/tooltip";
 import { ThemeProvider } from "./providers/theme";
 
 type DesignSystemProviderProperties = ThemeProviderProps;
@@ -21,10 +21,13 @@ export const DesignSystemProvider = ({
 // ============================================
 export * from "./components/confirm";
 export * from "./components/data-table";
+export * from "./components/dialog";
 export * from "./components/editable-badge";
 export * from "./components/input";
 export * from "./components/mode-toggle";
 export * from "./components/nav-bar";
+// export * from "./components/shadcn/select";
+export * from "./components/select";
 // ============================================
 // shadcn 组件统一导出
 // ============================================
@@ -45,7 +48,7 @@ export * from "./components/shadcn/checkbox";
 export * from "./components/shadcn/collapsible";
 export * from "./components/shadcn/command";
 export * from "./components/shadcn/context-menu";
-export * from "./components/shadcn/dialog";
+// export * from "./components/shadcn/dialog";
 export * from "./components/shadcn/drawer";
 export * from "./components/shadcn/dropdown-menu";
 export * from "./components/shadcn/empty";
@@ -66,9 +69,8 @@ export * from "./components/shadcn/progress";
 export * from "./components/shadcn/radio-group";
 export * from "./components/shadcn/resizable";
 export * from "./components/shadcn/scroll-area";
-export * from "./components/shadcn/select";
 export * from "./components/shadcn/separator";
-export * from "./components/shadcn/sheet";
+// export * from "./components/shadcn/sheet";
 export * from "./components/shadcn/sidebar";
 export * from "./components/shadcn/skeleton";
 export * from "./components/shadcn/slider";
@@ -81,13 +83,14 @@ export * from "./components/shadcn/textarea";
 // export * from "./components/shadcn/table";
 export * from "./components/shadcn/toggle";
 export * from "./components/shadcn/toggle-group";
-export * from "./components/shadcn/tooltip";
 // ============================================
 // 自定义组件统一导出
 // ============================================
+export * from "./components/sheet";
 export * from "./components/side-nav";
 export * from "./components/side-panel-dialog";
 export * from "./components/side-tabs";
+export * from "./components/tooltip";
 export * from "./components/truncatable";
 
 // ============================================
