@@ -12,7 +12,7 @@ import { cn } from "@repo/ui/lib/utils";
 import { CirclePlusIcon } from "lucide-react";
 
 // 正则表达式定义在顶层，避免每次渲染时重新创建
-const DATE_RANGE_REGEX = /^\d{4}-\d{2}-\d{2}~\d{4}-\d{2}-\d{2}$/;
+const DATE_RANGE_REGEX = /^\d{4}-\d{2}-\d{2}\s~\s\d{4}-\d{2}-\d{2}$/;
 
 type FilterButtonProps = {
   title: string;

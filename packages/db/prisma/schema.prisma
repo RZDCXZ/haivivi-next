@@ -19,6 +19,17 @@ model Page {
 }
 
 // ============================================
+// 用户相关
+// ============================================
+
+model User {
+  id        String     @id @default(cuid())
+  name      String
+  palid     String     @unique
+  wishlists Wishlist[]
+}
+
+// ============================================
 // 数字内容 - 预设提示词
 // ============================================
 
@@ -32,6 +43,23 @@ model PresetPrompt {
 }
 
 // ============================================
+// 用户反馈 - 心愿单
+// ============================================
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  name      String   // 角色名
+  animation String   // 原型
+
+  userId String // 用户 ID
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
 // 数字内容 - 标签
 // ============================================
 
