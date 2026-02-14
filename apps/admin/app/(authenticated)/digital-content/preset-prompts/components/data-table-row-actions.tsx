@@ -7,6 +7,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@repo/ui";
 import type { Row } from "@tanstack/react-table";
@@ -54,6 +56,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuLabel>更多操作</DropdownMenuLabel>
+        <DropdownMenuSeparator />
         <DropdownMenuItem>编辑</DropdownMenuItem>
         <DropdownMenuItem onClick={handleDelete} variant="destructive">
           删除
