@@ -2,6 +2,11 @@
   "name": "@repo/lib",
   "version": "0.0.0",
   "private": true,
+  "exports": {
+    "./lang": "./lang/index.ts",
+    "./action": "./action/index.ts",
+    "./error": "./error/index.ts"
+  },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
     "test": "vitest run",

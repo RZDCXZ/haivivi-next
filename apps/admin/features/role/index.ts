@@ -1,3 +1,3 @@
+export { RoleFacetedFilter } from "./faceted-filter";
 export { useRoles } from "./hook";
-export { RoleFacetedFilter } from "./role-faceted-filter";
-export { RoleSelect, type RoleSelectProps } from "./role-select";
+export { RoleSelect, type RoleSelectProps } from "./select";

@@ -3,14 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "main": "./index.ts",
-  "types": "./index.ts",
-  "exports": {
-    ".": "./index.ts",
-    "./haivivi": "./haivivi/index.ts",
-    "./haivivi/*": "./haivivi/*.ts",
-    "./haivivi/common": "./haivivi/common/index.ts"
-  },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
     "typecheck": "tsc -p tsconfig.json --noEmit"

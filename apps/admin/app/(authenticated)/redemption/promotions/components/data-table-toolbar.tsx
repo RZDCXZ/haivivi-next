@@ -5,7 +5,6 @@ import type { Promotion } from "@repo/services/haivivi";
 import {
   Button,
   DataTableExporter,
-  DataTableFacetedFilter,
   DataTableMoreButton,
   DataTableRefresh,
   DataTableResetButton,
@@ -19,7 +18,7 @@ import type { Table } from "@tanstack/react-table";
 import { FileOutputIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
-import { gtmTagOptions, typeOptions } from "@/features/promotion";
+import { GtmTagFacetedFilter, TypeFacetedFilter } from "@/features/promotion";
 import { PROMOTIONS_PATH } from "../constants";
 import { searchSchema } from "../schema";
 import { MoreFilterSheet } from "./sheet";
@@ -70,22 +69,12 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
 
         {/* 类型筛选 - 大屏显示 */}
         <div className="hidden 2xl:flex">
-          <DataTableFacetedFilter
-            column={table.getColumn("type")}
-            multiple
-            options={typeOptions}
-            title="类型"
-          />
+          <TypeFacetedFilter column={table.getColumn("type")} />
         </div>
 
         {/* GTM 标签筛选 - 大屏显示 */}
         <div className="hidden 2xl:flex">
-          <DataTableFacetedFilter
-            column={table.getColumn("gtmTag")}
-            multiple
-            options={gtmTagOptions}
-            title="GTM"
-          />
+          <GtmTagFacetedFilter column={table.getColumn("gtmTag")} />
         </div>
 
         {/* 更多筛选 - 仅小屏显示，2xl 以上内联筛选器已全部展示 */}

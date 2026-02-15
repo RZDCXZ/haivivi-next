@@ -38,7 +38,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       if (result.success) {
         toast.success("删除成功");
       } else {
-        toast.error(result.error || "删除失败");
+        toast.error(result.error.message);
       }
     }
   };

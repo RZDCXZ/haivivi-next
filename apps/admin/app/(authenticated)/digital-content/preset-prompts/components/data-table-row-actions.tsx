@@ -15,7 +15,7 @@ import type { Row } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { deletePrompt } from "../actions";
+import { deletePromptAction } from "../actions";
 
 type DataTableRowActionsProps = {
   row: Row<PresetPrompt>;
@@ -34,11 +34,11 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     });
 
     if (confirmed) {
-      const result = await deletePrompt(prompt.id);
+      const result = await deletePromptAction(prompt.id);
       if (result.success) {
         toast.success("删除成功");
       } else {
-        toast.error(result.error || "删除失败");
+        toast.error(result.error.message);
       }
     }
   };
