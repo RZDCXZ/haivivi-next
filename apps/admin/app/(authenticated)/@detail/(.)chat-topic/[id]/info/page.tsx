@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui";
 
-export default function ChatThemeInfoPage() {
+export default function ChatTopicInfoPage() {
   return (
     <Card>
       <CardHeader>

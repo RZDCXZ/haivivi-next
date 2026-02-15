@@ -111,3 +111,35 @@ model Lead {
   email     String   // 邮箱地址
   createdAt DateTime @default(now()) // 订阅时间
 }
+
+// ============================================
+// 数字内容 - 角色
+// ============================================
+
+/// 角色
+model Role {
+  id         String      @id @default(cuid())
+  name       String      // 名称
+  avatar     String?     // 头像
+  chatTopics ChatTopic[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+// ============================================
+// 数字内容 - 聊天主题
+// ============================================
+
+/// 聊天主题
+model ChatTopic {
+  id          String   @id @default(cuid())
+  name        String   // 主题名称
+  image       String?  // 头像/封面图 URL
+  prompt      String?  @db.Text // 切换语
+  description String?  @db.Text // 简介
+  roles       Role[]   // 关联角色
+  isBuiltin   Boolean  @default(false) // 是否内置
+  isPublished Boolean  @default(false) // 是否上架
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

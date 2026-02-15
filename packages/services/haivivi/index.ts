@@ -17,11 +17,13 @@
  * ```
  */
 
+// 按业务模块导出命名空间
+export * from "./chat-topic";
 export * from "./facet";
 export * from "./lead";
 export * from "./page";
-// 按业务模块导出命名空间
 export * from "./preset-prompt";
 export * from "./promotion";
+export * from "./role";
 export * from "./tag";
 export * from "./wishlist";

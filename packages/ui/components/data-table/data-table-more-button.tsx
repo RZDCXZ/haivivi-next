@@ -38,22 +38,28 @@ export function DataTableMoreButton<T = unknown>({
   ref?: React.Ref<HTMLButtonElement>;
 }) {
   const columnFilters = table.getState().columnFilters;
-  const moreFilterLabels = useMemo(
-    () =>
-      columnFilters
-        .filter(
-          (filter) =>
-            !(excludes.includes(filter.id) || noValue(filter as ColumnFilter))
-        )
-        .map((filter) => {
-          if (fieldMap && filter.id in fieldMap) {
-            return fieldMap[filter.id];
-          }
-          const column = table.getColumn(filter.id);
-          return column ? getColumnDisplayName(column) : filter.id;
-        }),
-    [table, columnFilters, excludes, fieldMap]
-  );
+  const moreFilterLabels = useMemo(() => {
+    const activeFilters = columnFilters.filter(
+      (filter) =>
+        !(excludes.includes(filter.id) || noValue(filter as ColumnFilter))
+    );
+
+    // 有 fieldMap 时按 fieldMap 的 key 顺序排列
+    if (fieldMap) {
+      const fieldOrder = Object.keys(fieldMap);
+      activeFilters.sort(
+        (a, b) => fieldOrder.indexOf(a.id) - fieldOrder.indexOf(b.id)
+      );
+    }
+
+    return activeFilters.map((filter) => {
+      if (fieldMap && filter.id in fieldMap) {
+        return fieldMap[filter.id];
+      }
+      const column = table.getColumn(filter.id);
+      return column ? getColumnDisplayName(column) : filter.id;
+    });
+  }, [table, columnFilters, excludes, fieldMap]);
 
   return (
     <FilterButton

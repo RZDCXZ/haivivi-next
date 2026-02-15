@@ -5,6 +5,10 @@
  */
 
 export { DateRangeTableFilter, DateTableFilter } from "./data-table-filter";
+export {
+  PUBLISHED_OPTIONS,
+  PublishedFacetedFilter,
+} from "./published-faceted-filter";
 export { ResourceLink } from "./resource-link";
 export { url } from "./url";
 

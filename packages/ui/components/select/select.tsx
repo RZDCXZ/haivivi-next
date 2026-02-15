@@ -72,7 +72,7 @@ export function Select<TValue, TMultiple extends boolean = false>({
     let selectedKeys: TValue[];
     if (multiple) {
       selectedKeys = (value as TValue[]) || [];
-    } else if (typeof value === "boolean" || value) {
+    } else if (value !== null && value !== undefined) {
       selectedKeys = [value as TValue];
     } else {
       selectedKeys = [];

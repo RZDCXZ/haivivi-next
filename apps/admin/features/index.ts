@@ -17,3 +17,4 @@
 
 export * from "./common";
 export * from "./promotion";
+export * from "./role";

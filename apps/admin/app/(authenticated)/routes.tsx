@@ -30,8 +30,8 @@ export const routes: RouteItem[] = [
       { title: "声音", href: "/digital-content/voices" },
       {
         title: "聊天主题",
-        href: "/digital-content/chat-themes",
-        detailPrefixes: ["/chat-theme/"],
+        href: "/digital-content/chat-topics",
+        detailPrefixes: ["/chat-topic/"],
       },
       {
         title: "播客",
@@ -191,12 +191,12 @@ export const detailNavs: Record<string, DetailNavConfig> = {
       { title: "小塑像", href: `/character/${id}/figurines` },
     ],
   },
-  "chat-theme": {
+  "chat-topic": {
     title: "聊天主题详情",
-    backPath: "/digital-content/chat-themes",
+    backPath: "/digital-content/chat-topics",
     navs: (id) => [
-      { title: "基本信息", href: `/chat-theme/${id}/info` },
-      { title: "触发器", href: `/chat-theme/${id}/triggers` },
+      { title: "基本信息", href: `/chat-topic/${id}/info` },
+      { title: "触发器", href: `/chat-topic/${id}/triggers` },
     ],
   },
   memory: {

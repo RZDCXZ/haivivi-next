@@ -6,10 +6,12 @@
  */
 
 import { db } from "../../index";
+import { mockChatTopics } from "./chat-topics";
 import { mockFigurines } from "./figurines";
 import { mockLeads } from "./leads";
 import { mockPresetPrompts } from "./preset-prompts";
 import { mockPromotions } from "./promotions";
+import { mockRoles } from "./roles";
 import { mockTags } from "./tags";
 import { mockUsers } from "./users";
 import { mockWishlists } from "./wishlist";
@@ -87,6 +89,39 @@ async function seedLeads() {
   console.log(`  ✅ 订阅邮箱: ${mockLeads.length} 条`);
 }
 
+/** seed 角色 */
+async function seedRoles() {
+  const ids = mockRoles.map((r) => r.id);
+
+  await db.role.deleteMany({ where: { id: { in: ids } } });
+  await db.role.createMany({ data: mockRoles });
+
+  console.log(`  ✅ 角色: ${mockRoles.length} 条`);
+}
+
+/** seed 聊天主题（含多对多关联） */
+async function seedChatTopics() {
+  const ids = mockChatTopics.map((t) => t.id);
+
+  // 先删除已有的 mock 数据
+  await db.chatTopic.deleteMany({ where: { id: { in: ids } } });
+
+  // 多对多关联需要逐条 create + connect，createMany 不支持嵌套写入
+  for (const { roleIds, ...data } of mockChatTopics) {
+    await db.chatTopic.create({
+      data: {
+        ...data,
+        roles:
+          roleIds.length > 0
+            ? { connect: roleIds.map((id) => ({ id })) }
+            : undefined,
+      },
+    });
+  }
+
+  console.log(`  ✅ 聊天主题: ${mockChatTopics.length} 条`);
+}
+
 /** 执行所有 mock 数据 seeding */
 export async function seedMock() {
   console.log("🎭 开始创建 Mock 数据...");
@@ -98,6 +133,8 @@ export async function seedMock() {
   await seedFigurines();
   await seedPromotions(); // 依赖 figurines，需在其后执行
   await seedLeads();
+  await seedRoles(); // 角色需在聊天主题之前创建
+  await seedChatTopics(); // 依赖 roles，需在其后执行
 
   console.log("🎭 Mock 数据创建完成！");
 }

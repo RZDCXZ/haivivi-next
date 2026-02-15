@@ -14,9 +14,9 @@ import type { ReactNode } from "react";
 
 import { detailNavs } from "../../../routes";
 
-const config = detailNavs["chat-theme"];
+const config = detailNavs["chat-topic"];
 
-export default function ChatThemeDetailLayout({
+export default function ChatTopicDetailLayout({
   children,
 }: {
   children: ReactNode;
@@ -26,7 +26,7 @@ export default function ChatThemeDetailLayout({
   const navs = config.navs(id);
 
   return (
-    <InterceptedWrapper pathPrefix="/chat-theme/">
+    <InterceptedWrapper pathPrefix="/chat-topic/">
       <div className="flex h-full flex-col">
         {/* 头部 */}
         <div className="flex items-center justify-between border-b px-4 py-3">

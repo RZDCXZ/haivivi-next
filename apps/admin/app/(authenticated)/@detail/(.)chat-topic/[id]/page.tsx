@@ -4,7 +4,7 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function ChatThemeDetailPage({ params }: PageProps) {
+export default async function ChatTopicDetailPage({ params }: PageProps) {
   const { id } = await params;
-  redirect(`/chat-theme/${id}/info`);
+  redirect(`/chat-topic/${id}/info`);
 }
