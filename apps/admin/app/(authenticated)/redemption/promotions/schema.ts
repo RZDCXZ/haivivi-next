@@ -12,3 +12,5 @@ export const searchSchema = z.object({
   type: z.union([z.string(), z.array(z.string())]).optional(),
   gtmTag: z.union([z.string(), z.array(z.string())]).optional(),
 });
+
+export type SearchInput = Partial<z.input<typeof searchSchema>>;

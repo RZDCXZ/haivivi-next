@@ -3,7 +3,7 @@
 import { createSong, deleteSong, updateSong } from "@repo/services/haivivi";
 import { revalidatePath } from "next/cache";
 
-import { url } from "@/features/common";
+import { sitemap } from "@/sitemap";
 import { songSchema } from "../schema";
 
 /** Server Action 返回结果类型 */
@@ -33,7 +33,7 @@ export async function createSongAction(
 
   try {
     await createSong(result.data);
-    revalidatePath(url.songs());
+    revalidatePath(sitemap.digitalContent.songs());
     return { success: true };
   } catch (error) {
     return {
@@ -61,7 +61,7 @@ export async function updateSongAction(
 
   try {
     await updateSong(id, result.data);
-    revalidatePath(url.songs());
+    revalidatePath(sitemap.digitalContent.songs());
     return { success: true };
   } catch (error) {
     return {
@@ -74,7 +74,7 @@ export async function updateSongAction(
 export async function deleteSongAction(id: string): Promise<ActionResult> {
   try {
     await deleteSong(id);
-    revalidatePath(url.songs());
+    revalidatePath(sitemap.digitalContent.songs());
     return { success: true };
   } catch (error) {
     return {

@@ -12,7 +12,7 @@ import {
 import { CpuIcon } from "lucide-react";
 import Link from "next/link";
 
-import { ResourceLink } from "@/features/common";
+import { ResourceLink } from "@/components/resource-link";
 import { DataTableRowActions } from "./data-table-row-actions";
 
 const columnHelper = createColumnHelper<ChatTopic>();

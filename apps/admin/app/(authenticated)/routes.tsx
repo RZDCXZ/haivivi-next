@@ -9,121 +9,80 @@ import {
   UsersIcon,
 } from "lucide-react";
 
+import { sitemap } from "@/sitemap";
 import type { RouteItem } from "@/types/route";
 
 export const routes: RouteItem[] = [
   {
     title: "用户",
     icon: <UsersIcon />,
-    href: "/users",
-    detailPrefixes: ["/user/", "/memory/"],
+    href: sitemap.users(),
   },
   {
     title: "数字内容",
     icon: <SparklesIcon />,
     children: [
-      {
-        title: "角色",
-        href: "/digital-content/characters",
-        detailPrefixes: ["/character/"],
-      },
-      { title: "声音", href: "/digital-content/voices" },
-      {
-        title: "聊天主题",
-        href: "/digital-content/chat-topics",
-        detailPrefixes: ["/chat-topic/"],
-      },
-      {
-        title: "播客",
-        href: "/digital-content/podcasts",
-        detailPrefixes: ["/podcast/"],
-      },
-      {
-        title: "专辑",
-        href: "/digital-content/albums",
-        detailPrefixes: ["/album/"],
-      },
-      { title: "曲库", href: "/digital-content/songs" },
-      { title: "预设提示词", href: "/digital-content/preset-prompts" },
-      { title: "标签", href: "/digital-content/tags" },
-      { title: "小塑像", href: "/digital-content/figurines" },
+      { title: "角色", href: sitemap.digitalContent.characters() },
+      { title: "声音", href: sitemap.digitalContent.voices() },
+      { title: "聊天主题", href: sitemap.digitalContent.chatTopics() },
+      { title: "播客", href: sitemap.digitalContent.podcasts() },
+      { title: "专辑", href: sitemap.digitalContent.albums() },
+      { title: "曲库", href: sitemap.digitalContent.songs() },
+      { title: "预设提示词", href: sitemap.digitalContent.presetPrompts() },
+      { title: "标签", href: sitemap.digitalContent.tags() },
+      { title: "小塑像", href: sitemap.digitalContent.figurines() },
     ],
   },
   {
     title: "兑换卡",
     icon: <DockIcon />,
     children: [
-      {
-        title: "促销",
-        href: "/redemption/promotions",
-        detailPrefixes: ["/promotion/"],
-      },
-      { title: "设备礼品卡", href: "/redemption/device-gift-cards" },
-      { title: "通用礼品卡", href: "/redemption/general-gift-cards" },
-      { title: "小塑像兑换卡", href: "/redemption/figurine-cards" },
+      { title: "促销", href: sitemap.redemption.promotions() },
+      { title: "设备礼品卡", href: sitemap.redemption.deviceGiftCards() },
+      { title: "通用礼品卡", href: sitemap.redemption.generalGiftCards() },
+      { title: "小塑像兑换卡", href: sitemap.redemption.figurineCards() },
     ],
   },
   {
     title: "设备管理",
     icon: <BotIcon />,
     children: [
-      { title: "产品系列", href: "/products/series" },
-      {
-        title: "设备",
-        href: "/devices/list",
-        detailPrefixes: ["/device/"],
-      },
+      { title: "产品系列", href: sitemap.devices.series() },
+      { title: "设备", href: sitemap.devices.list() },
     ],
-    detailPrefixes: ["/device-production-plan/"],
   },
   {
     title: "统计分析",
     icon: <ChartLineIcon />,
     children: [
-      { title: "角色活跃度", href: "/analytics/character-activity" },
-      { title: "设备活跃度", href: "/analytics/device-activity" },
-      { title: "日志内容分析", href: "/analytics/log-analysis" },
-      { title: "营销分析", href: "/analytics/marketing" },
+      { title: "角色活跃度", href: sitemap.analytics.characterActivity() },
+      { title: "设备活跃度", href: sitemap.analytics.deviceActivity() },
+      { title: "日志内容分析", href: sitemap.analytics.logAnalysis() },
+      { title: "营销分析", href: sitemap.analytics.marketing() },
     ],
   },
   {
     title: "用户反馈",
     icon: <MessagesSquareIcon />,
     children: [
-      { title: "心愿单", href: "/feedback/wishlist" },
-      { title: "不良信息反馈", href: "/feedback/reports" },
-      { title: "订阅邮箱", href: "/feedback/leads" },
+      { title: "心愿单", href: sitemap.feedback.wishlist() },
+      { title: "不良信息反馈", href: sitemap.feedback.reports() },
+      { title: "订阅邮箱", href: sitemap.feedback.leads() },
     ],
   },
   {
     title: "系统设置",
     icon: <SettingsIcon />,
     children: [
-      {
-        title: "站内信",
-        href: "/settings/notifications",
-        detailPrefixes: ["/notification/"],
-      },
-      { title: "官网配置", href: "/settings/website" },
-      { title: "账户管理", href: "/settings/accounts" },
+      { title: "站内信", href: sitemap.settings.notifications() },
+      { title: "官网配置", href: sitemap.settings.website() },
+      { title: "账户管理", href: sitemap.settings.accounts() },
     ],
   },
 ];
 
-/**
- * 检查路径是否匹配路由（精确匹配、前缀匹配或详情页前缀匹配）
- */
-function matchesRoute(pathname: string, route: RouteItem): boolean {
-  if (
-    route.href &&
-    (pathname === route.href || pathname.startsWith(`${route.href}/`))
-  ) {
-    return true;
-  }
-  if (route.detailPrefixes?.some((prefix) => pathname.startsWith(prefix))) {
-    return true;
-  }
-  return false;
+function matchesHref(pathname: string, href?: string): boolean {
+  return !!href && (pathname === href || pathname.startsWith(`${href}/`));
 }
 
 /**
@@ -135,14 +94,12 @@ export function findBreadcrumb(pathname: string): {
   current: string;
 } {
   for (const route of routes) {
-    // 顶级菜单匹配
-    if (matchesRoute(pathname, route)) {
+    if (matchesHref(pathname, route.href)) {
       return { current: route.title };
     }
-    // 子菜单匹配
     if (route.children) {
       for (const child of route.children) {
-        if (matchesRoute(pathname, child)) {
+        if (matchesHref(pathname, child.href)) {
           return { parent: route.title, current: child.title };
         }
       }
@@ -173,35 +130,50 @@ export type DetailNavConfig = {
 export const detailNavs: Record<string, DetailNavConfig> = {
   user: {
     title: "用户详情",
-    backPath: "/users",
+    backPath: sitemap.users(),
     navs: (id) => [
-      { title: "记忆体列表", href: `/user/${id}/memories` },
-      { title: "设备列表", href: `/user/${id}/devices` },
-      { title: "开通记录", href: `/user/${id}/subscriptions` },
-      { title: "潮玩", href: `/user/${id}/figurines` },
-      { title: "积分明细", href: `/user/${id}/points` },
+      { title: "记忆体列表", href: `${sitemap.user(id)}/memories` },
+      { title: "设备列表", href: `${sitemap.user(id)}/devices` },
+      { title: "开通记录", href: `${sitemap.user(id)}/subscriptions` },
+      { title: "潮玩", href: `${sitemap.user(id)}/figurines` },
+      { title: "积分明细", href: `${sitemap.user(id)}/points` },
     ],
   },
   character: {
     title: "角色详情",
-    backPath: "/digital-content/characters",
+    backPath: sitemap.digitalContent.characters(),
     navs: (id) => [
-      { title: "基本信息", href: `/character/${id}/info` },
-      { title: "触发器", href: `/character/${id}/triggers` },
-      { title: "小塑像", href: `/character/${id}/figurines` },
+      {
+        title: "基本信息",
+        href: `${sitemap.digitalContent.character(id)}/info`,
+      },
+      {
+        title: "触发器",
+        href: `${sitemap.digitalContent.character(id)}/triggers`,
+      },
+      {
+        title: "小塑像",
+        href: `${sitemap.digitalContent.character(id)}/figurines`,
+      },
     ],
   },
   "chat-topic": {
     title: "聊天主题详情",
-    backPath: "/digital-content/chat-topics",
+    backPath: sitemap.digitalContent.chatTopics(),
     navs: (id) => [
-      { title: "基本信息", href: `/chat-topic/${id}/info` },
-      { title: "触发器", href: `/chat-topic/${id}/triggers` },
+      {
+        title: "基本信息",
+        href: `${sitemap.digitalContent.chatTopic(id)}/info`,
+      },
+      {
+        title: "触发器",
+        href: `${sitemap.digitalContent.chatTopic(id)}/triggers`,
+      },
     ],
   },
   memory: {
     title: "记忆体详情",
-    backPath: "/users",
+    backPath: sitemap.users(),
     navs: (id) => [
       { title: "基本信息", href: `/memory/${id}/info` },
       { title: "泡泡屋", href: `/memory/${id}/bubble-house` },

@@ -18,7 +18,7 @@ import dayjs from "dayjs";
 import { FileOutputIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { DateRangeTableFilter } from "@/features/common";
+import { DateRangeTableFilter } from "@/components/data-table-filter";
 import { LEADS_PATH } from "../constants";
 
 type DataTableToolbarProps = {

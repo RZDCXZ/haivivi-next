@@ -23,3 +23,5 @@ export const searchSchema = z.object({
   search: z.string().optional(),
   createdAt: createdAtSchema,
 });
+
+export type SearchInput = Partial<z.input<typeof searchSchema>>;

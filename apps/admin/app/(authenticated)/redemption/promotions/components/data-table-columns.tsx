@@ -3,7 +3,7 @@
 import type { Promotion } from "@repo/services/haivivi";
 import { type ColumnDef, createColumnHelper, DetailLink } from "@repo/ui";
 
-import { ResourceLink } from "@/features/common";
+import { ResourceLink } from "@/components/resource-link";
 import { gtmTagLabels, typeLabels } from "@/features/promotion";
 import { DataTableRowActions } from "./data-table-row-actions";
 

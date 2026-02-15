@@ -28,3 +28,5 @@ export const searchSchema = z.object({
     .optional(),
   status: z.enum([ShelfStatus.LIST, ShelfStatus.UNLIST]).optional(),
 });
+
+export type SearchInput = Partial<z.input<typeof searchSchema>>;

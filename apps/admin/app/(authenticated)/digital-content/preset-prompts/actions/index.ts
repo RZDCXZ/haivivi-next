@@ -7,7 +7,7 @@ import {
 } from "@repo/services/haivivi";
 import { revalidatePath } from "next/cache";
 
-import { url } from "@/features/common";
+import { sitemap } from "@/sitemap";
 import {
   createPromptSchema,
   deletePromptSchema,
@@ -37,7 +37,7 @@ export async function createPrompt(formData: FormData): Promise<ActionResult> {
 
   try {
     await createPresetPrompt(result.data);
-    revalidatePath(url.presetPrompts());
+    revalidatePath(sitemap.digitalContent.presetPrompts());
     return { success: true };
   } catch (error) {
     return {
@@ -65,7 +65,7 @@ export async function updatePrompt(
   try {
     const { id: promptId, ...data } = result.data;
     await updatePresetPrompt(promptId, data);
-    revalidatePath(url.presetPrompts());
+    revalidatePath(sitemap.digitalContent.presetPrompts());
     return { success: true };
   } catch (error) {
     return {
@@ -83,7 +83,7 @@ export async function deletePrompt(id: string): Promise<ActionResult> {
 
   try {
     await deletePresetPrompt(result.data.id);
-    revalidatePath(url.presetPrompts());
+    revalidatePath(sitemap.digitalContent.presetPrompts());
     return { success: true };
   } catch (error) {
     return {

@@ -17,26 +17,19 @@ import {
   tableFilterToForm,
   useControl,
 } from "@repo/ui";
-import { Select } from "@repo/ui/components/select";
 import type { Table } from "@tanstack/react-table";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { z } from "zod";
 
-import { PUBLISHED_OPTIONS } from "@/features/common";
-import { listRolesAction } from "@/features/role/action";
+import { PublishedSelect } from "@/features/common";
+import { RoleSelect } from "@/features/role";
 
 const filterSchema = z.object({
   q: z.string().optional(),
   roles: z.union([z.string(), z.array(z.string())]).optional(),
   isPublished: z.boolean().nullish(),
 });
-
-const publishedSelectOptions = PUBLISHED_OPTIONS.map((opt) => ({
-  key: String(opt.value),
-  label: opt.label,
-  value: opt.value,
-}));
 
 type MoreFilterSheetProps = {
   table: Table<ChatTopic>;
@@ -52,18 +45,6 @@ export function MoreFilterSheet({
   onOpenChange,
 }: MoreFilterSheetProps) {
   const [open, setOpen] = useControl(false, controlledOpen, onOpenChange);
-
-  const [roleSelectOptions, setRoleSelectOptions] = useState<
-    { key: string; label: string; value: string }[]
-  >([]);
-
-  useEffect(() => {
-    listRolesAction().then((roles) => {
-      setRoleSelectOptions(
-        roles.map((r) => ({ key: r.id, label: r.name, value: r.id }))
-      );
-    });
-  }, []);
 
   // 从 columnFilters 构建表单值
   const columnFilters = table.getState().columnFilters;
@@ -115,19 +96,10 @@ export function MoreFilterSheet({
               <Input clearable placeholder="请输入名称" />
             </FormControl>
             <FormControl label="角色" name="roles">
-              <Select
-                multiple
-                options={roleSelectOptions}
-                placeholder="请选择角色"
-                searchable={false}
-              />
+              <RoleSelect multiple />
             </FormControl>
             <FormControl label="是否上架" name="isPublished">
-              <Select
-                options={publishedSelectOptions}
-                placeholder="请选择上架状态"
-                searchable={false}
-              />
+              <PublishedSelect />
             </FormControl>
           </Form>
         </div>

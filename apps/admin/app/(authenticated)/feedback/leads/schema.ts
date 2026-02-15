@@ -17,3 +17,5 @@ export const searchSchema = z.object({
   q: z.string().optional(),
   createdAt: createdAtSchema,
 });
+
+export type SearchInput = Partial<z.input<typeof searchSchema>>;

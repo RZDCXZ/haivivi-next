@@ -9,8 +9,7 @@
   },
   "scripts": {
     "analyze": "prisma generate",
-    "build": "prisma generate",
-    "build:ci": "prisma generate",
+    "postinstall": "prisma generate",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "migrate:dev": "prisma migrate dev && prisma db seed",
     "migrate:deploy": "prisma migrate deploy",

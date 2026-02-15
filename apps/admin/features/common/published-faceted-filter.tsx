@@ -3,10 +3,7 @@
 import { DataTableFacetedFilter } from "@repo/ui";
 import type { Column } from "@tanstack/react-table";
 
-export const PUBLISHED_OPTIONS = [
-  { label: "已上架", value: true },
-  { label: "未上架", value: false },
-];
+import { PUBLISHED_OPTIONS } from "./constants";
 
 type PublishedFacetedFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;

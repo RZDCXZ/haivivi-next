@@ -3,7 +3,7 @@
 import { createTag, deleteTag, updateTag } from "@repo/services/haivivi";
 import { revalidatePath } from "next/cache";
 
-import { url } from "@/features/common";
+import { sitemap } from "@/sitemap";
 import { createTagSchema, deleteTagSchema, updateTagSchema } from "../schema";
 
 /** Server Action 返回结果类型 */
@@ -31,7 +31,7 @@ export async function createTagAction(
 
   try {
     await createTag(result.data);
-    revalidatePath(url.tags());
+    revalidatePath(sitemap.digitalContent.tags());
     return { success: true };
   } catch (error) {
     return {
@@ -59,7 +59,7 @@ export async function updateTagAction(
   try {
     const { id: tagId, ...data } = result.data;
     await updateTag(tagId, data);
-    revalidatePath(url.tags());
+    revalidatePath(sitemap.digitalContent.tags());
     return { success: true };
   } catch (error) {
     return {
@@ -77,7 +77,7 @@ export async function deleteTagAction(id: string): Promise<ActionResult> {
 
   try {
     await deleteTag(result.data.id);
-    revalidatePath(url.tags());
+    revalidatePath(sitemap.digitalContent.tags());
     return { success: true };
   } catch (error) {
     return {

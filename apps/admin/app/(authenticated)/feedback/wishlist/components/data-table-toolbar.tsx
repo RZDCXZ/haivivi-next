@@ -13,7 +13,7 @@ import dayjs from "dayjs";
 import { XIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { DateRangeTableFilter } from "@/features/common";
+import { DateRangeTableFilter } from "@/components/data-table-filter";
 
 type DataTableToolbarProps = {
   table: Table<WishlistItem>;

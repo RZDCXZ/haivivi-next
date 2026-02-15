@@ -17,3 +17,5 @@ export const searchSchema = z.object({
   isPublished: booleanish,
   roles: z.union([z.string(), z.array(z.string())]).optional(),
 });
+
+export type SearchInput = Partial<z.input<typeof searchSchema>>;

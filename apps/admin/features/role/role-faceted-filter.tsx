@@ -2,36 +2,47 @@
 
 import { DataTableFacetedFilter } from "@repo/ui";
 import type { Column } from "@tanstack/react-table";
-import { useEffect, useState } from "react";
+import { Loader2Icon } from "lucide-react";
+import React from "react";
 
-import { listRolesAction } from "./action";
-
-type RoleOption = { label: string; value: string };
+import { useRoles } from "./hook";
 
 type RoleFacetedFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;
+  title?: string;
 };
 
 export function RoleFacetedFilter<TData, TValue>({
   column,
+  title = "角色",
 }: RoleFacetedFilterProps<TData, TValue>) {
-  const [options, setOptions] = useState<RoleOption[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading } = useRoles();
 
-  useEffect(() => {
-    listRolesAction().then((roles) => {
-      setOptions(roles.map((r) => ({ label: r.name, value: r.id })));
-      setLoading(false);
-    });
-  }, []);
+  const options = React.useMemo(() => {
+    if (!data) {
+      return [];
+    }
+    return data.map((r) => ({ label: r.name, value: r.id }));
+  }, [data]);
+
+  if (isLoading) {
+    return (
+      <div className="inline-flex h-8 items-center justify-center rounded-md border border-dashed bg-background px-2.5">
+        <div className="flex items-center lg:gap-2">
+          <Loader2Icon className="size-4 animate-spin" />
+          <div className="hidden font-medium text-sm lg:flex">{title}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <DataTableFacetedFilter
       column={column}
-      loading={loading}
+      loading={isLoading}
       multiple
       options={options}
-      title="角色"
+      title={title}
     />
   );
 }

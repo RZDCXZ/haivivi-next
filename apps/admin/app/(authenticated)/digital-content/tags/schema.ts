@@ -44,3 +44,5 @@ export const searchSchema = z.object({
   size: z.coerce.number().default(10),
   q: z.string().optional(),
 });
+
+export type SearchInput = Partial<z.input<typeof searchSchema>>;

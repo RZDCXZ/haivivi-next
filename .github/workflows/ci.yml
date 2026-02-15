@@ -64,12 +64,6 @@ jobs:
           minio_access_key: ${{ secrets.MINIO_ACCESS_KEY }}
           minio_secret_key: ${{ secrets.MINIO_SECRET_KEY }}
 
-      # ===========================================
-      # 生成 Prisma Client + 数据库迁移（两者都不依赖 Build）
-      # ===========================================
-      - name: Generate Prisma Client
-        run: pnpm --filter @repo/db build:ci
-
       - name: Migrate database
         run: pnpm db:migrate:deploy
         env:
