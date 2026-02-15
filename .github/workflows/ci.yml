@@ -31,7 +31,7 @@ jobs:
   # ===========================================
   # Job 1: 构建 + 测试（含 E2E）
   # ===========================================
-  build-and-test:
+  test:
     runs-on: arc-runners-haivivi
     timeout-minutes: 30
 
@@ -87,7 +87,7 @@ jobs:
           NODE_ENV: test
 
       # ===========================================
-      # 构建 - 期望命中 build-and-docker 的 Turbo 远程缓存
+      # 构建 - 期望命中 docker 的 Turbo 远程缓存
       # ===========================================
       - name: Build
         run: pnpm turbo build:ci --summarize
@@ -111,7 +111,7 @@ jobs:
   # ===========================================
   # Job 2: 构建 + Docker 镜像推送（与 Job 1 并行）
   # ===========================================
-  build-and-docker:
+  docker:
     if: github.actor != 'dependabot[bot]'
     runs-on: arc-runners-haivivi
     timeout-minutes: 30
@@ -220,8 +220,8 @@ jobs:
   # 部署到 stage（需要两个 Job 都成功）
   # ===========================================
   deploy:
-    needs: [build-and-test, build-and-docker]
-    if: ${{ github.actor != 'dependabot[bot]' && (github.event_name == 'pull_request' || github.event_name == 'push') && needs.build-and-test.result == 'success' && needs.build-and-docker.result == 'success' }}
+    needs: [test, docker]
+    if: ${{ github.actor != 'dependabot[bot]' && (github.event_name == 'pull_request' || github.event_name == 'push') && needs.test.result == 'success' && needs.docker.result == 'success' }}
     runs-on: arc-runners-haivivi
     timeout-minutes: 30
 
@@ -302,8 +302,8 @@ jobs:
   # 通知 (飞书 + PR comment)
   # ===========================================
   notify:
-    needs: [build-and-test, build-and-docker, deploy]
-    if: ${{ always() && github.actor != 'dependabot[bot]' && needs.build-and-test.result != 'cancelled' && needs.deploy.result != 'cancelled' }}
+    needs: [test, docker, deploy]
+    if: ${{ always() && github.actor != 'dependabot[bot]' && needs.test.result != 'cancelled' && needs.deploy.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -318,7 +318,7 @@ jobs:
         id: notify
         uses: ./.github/actions/ci-notify-content
         with:
-          build_result: ${{ (needs.build-and-test.result == 'success' && needs.build-and-docker.result == 'success') && 'success' || 'failure' }}
+          build_result: ${{ (needs.test.result == 'success' && needs.docker.result == 'success') && 'success' || 'failure' }}
           deploy_result: ${{ needs.deploy.result }}
           deploy_urls: >-
             [
