@@ -248,10 +248,11 @@ export function setTableFilters<TData>(
   const originFilters = columnFilters.filter(
     (f) => !idsToUpdate.includes(f.id)
   );
-  const filtersToAdd = Object.entries(filters).map(([id, value]) => ({
-    id,
-    value,
-  }));
+  const filtersToAdd = Object.entries(filters)
+    .filter(
+      ([, value]) => value !== null && value !== undefined && value !== ""
+    )
+    .map(([id, value]) => ({ id, value }));
 
   table.setColumnFilters([...originFilters, ...filtersToAdd]);
 }

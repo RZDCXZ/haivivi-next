@@ -6,12 +6,14 @@
  */
 
 import { db } from "../../index";
+import { mockAlbums } from "./albums";
 import { mockChatTopics } from "./chat-topics";
 import { mockFigurines } from "./figurines";
 import { mockLeads } from "./leads";
 import { mockPresetPrompts } from "./preset-prompts";
 import { mockPromotions } from "./promotions";
 import { mockRoles } from "./roles";
+import { mockSongs } from "./songs";
 import { mockTags } from "./tags";
 import { mockUsers } from "./users";
 import { mockWishlists } from "./wishlist";
@@ -48,6 +50,27 @@ async function seedWishlists() {
 
   console.log(`  ✅ 心愿单: ${mockWishlists.length} 条`);
 }
+
+/** seed 曲库 */
+async function seedSongs() {
+  const ids = mockSongs.map((s) => s.id);
+
+  await db.song.deleteMany({ where: { id: { in: ids } } });
+  await db.song.createMany({ data: mockSongs });
+
+  console.log(`  ✅ 曲库: ${mockSongs.length} 条`);
+}
+
+/** seed 专辑 */
+async function seedAlbums() {
+  const ids = mockAlbums.map((a) => a.id);
+
+  await db.album.deleteMany({ where: { id: { in: ids } } });
+  await db.album.createMany({ data: mockAlbums });
+
+  console.log(`  ✅ 专辑: ${mockAlbums.length} 条`);
+}
+
 /** seed 标签 */
 async function seedTags() {
   const ids = mockTags.map((t) => t.id);
@@ -129,6 +152,8 @@ export async function seedMock() {
   await seedPresetPrompts();
   await seedUsers();
   await seedWishlists();
+  await seedSongs();
+  await seedAlbums();
   await seedTags();
   await seedFigurines();
   await seedPromotions(); // 依赖 figurines，需在其后执行

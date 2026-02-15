@@ -60,6 +60,45 @@ model Wishlist {
   @@index([userId])
 }
 
+// ============================================
+// 通用枚举
+// ============================================
+
+/// 上下架状态（与 platform-core ShelfStatus 对齐）
+enum ShelfStatus {
+  put    // 已上架
+  remove // 已下架
+}
+
+// ============================================
+// 数字内容 - 曲库
+// ============================================
+
+/// 曲库
+model Song {
+  id        String      @id @default(cuid())
+  title     String                           // 标题
+  tags      String[]                         // 标签 (Postgres array)
+  author    String                           // 作者
+  status    ShelfStatus @default(put)        // 上架状态
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+// ============================================
+// 数字内容 - 专辑
+// ============================================
+
+/// 专辑
+model Album {
+  id        String   @id @default(cuid())
+  title     String                          // 专辑标题
+  songs     String[]                        // 关联曲目 ID 列表
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
 // 数字内容 - 标签
 // ============================================
 

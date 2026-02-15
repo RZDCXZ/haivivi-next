@@ -20,11 +20,19 @@ export function ymd(date: Date): string {
  * @returns 格式化后的日期时间字符串
  */
 export function ymdhms(date: Date): string {
-  const dateStr = ymd(date);
+  return `${ymd(date)} ${hms(date)}`;
+}
+
+/**
+ * 将日期格式化为 HH:mm:ss 格式
+ * @param date - 要格式化的日期
+ * @returns 格式化后的时间字符串
+ */
+export function hms(date: Date): string {
   const hours = String(date.getHours()).padStart(2, "0");
   const minutes = String(date.getMinutes()).padStart(2, "0");
   const seconds = String(date.getSeconds()).padStart(2, "0");
-  return `${dateStr} ${hours}:${minutes}:${seconds}`;
+  return `${hours}:${minutes}:${seconds}`;
 }
 
 /**
