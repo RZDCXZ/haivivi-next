@@ -1,0 +1,77 @@
+name: 'pnpm Install with Cache'
+description: '基于 pnpm-lock.yaml hash 缓存 pnpm store 到 MinIO，自动完成 restore → install → save'
+
+inputs:
+  minio_endpoint:
+    description: 'MinIO endpoint URL'
+    required: true
+  minio_access_key:
+    description: 'MinIO access key'
+    required: true
+  minio_secret_key:
+    description: 'MinIO secret key'
+    required: true
+  bucket:
+    description: 'MinIO bucket/prefix'
+    required: false
+    default: 'ci-cache/pnpm-store'
+
+outputs:
+  cache-hit:
+    description: '是否命中缓存'
+    value: ${{ steps.restore.outputs.hit }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup MinIO client
+      shell: bash
+      run: |
+        if ! command -v mc &>/dev/null; then
+          curl -fsSL https://dl.min.io/client/mc/release/linux-amd64/mc -o /tmp/mc && chmod +x /tmp/mc
+          sudo mv /tmp/mc /usr/local/bin/mc
+        fi
+        mc alias set ci "$MINIO_ENDPOINT" "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY" --quiet
+      env:
+        MINIO_ENDPOINT: ${{ inputs.minio_endpoint }}
+        MINIO_ACCESS_KEY: ${{ inputs.minio_access_key }}
+        MINIO_SECRET_KEY: ${{ inputs.minio_secret_key }}
+
+    - name: Detect pnpm store path
+      id: store
+      shell: bash
+      run: |
+        STORE_PATH=$(pnpm store path)
+        echo "path=$STORE_PATH" >> $GITHUB_OUTPUT
+        echo "pnpm store path: $STORE_PATH"
+
+    - name: Restore pnpm store cache
+      id: restore
+      shell: bash
+      run: |
+        CACHE_KEY="$(sha256sum pnpm-lock.yaml | cut -d' ' -f1)"
+        if mc stat "ci/${{ inputs.bucket }}/${CACHE_KEY}.tar.gz" &>/dev/null; then
+          mc cat "ci/${{ inputs.bucket }}/${CACHE_KEY}.tar.gz" | tar xzf - -C /
+          echo "hit=true" >> $GITHUB_OUTPUT
+          echo "✓ pnpm store cache restored"
+        else
+          echo "hit=false" >> $GITHUB_OUTPUT
+          echo "✗ pnpm store cache not found"
+        fi
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Save pnpm store cache
+      if: steps.restore.outputs.hit != 'true'
+      shell: bash
+      run: |
+        STORE_PATH="${{ steps.store.outputs.path }}"
+        if [ ! -d "$STORE_PATH" ]; then
+          echo "✗ pnpm store not found at $STORE_PATH, skipping save"
+          exit 0
+        fi
+        CACHE_KEY="$(sha256sum pnpm-lock.yaml | cut -d' ' -f1)"
+        tar czf - -C / "${STORE_PATH#/}" | mc pipe "ci/${{ inputs.bucket }}/${CACHE_KEY}.tar.gz"
+        echo "✓ pnpm store cache saved ($(du -sh "$STORE_PATH" | cut -f1))"

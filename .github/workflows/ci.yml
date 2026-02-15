@@ -29,15 +29,15 @@ env:
 
 jobs:
   # ===========================================
-  # Test + Build (合并在一个 job，避免反复拉取代码和安装依赖)
+  # Job 1: 构建 + 测试（含 E2E）
   # ===========================================
-  test-and-build:
+  build-and-test:
     runs-on: arc-runners-haivivi
-    timeout-minutes: 60
+    timeout-minutes: 30
 
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -46,13 +46,9 @@ jobs:
           - 5432:5432
         options: >-
           --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    outputs:
-      admin_image_tag: ${{ steps.meta-admin.outputs.version }}
-      www_image_tag: ${{ steps.meta-www.outputs.version }}
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 10
 
     steps:
       - name: Checkout
@@ -61,25 +57,26 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - name: Extract env from pr body
-        id: pr-env
-        uses: ./.github/actions/pr-env
-        with:
-          text: '${{ github.event.pull_request.body }}'
-
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: ./.github/actions/pnpm-store-cache
+        with:
+          minio_endpoint: ${{ secrets.MINIO_ENDPOINT }}
+          minio_access_key: ${{ secrets.MINIO_ACCESS_KEY }}
+          minio_secret_key: ${{ secrets.MINIO_SECRET_KEY }}
 
       # ===========================================
-      # 构建 - 并行构建所有应用，利用 Turbo 缓存
+      # 生成 Prisma Client + 数据库迁移（两者都不依赖 Build）
       # ===========================================
-      - name: Build
-        run: pnpm turbo build:ci --summarize
+      - name: Generate Prisma Client
+        run: pnpm --filter @repo/db build:ci
+
+      - name: Migrate database
+        run: pnpm db:migrate:deploy
         env:
-          NODE_ENV: production
-          BUILD_STANDALONE: 'true'
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/haivivi_test
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium
 
       # ===========================================
       # 代码质量检查
@@ -88,7 +85,7 @@ jobs:
         run: pnpm check && pnpm typecheck
 
       # ===========================================
-      # 测试 - 利用 Turbo 缓存，自动判断哪些需要测试
+      # 单元测试
       # ===========================================
       - name: Test
         run: pnpm turbo test
@@ -96,12 +93,13 @@ jobs:
           NODE_ENV: test
 
       # ===========================================
-      # E2E 测试 - 需要数据库和 dev server
+      # 构建 - 期望命中 build-and-docker 的 Turbo 远程缓存
       # ===========================================
-      - name: Migrate database
-        run: pnpm db:migrate
+      - name: Build
+        run: pnpm turbo build:ci --summarize
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/haivivi_test
+          NODE_ENV: production
+          BUILD_STANDALONE: 'true'
 
       - name: E2E test
         run: pnpm test:e2e
@@ -116,28 +114,57 @@ jobs:
           path: apps/admin/playwright-report/
           retention-days: 30
 
+  # ===========================================
+  # Job 2: 构建 + Docker 镜像推送（与 Job 1 并行）
+  # ===========================================
+  build-and-docker:
+    if: github.actor != 'dependabot[bot]'
+    runs-on: arc-runners-haivivi
+    timeout-minutes: 30
+
+    outputs:
+      admin_image_tag: ${{ steps.meta-admin.outputs.version }}
+      www_image_tag: ${{ steps.meta-www.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Install dependencies
+        uses: ./.github/actions/pnpm-store-cache
+        with:
+          minio_endpoint: ${{ secrets.MINIO_ENDPOINT }}
+          minio_access_key: ${{ secrets.MINIO_ACCESS_KEY }}
+          minio_secret_key: ${{ secrets.MINIO_SECRET_KEY }}
+
       # ===========================================
-      # Docker 构建准备（Dependabot 跳过）
+      # 构建 - 利用 Turbo 远程缓存
+      # ===========================================
+      - name: Build
+        run: pnpm turbo build:ci --summarize
+        env:
+          NODE_ENV: production
+          BUILD_STANDALONE: 'true'
+
+      # ===========================================
+      # Docker 构建并推送
       # ===========================================
       - name: Set up Docker Buildx
-        if: github.actor != 'dependabot[bot]'
         uses: docker/setup-buildx-action@v3
         with:
           driver: docker-container
 
       - name: Login to Harbor
-        if: github.actor != 'dependabot[bot]'
         uses: docker/login-action@v3
         with:
           registry: ${{ env.HARBOR_DOMAIN }}
           username: ${{ secrets.HARBOR_USERNAME }}
           password: ${{ secrets.HARBOR_PASSWORD }}
 
-      # ===========================================
-      # 构建并推送 Docker 镜像（Dependabot 跳过）
-      # ===========================================
       - name: Docker meta for admin
-        if: github.actor != 'dependabot[bot]'
         id: meta-admin
         uses: docker/metadata-action@v5
         with:
@@ -149,7 +176,6 @@ jobs:
             type=sha
 
       - name: Docker meta for www
-        if: github.actor != 'dependabot[bot]'
         id: meta-www
         uses: docker/metadata-action@v5
         with:
@@ -161,7 +187,6 @@ jobs:
             type=sha
 
       - name: Docker meta for db
-        if: github.actor != 'dependabot[bot]'
         id: meta-db
         uses: docker/metadata-action@v5
         with:
@@ -173,7 +198,6 @@ jobs:
             type=sha
 
       - name: Build and push images (parallel)
-        if: github.actor != 'dependabot[bot]'
         uses: docker/bake-action@v6
         with:
           source: .
@@ -199,11 +223,11 @@ jobs:
           echo "| DB | \`${{ env.HARBOR_DOMAIN }}/${{ env.HARBOR_PROJECT }}/db:${{ steps.meta-db.outputs.version }}\` |" >> $GITHUB_STEP_SUMMARY
 
   # ===========================================
-  # 部署到 stage（Dependabot 跳过）
+  # 部署到 stage（需要两个 Job 都成功）
   # ===========================================
   deploy:
-    needs: [test-and-build]
-    if: ${{ github.actor != 'dependabot[bot]' && (github.event_name == 'pull_request' || github.event_name == 'push') && needs.test-and-build.result == 'success' }}
+    needs: [build-and-test, build-and-docker]
+    if: ${{ github.actor != 'dependabot[bot]' && (github.event_name == 'pull_request' || github.event_name == 'push') && needs.build-and-test.result == 'success' && needs.build-and-docker.result == 'success' }}
     runs-on: arc-runners-haivivi
     timeout-minutes: 30
 
@@ -215,6 +239,15 @@ jobs:
       db_url: ${{ steps.deploy-urls.outputs.db_url }}
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Extract env from pr body
+        id: pr-env
+        uses: ./.github/actions/pr-env
+        with:
+          text: '${{ github.event.pull_request.body }}'
+
       - name: Prepare SSH key
         run: |
           mkdir -p ~/.ssh
@@ -275,8 +308,8 @@ jobs:
   # 通知 (飞书 + PR comment)
   # ===========================================
   notify:
-    needs: [test-and-build, deploy]
-    if: ${{ always() && github.actor != 'dependabot[bot]' && needs.test-and-build.result != 'cancelled' && needs.deploy.result != 'cancelled' }}
+    needs: [build-and-test, build-and-docker, deploy]
+    if: ${{ always() && github.actor != 'dependabot[bot]' && needs.build-and-test.result != 'cancelled' && needs.deploy.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -291,7 +324,7 @@ jobs:
         id: notify
         uses: ./.github/actions/ci-notify-content
         with:
-          build_result: ${{ needs.test-and-build.result }}
+          build_result: ${{ (needs.build-and-test.result == 'success' && needs.build-and-docker.result == 'success') && 'success' || 'failure' }}
           deploy_result: ${{ needs.deploy.result }}
           deploy_urls: >-
             [

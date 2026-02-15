@@ -42,7 +42,15 @@ pnpm seed
 
 > 等价于 `pnpm db:migrate`（生成 Prisma Client → 应用迁移）+ `DB_SEED_MOCK=true pnpm db:seed`（填充 mock 数据）。
 
-### 4. 启动开发服务
+### 4. 安装 E2E 测试浏览器（可选）
+
+如需本地运行 E2E 测试，需先安装 Playwright 浏览器（仅首次需要）：
+
+```bash
+pnpm e2e:setup
+```
+
+### 5. 启动开发服务
 
 ```bash
 pnpm dev
@@ -181,6 +189,7 @@ Helm chart 的 migration Job 会在每次部署时自动执行 `prisma migrate d
 | `pnpm check`       | 代码规范检查（commit 时自动执行）           |
 | `pnpm fix`         | 自动修复代码规范                            |
 | `pnpm test`        | 运行单元测试                                |
+| `pnpm e2e:setup`   | 安装 E2E 测试所需的浏览器（首次运行前执行） |
 | `pnpm test:e2e`    | 运行 E2E 测试（自动启动 dev server）        |
 | `pnpm test:report` | 查看 E2E 测试报告                           |
 | `pnpm db:setup`    | 一键初始化数据库（迁移 + mock 数据）        |
