@@ -7,8 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider     = "postgresql"
-  relationMode = "prisma"
+  provider = "postgresql"
 }
 
 // This is a stub model.
@@ -23,9 +22,8 @@ model Page {
 // ============================================
 
 model User {
-  id        String     @id @default(cuid())
+  id        String     @id
   name      String
-  palid     String     @unique
   wishlists Wishlist[]
 }
 
@@ -47,17 +45,15 @@ model PresetPrompt {
 // ============================================
 
 model Wishlist {
-  id        String   @id @default(cuid())
-  name      String   // 角色名
-  animation String   // 原型
+  id        String @id @default(cuid())
+  name      String // 角色名
+  animation String // 原型
 
   userId String // 用户 ID
   user   User   @relation(fields: [userId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  @@index([userId])
 }
 
 // ============================================
@@ -66,7 +62,7 @@ model Wishlist {
 
 /// 上下架状态（与 platform-core ShelfStatus 对齐）
 enum ShelfStatus {
-  put    // 已上架
+  put // 已上架
   remove // 已下架
 }
 
@@ -77,10 +73,10 @@ enum ShelfStatus {
 /// 曲库
 model Song {
   id        String      @id @default(cuid())
-  title     String                           // 标题
-  tags      String[]                         // 标签 (Postgres array)
-  author    String                           // 作者
-  status    ShelfStatus @default(put)        // 上架状态
+  title     String // 标题
+  tags      String[] // 标签 (Postgres array)
+  author    String // 作者
+  status    ShelfStatus @default(put) // 上架状态
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 }
@@ -92,8 +88,8 @@ model Song {
 /// 专辑
 model Album {
   id        String   @id @default(cuid())
-  title     String                          // 专辑标题
-  songs     String[]                        // 关联曲目 ID 列表
+  title     String // 专辑标题
+  songs     String[] // 关联曲目 ID 列表
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -106,7 +102,7 @@ model Album {
 model Tag {
   id        String   @id @default(cuid())
   name      String   @unique // 标签名称（唯一）
-  color     String   // 颜色（HEX格式，如 #FF6B00）
+  color     String // 颜色（HEX格式，如 #FF6B00）
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -118,10 +114,10 @@ model Tag {
 /// 小塑像
 model Figurine {
   id         String      @id @default(cuid())
-  name       String      // 名称
-  figure     String?     // 形象图
-  cover      String?     // 封面图
-  avatar     String?     // 头像
+  name       String // 名称
+  figure     String? // 形象图
+  cover      String? // 封面图
+  avatar     String? // 头像
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
   promotions Promotion[]
@@ -131,11 +127,11 @@ model Figurine {
 model Promotion {
   id         String    @id @default(cuid())
   name       String
-  type       String    // membership_duration | figurine
-  figurineId String?   // 关联小塑像 ID
+  type       String // membership_duration | figurine
+  figurineId String? // 关联小塑像 ID
   figurine   Figurine? @relation(fields: [figurineId], references: [id])
   quantity   Int
-  gtmTag     String?   // ordinary | founder | pioneer
+  gtmTag     String? // ordinary | founder | pioneer
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 }
@@ -147,7 +143,7 @@ model Promotion {
 /// 订阅邮箱
 model Lead {
   id        String   @id @default(cuid())
-  email     String   // 邮箱地址
+  email     String // 邮箱地址
   createdAt DateTime @default(now()) // 订阅时间
 }
 
@@ -158,8 +154,8 @@ model Lead {
 /// 角色
 model Role {
   id         String      @id @default(cuid())
-  name       String      // 名称
-  avatar     String?     // 头像
+  name       String // 名称
+  avatar     String? // 头像
   chatTopics ChatTopic[]
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
@@ -172,11 +168,11 @@ model Role {
 /// 聊天主题
 model ChatTopic {
   id          String   @id @default(cuid())
-  name        String   // 主题名称
-  image       String?  // 头像/封面图 URL
+  name        String // 主题名称
+  image       String? // 头像/封面图 URL
   prompt      String?  @db.Text // 切换语
   description String?  @db.Text // 简介
-  roles       Role[]   // 关联角色
+  roles       Role[] // 关联角色
   isBuiltin   Boolean  @default(false) // 是否内置
   isPublished Boolean  @default(false) // 是否上架
   createdAt   DateTime @default(now())

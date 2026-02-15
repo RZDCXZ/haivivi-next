@@ -5,9 +5,8 @@
  * 1. 命名空间（幂等，已存在则跳过）
  * 2. 用户（幂等，sys 按用户名匹配，pub 按手机号匹配）
  *    - fixtures 中的预设用户（结果写入 user-ids.json）
- *    - 额外生成 10,000 条随机用户
  *
- * 用法: npx tsx scripts/seed-auth.ts
+ * 用法: npx tsx scripts/seed.ts
  */
 
 import "dotenv/config";
@@ -30,7 +29,6 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const BATCH_SIZE = 20;
-const RANDOM_USER_COUNT = 10_000;
 
 // ─── Helpers ─────────────────────────────────────────────
 
@@ -130,98 +128,6 @@ const USER_IDS_OUTPUT = path.resolve(
   "../packages/db/prisma/mock/user-ids.json"
 );
 
-const SURNAMES = [
-  "张",
-  "李",
-  "王",
-  "刘",
-  "陈",
-  "杨",
-  "赵",
-  "黄",
-  "周",
-  "吴",
-  "徐",
-  "孙",
-  "马",
-  "朱",
-  "胡",
-  "郭",
-  "林",
-  "何",
-  "高",
-  "罗",
-  "郑",
-  "梁",
-  "谢",
-  "宋",
-  "唐",
-  "韩",
-  "曹",
-  "许",
-  "邓",
-  "萧",
-];
-
-const GIVEN_NAMES = [
-  "伟",
-  "芳",
-  "娜",
-  "敏",
-  "静",
-  "丽",
-  "强",
-  "磊",
-  "军",
-  "洋",
-  "勇",
-  "艳",
-  "杰",
-  "涛",
-  "明",
-  "超",
-  "秀英",
-  "华",
-  "慧",
-  "建华",
-  "志强",
-  "建国",
-  "文",
-  "平",
-  "东",
-  "雪",
-  "梅",
-  "鑫",
-  "浩",
-  "宇",
-  "欣",
-  "婷",
-  "瑞",
-  "航",
-  "晨",
-  "泽",
-  "佳",
-  "睿",
-  "思",
-  "怡",
-];
-
-function randomPick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function generateRandomUsers(
-  count: number,
-  namespaces: string[]
-): PubUserDef[] {
-  return Array.from({ length: count }, (_, i) => ({
-    type: "pub" as const,
-    phone: `199${String(i).padStart(8, "0")}`,
-    name: `${randomPick(SURNAMES)}${randomPick(GIVEN_NAMES)}`,
-    ns: namespaces[i % namespaces.length],
-  }));
-}
-
 function upsertUser(user: UserDef): Promise<User> {
   if (user.type === "sys") {
     return upsertUserByUsername(user.username, {
@@ -240,7 +146,7 @@ function upsertUser(user: UserDef): Promise<User> {
   });
 }
 
-async function seedUsers(namespaces: string[]): Promise<void> {
+async function seedUsers(): Promise<void> {
   const filePath = path.resolve(__dirname, "../fixtures/users.json");
   const fixtureUsers: UserDef[] = JSON.parse(
     fs.readFileSync(filePath, "utf-8")
@@ -273,23 +179,6 @@ async function seedUsers(namespaces: string[]): Promise<void> {
   console.log(
     `  📄 用户 ID 已写入: ${path.relative(process.cwd(), USER_IDS_OUTPUT)}\n`
   );
-
-  // ── Phase 2: 随机用户 ──
-  console.log("🎲 Seed 随机用户...\n");
-
-  const randomUsers = generateRandomUsers(RANDOM_USER_COUNT, namespaces);
-
-  await runBatch(
-    randomUsers,
-    BATCH_SIZE,
-    (user) =>
-      upsertUserByPhone(user.phone, {
-        name: user.name,
-        ns: user.ns,
-        phone: user.phone,
-      }),
-    (done, total) => showProgress(done, total, "随机用户")
-  );
 }
 
 // ─── Main ────────────────────────────────────────────────
@@ -297,8 +186,8 @@ async function seedUsers(namespaces: string[]): Promise<void> {
 async function main() {
   console.log("🚀 开始 Seed Auth 服务数据...\n");
 
-  const namespaces = await seedNamespaces();
-  await seedUsers(namespaces);
+  await seedNamespaces();
+  await seedUsers();
 
   console.log("\n🎉 Auth 服务数据 Seed 完成！");
 }

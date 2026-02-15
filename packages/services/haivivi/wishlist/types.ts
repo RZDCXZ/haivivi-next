@@ -12,7 +12,6 @@ export type WishlistItem = {
   user?: {
     id: string;
     name: string;
-    palid?: string;
   };
   createdAt: Date;
   updatedAt: Date;

@@ -4,6 +4,8 @@ import { ymdhms } from "@repo/lib/lang";
 import type { WishlistItem } from "@repo/services/haivivi";
 import { type ColumnDef, createColumnHelper, DetailLink } from "@repo/ui";
 
+import { sitemap } from "@/sitemap";
+
 const columnHelper = createColumnHelper<WishlistItem>();
 
 export const columns = [
@@ -22,17 +24,11 @@ export const columns = [
     cell: ({ getValue }) => getValue() && ymdhms(getValue()),
     enableHiding: true,
   }),
-  columnHelper.accessor((row) => row, {
-    id: "userPalid",
+  columnHelper.accessor("userId", {
     header: "用户",
-    cell: ({ row }) => {
-      const { userId, user } = row.original;
-      return (
-        user?.palid && (
-          <DetailLink href={`/user/${userId}`}>{user.palid}</DetailLink>
-        )
-      );
-    },
+    cell: ({ getValue }) => (
+      <DetailLink href={sitemap.user(getValue())}>{getValue()}</DetailLink>
+    ),
     meta: { width: 80 },
     enableHiding: true,
   }),
