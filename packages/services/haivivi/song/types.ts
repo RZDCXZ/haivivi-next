@@ -29,5 +29,15 @@ export type SongFilter = {
   status?: ShelfStatus; // 按状态筛选
 };
 
+/** 曲库可聚合字段 */
+export type SongGroupField = "title" | "author" | "status" | "tags";
+
+/** 曲库聚合结果（tags 经 UNNEST 展开后为单个 string，而非原始 string[]） */
+export type SongGroupResult<F extends SongGroupField> = {
+  [K in F]: K extends "tags" ? string : Song[K];
+} & {
+  count: number;
+};
+
 /** 曲库列表查询参数 */
 export type ListSongsQuery = Query<SongFilter>;

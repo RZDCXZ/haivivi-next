@@ -17,8 +17,9 @@ type AggResultItem<G extends string = string> = {
 };
 
 /** 聚合 API 函数类型 */
-type CountAPI<T extends Record<string, unknown>, G extends string = string> = (
-  query: { group: [G] } & T
+type GroupFn<T extends Record<string, unknown>, G extends string = string> = (
+  group: [G, ...G[]],
+  filter: T
 ) => Promise<AggResultItem<G>[]>;
 
 /** 分面结果类型 */
@@ -31,12 +32,12 @@ export type Facets<G extends string = string> = {
  *
  * @param query    筛选条件（不含分页排序）
  * @param columnIds 需要统计的字段名数组
- * @param countApi  模块的聚合函数，接收 { group: [field], ...filter } 返回 [{ [field]: value, count }]
+ * @param groupFn  模块的聚合函数，接收 (group, filter) 返回 [{ [field]: value, count }]
  */
 export async function countFacets<
   T extends Record<string, unknown>,
   G extends string = string,
->(query: T, columnIds: G[], countApi: CountAPI<T, G>): Promise<Facets<G>> {
+>(query: T, columnIds: G[], groupFn: GroupFn<T, G>): Promise<Facets<G>> {
   const facets = {} as Facets<G>;
 
   await Promise.all(
@@ -44,10 +45,7 @@ export async function countFacets<
       // 排除当前分组字段，避免选中某选项后同分面其他选项计数归零
       const { [column]: _omit, ...rest } = query;
 
-      const res = await countApi({
-        ...rest,
-        group: [column],
-      } as { group: [G] } & T);
+      const res = await groupFn([column], rest as T);
 
       const map = new Map<unknown, number>();
       for (const item of res) {

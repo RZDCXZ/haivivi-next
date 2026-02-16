@@ -1,6 +1,12 @@
-import { db, type Prisma } from "@repo/db";
+import { db } from "@repo/db";
 
-import type { ListPromotionsQuery, Promotion, PromotionFilter } from "./types";
+import type {
+  ListPromotionsQuery,
+  Promotion,
+  PromotionFilter,
+  PromotionGroupField,
+  PromotionGroupResult,
+} from "./types";
 
 /**
  * Promotion 服务函数
@@ -45,21 +51,20 @@ export async function countPromotions(
 }
 
 /** 促销聚合查询（供 countFacets 使用） */
-export async function groupPromotions(
-  query: { group: [string] } & PromotionFilter
-) {
-  const { group, ...filter } = query;
-  const field = group[0] as Prisma.PromotionScalarFieldEnum;
+export async function groupPromotions<G extends PromotionGroupField>(
+  group: [G, ...G[]],
+  filter: PromotionFilter = {}
+): Promise<PromotionGroupResult<G>[]> {
   const where = buildWhereClause(filter);
+  // 宽化泛型 F[] → PromotionGroupField[] 以适配 Prisma groupBy 的重载推断
+  const by = group as PromotionGroupField[];
+  const results = await db.promotion.groupBy({ by, where, _count: true });
 
-  const results = await db.promotion.groupBy({
-    by: [field],
-    where,
-    _count: true,
+  return results.map((r) => {
+    const item: Record<string, unknown> = { count: r._count };
+    for (const field of group) {
+      item[field] = r[field];
+    }
+    return item as PromotionGroupResult<G>;
   });
-
-  return results.map((r) => ({
-    [field]: r[field as keyof typeof r],
-    count: r._count as number,
-  }));
 }

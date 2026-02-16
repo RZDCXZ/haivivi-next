@@ -1,7 +1,7 @@
 "use server";
 
-import { listRoles } from "@repo/services/haivivi";
+import { listAllRoles } from "@repo/services/haivivi";
 
-export async function listRolesAction() {
-  return await listRoles();
+export async function listAllRolesAction() {
+  return await listAllRoles();
 }

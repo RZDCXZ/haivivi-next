@@ -3,7 +3,7 @@
 import { Select, type SelectProps } from "@repo/ui/components/select";
 import { useMemo } from "react";
 
-import { useRoles } from "./hook";
+import { useAllRoles } from "./hook";
 
 export type RoleSelectProps<TMultiple extends boolean = false> = Omit<
   SelectProps<string, TMultiple>,
@@ -17,7 +17,7 @@ export function RoleSelect<TMultiple extends boolean = false>({
   placeholder = "请选择角色",
   ...props
 }: RoleSelectProps<TMultiple>) {
-  const { data, isLoading } = useRoles();
+  const { data, isLoading } = useAllRoles();
 
   const options = useMemo(() => {
     if (!data) {

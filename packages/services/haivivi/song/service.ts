@@ -5,6 +5,8 @@ import type {
   ListSongsQuery,
   Song,
   SongFilter,
+  SongGroupField,
+  SongGroupResult,
   UpdateSongInput,
 } from "./types";
 
@@ -50,72 +52,65 @@ export async function countSongs(filter: SongFilter = {}): Promise<number> {
   });
 }
 
-/** 曲库聚合查询（供 countFacets 使用） */
-export async function groupSongs(query: { group: [string] } & SongFilter) {
-  const { group, ...filter } = query;
-  const field = group[0];
+/**
+ * 曲库聚合查询（供 countFacets 使用）
+ *
+ * 不使用 Prisma groupBy，原因：
+ * 1. tags 是 Postgres 数组字段，需要 UNNEST 展开后按单个标签分组，
+ *    Prisma groupBy 只能按整个数组值分组，无法实现此需求
+ * 2. 统一用 raw SQL 处理所有字段，避免 tags 与标量字段走两套逻辑
+ */
+export async function groupSongs<G extends SongGroupField>(
+  group: [G, ...G[]],
+  filter: SongFilter = {}
+): Promise<SongGroupResult<G>[]> {
+  const hasTags = group.includes("tags" as G);
 
-  // tags 是 Postgres 数组字段，需要 UNNEST 展开后聚合
-  if (field === "tags") {
-    return groupSongsByTags(filter);
-  }
+  // SELECT: tags 用 UNNEST 的别名 tag，其余用列名
+  const selectCols = group
+    .map((f) => (f === "tags" ? 'tag AS "tags"' : `"${f}"`))
+    .join(", ");
 
-  // 标量字段直接用 Prisma groupBy
-  const validFields = Object.values(Prisma.SongScalarFieldEnum);
-  if (!validFields.includes(field as Prisma.SongScalarFieldEnum)) {
-    throw new Error(`Invalid group field: ${field}`);
-  }
-  const scalarField = field as Prisma.SongScalarFieldEnum;
-  const where = buildWhereClause(filter);
-  const results = await db.song.groupBy({
-    by: [scalarField],
-    where,
-    _count: true,
-  });
+  // FROM: 有 tags 时加 LATERAL UNNEST
+  const from = hasTags ? '"Song", LATERAL UNNEST(tags) AS tag' : '"Song"';
 
-  return results.map((r) => ({
-    [field]: r[scalarField as keyof typeof r],
-    count: r._count as number,
-  }));
-}
-
-/** tags 字段聚合：UNNEST + 全量标签补 0 */
-async function groupSongsByTags(filter: SongFilter) {
+  // WHERE
   const conditions: Prisma.Sql[] = [];
   if (filter.q) {
     conditions.push(
       Prisma.sql`("title" ILIKE ${`%${filter.q}%`} OR "author" ILIKE ${`%${filter.q}%`})`
     );
   }
+  if (filter.tags && filter.tags.length > 0) {
+    conditions.push(Prisma.sql`tags && ${filter.tags}`);
+  }
   if (filter.status) {
     conditions.push(Prisma.sql`"status" = ${filter.status}::"ShelfStatus"`);
   }
-
   const whereClause =
     conditions.length > 0
       ? Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}`
       : Prisma.empty;
 
-  // 并行获取：全量标签 + 当前筛选下的计数
-  const [allTags, counts] = await Promise.all([
-    db.$queryRaw<{ tag: string }[]>`
-      SELECT DISTINCT UNNEST(tags) AS tag FROM "Song" ORDER BY tag
-    `,
-    db.$queryRaw<{ tag: string; count: bigint }[]>`
-      SELECT tag, COUNT(*) as count
-      FROM "Song", LATERAL UNNEST(tags) AS tag
-      ${whereClause}
-      GROUP BY tag
-    `,
-  ]);
+  // GROUP BY: tags 用别名 tag
+  const groupByCols = group
+    .map((f) => (f === "tags" ? "tag" : `"${f}"`))
+    .join(", ");
 
-  const countMap = new Map(counts.map((r) => [r.tag, Number(r.count)]));
+  const results = await db.$queryRaw<Record<string, unknown>[]>`
+    SELECT ${Prisma.raw(selectCols)}, COUNT(*) AS count
+    FROM ${Prisma.raw(from)}
+    ${whereClause}
+    GROUP BY ${Prisma.raw(groupByCols)}
+  `;
 
-  // 全量标签为基准，缺失的补 0
-  return allTags.map((r) => ({
-    tags: r.tag,
-    count: countMap.get(r.tag) ?? 0,
-  }));
+  return results.map((r) => {
+    const item: Record<string, unknown> = { count: Number(r.count) };
+    for (const field of group) {
+      item[field] = r[field];
+    }
+    return item as SongGroupResult<G>;
+  });
 }
 
 /** 获取单个曲目 */

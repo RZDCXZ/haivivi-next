@@ -1,6 +1,12 @@
-import { db, type Prisma } from "@repo/db";
+import { db, Prisma } from "@repo/db";
 
-import type { ChatTopic, ChatTopicFilter, ListChatTopicsQuery } from "./types";
+import type {
+  ChatTopic,
+  ChatTopicFilter,
+  ChatTopicGroupField,
+  ChatTopicGroupResult,
+  ListChatTopicsQuery,
+} from "./types";
 
 /**
  * ChatTopic 服务函数
@@ -80,42 +86,69 @@ export async function deleteChatTopic(id: string): Promise<ChatTopic> {
   return topic;
 }
 
-/** 聊天主题聚合查询（供 countFacets 使用） */
-export async function groupChatTopics(
-  query: { group: [string] } & ChatTopicFilter
-) {
-  const { group, ...filter } = query;
-  const field = group[0];
-  const where = buildWhereClause(filter);
+/**
+ * 聊天主题聚合查询（供 countFacets 使用）
+ *
+ * 不使用 Prisma groupBy，原因：
+ * 1. roles 是多对多关联，需要 JOIN 隐式关联表展开后按单个 role ID 分组，
+ *    Prisma groupBy 仅支持标量字段，无法对关联字段聚合
+ * 2. 统一用 raw SQL 处理所有字段，避免关联字段与标量字段走两套逻辑
+ */
+export async function groupChatTopics<G extends ChatTopicGroupField>(
+  group: [G, ...G[]],
+  filter: ChatTopicFilter = {}
+): Promise<ChatTopicGroupResult<G>[]> {
+  const hasRoles = group.includes("roles" as G);
 
-  // 关联字段：通过 findMany + 手动统计
-  if (field === "roles") {
-    const topics = await db.chatTopic.findMany({
-      where,
-      select: { roles: { select: { id: true } } },
-    });
-    const countMap = new Map<string, number>();
-    for (const topic of topics) {
-      for (const role of topic.roles) {
-        countMap.set(role.id, (countMap.get(role.id) ?? 0) + 1);
-      }
-    }
-    return Array.from(countMap.entries()).map(([id, count]) => ({
-      [field]: id,
-      count,
-    }));
+  // SELECT: roles 用关联表的 Role ID，其余用列名
+  const selectCols = group
+    .map((f) => (f === "roles" ? 'r."B" AS "roles"' : `ct."${f}"`))
+    .join(", ");
+
+  // FROM: 有 roles 时 JOIN Prisma 隐式多对多关联表
+  const from = hasRoles
+    ? '"ChatTopic" ct JOIN "_ChatTopicToRole" r ON r."A" = ct."id"'
+    : '"ChatTopic" ct';
+
+  // WHERE
+  const conditions: Prisma.Sql[] = [];
+  if (filter.q) {
+    conditions.push(Prisma.sql`ct."name" ILIKE ${`%${filter.q}%`}`);
   }
+  if (filter.isBuiltin !== undefined) {
+    conditions.push(Prisma.sql`ct."isBuiltin" = ${filter.isBuiltin}`);
+  }
+  if (filter.isPublished !== undefined) {
+    conditions.push(Prisma.sql`ct."isPublished" = ${filter.isPublished}`);
+  }
+  if (filter.roles) {
+    const roleIds = Array.isArray(filter.roles) ? filter.roles : [filter.roles];
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM "_ChatTopicToRole" WHERE "A" = ct."id" AND "B" = ANY(${roleIds}))`
+    );
+  }
+  const whereClause =
+    conditions.length > 0
+      ? Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}`
+      : Prisma.empty;
 
-  // 标量字段：使用 groupBy
-  const f = field as Prisma.ChatTopicScalarFieldEnum;
-  const results = await db.chatTopic.groupBy({
-    by: [f],
-    where,
-    _count: true,
+  // GROUP BY: roles 用关联表列
+  const groupByCols = group
+    .map((f) => (f === "roles" ? 'r."B"' : `ct."${f}"`))
+    .join(", ");
+
+  const results = await db.$queryRaw<Record<string, unknown>[]>`
+    SELECT ${Prisma.raw(selectCols)}, COUNT(*) AS count
+    FROM ${Prisma.raw(from)}
+    ${whereClause}
+    GROUP BY ${Prisma.raw(groupByCols)}
+  `;
+
+  return results.map((r) => {
+    const item: Record<string, unknown> = { count: Number(r.count) };
+    for (const field of group) {
+      item[field] = r[field];
+    }
+    return item as ChatTopicGroupResult<G>;
   });
-
-  return results.map((r) => ({
-    [field]: r[f as keyof typeof r],
-    count: r._count as number,
-  }));
 }

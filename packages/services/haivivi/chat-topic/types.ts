@@ -33,5 +33,15 @@ export type ChatTopicFilter = {
   roles?: string | string[]; // 关联角色 ID
 };
 
+/** 聊天主题可聚合字段 */
+export type ChatTopicGroupField = "isBuiltin" | "isPublished" | "roles";
+
+/** 聊天主题聚合结果（roles 经 JOIN 展开后为单个 role ID，而非原始 ChatTopicRole[]） */
+export type ChatTopicGroupResult<F extends ChatTopicGroupField> = {
+  [K in F]: K extends "roles" ? string : ChatTopic[K];
+} & {
+  count: number;
+};
+
 /** 聊天主题列表查询参数 */
 export type ListChatTopicsQuery = Query<ChatTopicFilter>;

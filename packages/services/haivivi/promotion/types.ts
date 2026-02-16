@@ -31,5 +31,16 @@ export type PromotionFilter = {
   gtmTag?: string | string[]; // GTM 标签匹配（支持多选）
 };
 
+/** 促销可聚合字段 */
+export type PromotionGroupField = "type" | "gtmTag";
+
+/** 促销聚合结果 */
+export type PromotionGroupResult<F extends PromotionGroupField> = Pick<
+  Promotion,
+  F
+> & {
+  count: number;
+};
+
 /** 促销列表查询参数 */
 export type ListPromotionsQuery = Query<PromotionFilter>;

@@ -2,8 +2,8 @@
 
 import useSWR from "swr";
 
-import { listRolesAction } from "./action";
+import { listAllRolesAction } from "./action";
 
-export function useRoles() {
-  return useSWR("roles", () => listRolesAction());
+export function useAllRoles() {
+  return useSWR("roles", () => listAllRolesAction());
 }

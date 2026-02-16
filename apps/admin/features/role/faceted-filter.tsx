@@ -5,7 +5,7 @@ import type { Column } from "@tanstack/react-table";
 import { Loader2Icon } from "lucide-react";
 import React from "react";
 
-import { useRoles } from "./hook";
+import { useAllRoles } from "./hook";
 
 type RoleFacetedFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;
@@ -16,7 +16,7 @@ export function RoleFacetedFilter<TData, TValue>({
   column,
   title = "角色",
 }: RoleFacetedFilterProps<TData, TValue>) {
-  const { data, isLoading } = useRoles();
+  const { data, isLoading } = useAllRoles();
 
   const options = React.useMemo(() => {
     if (!data) {
