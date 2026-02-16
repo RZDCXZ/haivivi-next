@@ -24,6 +24,7 @@ export function DataTableUploadButton({
     <Tooltip delayDuration={1500}>
       <TooltipTrigger asChild>
         <Button
+          aria-label={label}
           className={className}
           onClick={onClick}
           size="icon"

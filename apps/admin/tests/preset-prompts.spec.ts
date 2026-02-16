@@ -96,17 +96,17 @@ test.describe("预设提示词工具栏", () => {
   });
 
   test("新增按钮正确显示", async ({ page }) => {
-    const addButton = page.getByTitle("新增");
+    const addButton = page.getByRole("button", { name: "新增" });
     await expect(addButton).toBeVisible();
   });
 
   test("刷新按钮正确显示", async ({ page }) => {
-    const refreshButton = page.getByTitle("刷新");
+    const refreshButton = page.getByRole("button", { name: "刷新" });
     await expect(refreshButton).toBeVisible();
   });
 
   test("点击刷新按钮可以刷新数据", async ({ page }) => {
-    const refreshButton = page.getByTitle("刷新");
+    const refreshButton = page.getByRole("button", { name: "刷新" });
     await refreshButton.click();
 
     // 刷新后表格仍然正常显示

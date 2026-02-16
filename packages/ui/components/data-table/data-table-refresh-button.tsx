@@ -46,6 +46,7 @@ export function DataTableRefreshButton<TData = unknown>({
     <Tooltip delayDuration={1500}>
       <TooltipTrigger asChild>
         <Button
+          aria-label="刷新"
           className={className ?? "h-8 w-8"}
           disabled={pending}
           onClick={handleClick}
