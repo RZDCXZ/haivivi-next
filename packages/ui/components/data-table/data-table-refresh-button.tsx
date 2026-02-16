@@ -1,12 +1,17 @@
 "use client";
 
 import { Button } from "@repo/ui/components/shadcn/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@repo/ui/components/shadcn/tooltip";
 import { cn } from "@repo/ui/lib/utils";
 import type { Table } from "@tanstack/react-table";
 import { RotateCwIcon } from "lucide-react";
 import { useCallback } from "react";
 
-type DataTableRefreshProps<TData = unknown> = {
+type DataTableRefreshButtonProps<TData = unknown> = {
   className?: string;
   /** table 实例，通过 meta.refresh 触发刷新 */
   table: Table<TData>;
@@ -24,10 +29,10 @@ type DataTableRefreshProps<TData = unknown> = {
  * - pending 期间按钮 disabled，天然防止重复点击
  * - useSearch 内置 15s 超时安全网，从根本上消除按钮卡死的可能性
  */
-export function DataTableRefresh<TData = unknown>({
+export function DataTableRefreshButton<TData = unknown>({
   className,
   table,
-}: DataTableRefreshProps<TData>) {
+}: DataTableRefreshButtonProps<TData>) {
   const pending = !!table.options.meta?.pending;
 
   const handleClick = useCallback(() => {
@@ -38,21 +43,25 @@ export function DataTableRefresh<TData = unknown>({
   }, [table, pending]);
 
   return (
-    <Button
-      className={className ?? "h-8 w-8"}
-      disabled={pending}
-      onClick={handleClick}
-      size="icon"
-      title="刷新"
-      variant="ghost"
-    >
-      <RotateCwIcon
-        className={cn(
-          "size-4 text-foreground/80 hover:text-foreground",
-          pending && "animate-spin"
-        )}
-        strokeWidth={1.5}
-      />
-    </Button>
+    <Tooltip delayDuration={1500}>
+      <TooltipTrigger asChild>
+        <Button
+          className={className ?? "h-8 w-8"}
+          disabled={pending}
+          onClick={handleClick}
+          size="icon"
+          variant="ghost"
+        >
+          <RotateCwIcon
+            className={cn(
+              "size-4 text-foreground/80 hover:text-foreground",
+              pending && "animate-spin"
+            )}
+            strokeWidth={1.5}
+          />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>刷新</TooltipContent>
+    </Tooltip>
   );
 }

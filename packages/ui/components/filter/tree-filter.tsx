@@ -18,7 +18,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@repo/ui/components/tooltip";
+} from "@repo/ui/components/shadcn/tooltip";
 import {
   getNodesByKeys,
   TreeCommand,

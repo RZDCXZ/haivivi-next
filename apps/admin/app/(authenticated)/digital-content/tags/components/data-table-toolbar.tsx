@@ -2,14 +2,13 @@
 
 import type { Tag } from "@repo/services/haivivi";
 import {
-  Button,
-  DataTableRefresh,
+  DataTableAddButton,
+  DataTableRefreshButton,
   DataTableViewOptions,
   SearchInput,
   useTableFilters,
 } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
-import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { searchSchema } from "../schema";
@@ -47,15 +46,10 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
 
       <div className="-space-x-1 flex items-center">
         {/* 新增按钮 */}
-        <Button className="h-8 w-8" size="icon" title="新增" variant="ghost">
-          <PlusIcon
-            className="size-4 text-foreground/80 hover:text-foreground"
-            strokeWidth={1.5}
-          />
-        </Button>
+        <DataTableAddButton />
 
         {/* 刷新按钮 */}
-        <DataTableRefresh table={table} />
+        <DataTableRefreshButton table={table} />
 
         {/* 列可见性控制 */}
         <DataTableViewOptions table={table} />

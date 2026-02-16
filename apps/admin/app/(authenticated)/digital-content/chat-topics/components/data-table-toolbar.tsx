@@ -2,9 +2,9 @@
 
 import type { ChatTopic } from "@repo/services/haivivi";
 import {
-  Button,
+  DataTableAddButton,
   DataTableMoreButton,
-  DataTableRefresh,
+  DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
   SearchInput,
@@ -16,7 +16,6 @@ import {
 } from "@repo/ui";
 import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
 import type { Table } from "@tanstack/react-table";
-import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PublishedFacetedFilter } from "@/features/common";
@@ -101,7 +100,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
       </div>
 
       <div className="-space-x-1 flex items-center">
-        <Tooltip>
+        <Tooltip delayDuration={1500}>
           <TooltipTrigger asChild>
             <div className="flex items-center px-2">
               <Switch
@@ -113,14 +112,9 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
           <TooltipContent>仅展示内置聊天主题</TooltipContent>
         </Tooltip>
 
-        <Button className="h-8 w-8" size="icon" title="新增" variant="ghost">
-          <PlusIcon
-            className="size-4 text-foreground/80 hover:text-foreground"
-            strokeWidth={1.5}
-          />
-        </Button>
+        <DataTableAddButton />
 
-        <DataTableRefresh table={table} />
+        <DataTableRefreshButton table={table} />
         <DataTableViewOptions table={table} />
       </div>
     </div>

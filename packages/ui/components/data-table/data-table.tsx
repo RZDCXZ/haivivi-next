@@ -165,7 +165,7 @@ type DataTableProps<TData, TValue = unknown> = {
 
   // 其他属性
   pending?: boolean;
-  /** 手动刷新回调（来自 useDataTableSearch，挂到 table.meta 供 DataTableRefresh 调用） */
+  /** 手动刷新回调（来自 useDataTableSearch，挂到 table.meta 供 DataTableRefreshButton 调用） */
   refresh?: () => void;
   emptyDesc?: React.ReactNode;
   /** 如果为 true，初始时展开所有行（默认折叠） */

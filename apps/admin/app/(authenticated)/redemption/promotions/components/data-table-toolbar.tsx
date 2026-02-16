@@ -3,10 +3,11 @@
 import { ymd } from "@repo/lib/lang";
 import type { Promotion } from "@repo/services/haivivi";
 import {
-  Button,
+  DataTableAddButton,
+  DataTableExportButton,
   DataTableExporter,
   DataTableMoreButton,
-  DataTableRefresh,
+  DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
   SearchInput,
@@ -15,7 +16,6 @@ import {
 } from "@repo/ui";
 import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
 import type { Table } from "@tanstack/react-table";
-import { FileOutputIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { GtmTagFacetedFilter, TypeFacetedFilter } from "@/features/promotion";
@@ -94,32 +94,16 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
 
       <div className="-space-x-1 flex items-center">
         {/* 新增按钮 */}
-        <Button className="h-8 w-8" size="icon" title="新增" variant="ghost">
-          <PlusIcon
-            className="size-4 text-foreground/80 hover:text-foreground"
-            strokeWidth={1.5}
-          />
-        </Button>
+        <DataTableAddButton />
 
         {/* 刷新按钮 */}
-        <DataTableRefresh table={table} />
+        <DataTableRefreshButton table={table} />
 
         {/* 列可见性控制 */}
         <DataTableViewOptions table={table} />
 
         {/* 导出按钮 */}
-        <Button
-          className="h-8 w-8"
-          onClick={() => exporter.onOpenChange(true)}
-          size="icon"
-          title="导出"
-          variant="ghost"
-        >
-          <FileOutputIcon
-            className="size-4 text-foreground/80 hover:text-foreground"
-            strokeWidth={1.5}
-          />
-        </Button>
+        <DataTableExportButton onClick={() => exporter.onOpenChange(true)} />
 
         {/* 导出对话框 */}
         <DataTableExporter {...exporter} filename={`促销${ymd(new Date())}`} />

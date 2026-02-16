@@ -5,7 +5,7 @@ import type { Lead } from "@repo/services/haivivi";
 import {
   Button,
   DataTableExporter,
-  DataTableRefresh,
+  DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
   SearchInput,
@@ -108,7 +108,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
 
       <div className="-space-x-1 flex items-center">
         {/* 刷新按钮 */}
-        <DataTableRefresh table={table} />
+        <DataTableRefreshButton table={table} />
 
         {/* 列可见性控制 */}
         <DataTableViewOptions table={table} />

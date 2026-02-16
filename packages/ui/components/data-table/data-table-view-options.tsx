@@ -1,6 +1,16 @@
 "use client";
 
-import { Button, Popover, PopoverContent, PopoverTrigger } from "@repo/ui";
+import { Button } from "@repo/ui/components/shadcn/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@repo/ui/components/shadcn/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@repo/ui/components/shadcn/tooltip";
 import { Tree, type TreeNodeData } from "@repo/ui/components/tree";
 import { cn } from "@repo/ui/lib/utils";
 import type { Column, Table } from "@tanstack/react-table";
@@ -81,14 +91,21 @@ export function DataTableViewOptions<TData>({
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger asChild>
-        <Button className="h-8 w-8" size="icon" title="筛选列" variant="ghost">
-          <SlidersHorizontal
-            className="size-4 text-foreground/80 hover:text-foreground"
-            strokeWidth={1.5}
-          />
-        </Button>
-      </PopoverTrigger>
+      <Tooltip delayDuration={1500}>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button className="flex size-6 p-0" variant="ghost">
+              <SlidersHorizontal
+                className="size-4 text-foreground/80 hover:text-foreground"
+                strokeWidth={1.5}
+              />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>筛选列</p>
+        </TooltipContent>
+      </Tooltip>
       <PopoverContent align="end" className={cn("w-40 p-0", className)}>
         <div className="border-b p-3">
           <h4 className="font-medium text-sm">显示数据选项</h4>

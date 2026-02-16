@@ -5,15 +5,15 @@ import {
   Button,
   DataTableFacetedFilter,
   DataTableMoreButton,
-  DataTableRefresh,
+  DataTableRefreshButton,
   DataTableResetButton,
+  DataTableUploadButton,
   DataTableViewOptions,
   SearchInput,
   useTableFilters,
 } from "@repo/ui";
 import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
 import type { Table } from "@tanstack/react-table";
-import { UploadIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { searchSchema } from "../schema";
@@ -100,15 +100,10 @@ export function DataTableToolbar({ table, allTags }: DataTableToolbarProps) {
         </Button>
 
         {/* 上传按钮 */}
-        <Button className="h-8 w-8" size="icon" title="上传" variant="ghost">
-          <UploadIcon
-            className="size-4 text-foreground/80 hover:text-foreground"
-            strokeWidth={1.5}
-          />
-        </Button>
+        <DataTableUploadButton />
 
         {/* 刷新按钮 */}
-        <DataTableRefresh table={table} />
+        <DataTableRefreshButton table={table} />
 
         {/* 列可见性控制 */}
         <DataTableViewOptions table={table} />

@@ -3,7 +3,7 @@
 import type { WishlistItem } from "@repo/services/haivivi";
 import {
   Button,
-  DataTableRefresh,
+  DataTableRefreshButton,
   DataTableViewOptions,
   SearchInput,
   setTableFilters,
@@ -112,7 +112,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
       </div>
 
       <div className="-space-x-1 flex items-center">
-        <DataTableRefresh table={table} />
+        <DataTableRefreshButton table={table} />
         <DataTableViewOptions table={table} />
       </div>
     </div>

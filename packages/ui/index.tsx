@@ -1,7 +1,7 @@
 import type { ThemeProviderProps } from "next-themes";
 
 import { Toaster } from "./components/shadcn/sonner";
-import { TooltipProvider } from "./components/tooltip";
+import { TooltipProvider } from "./components/shadcn/tooltip";
 import { ThemeProvider } from "./providers/theme";
 
 type DesignSystemProviderProperties = ThemeProviderProps;
@@ -83,6 +83,7 @@ export * from "./components/shadcn/textarea";
 // export * from "./components/shadcn/table";
 export * from "./components/shadcn/toggle";
 export * from "./components/shadcn/toggle-group";
+export * from "./components/shadcn/tooltip";
 // ============================================
 // 自定义组件统一导出
 // ============================================
@@ -90,7 +91,6 @@ export * from "./components/sheet";
 export * from "./components/side-nav";
 export * from "./components/side-panel-dialog";
 export * from "./components/side-tabs";
-export * from "./components/tooltip";
 export * from "./components/truncatable";
 
 // ============================================

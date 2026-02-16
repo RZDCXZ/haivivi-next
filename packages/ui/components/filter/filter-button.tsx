@@ -7,7 +7,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@repo/ui/components/tooltip";
+} from "@repo/ui/components/shadcn/tooltip";
 import { cn } from "@repo/ui/lib/utils";
 import { CirclePlusIcon } from "lucide-react";
 
