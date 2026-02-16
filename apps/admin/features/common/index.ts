@@ -9,5 +9,5 @@ export {
   PAGE_SIZE_OPTIONS,
   PUBLISHED_OPTIONS,
 } from "./constants";
-export { PublishedFacetedFilter } from "./published-faceted-filter";
-export { PublishedSelect, type PublishedSelectProps } from "./published-select";
+export { PublishedFacetedFilter } from "./faceted-filter";
+export { PublishedSelect, type PublishedSelectProps } from "./select";
