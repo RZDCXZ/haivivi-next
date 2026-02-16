@@ -37,10 +37,8 @@ docker compose up -d
 一键完成迁移 + 填充 mock 数据：
 
 ```bash
-pnpm seed
+pnpm db:migrate
 ```
-
-> 等价于 `pnpm db:migrate`（生成 Prisma Client → 应用迁移）+ `DB_SEED_MOCK=true pnpm db:seed`（填充 mock 数据）。
 
 ### 4. 安装 E2E 测试浏览器（可选）
 
