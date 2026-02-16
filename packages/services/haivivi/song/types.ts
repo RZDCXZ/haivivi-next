@@ -1,4 +1,5 @@
 import type { Query } from "../../types";
+import type { Album } from "../album/types";
 import type { ShelfStatus } from "../common";
 
 /* -------------------------------------------------------------------------------------------------
@@ -15,6 +16,15 @@ export type Song = {
   createdAt: Date; // 创建时间
   updatedAt: Date; // 更新时间
 };
+
+/** Song 可包含的关联 */
+export type SongInclude = {
+  albums?: boolean;
+};
+
+/** 根据 include 参数推断 Song 返回类型 */
+export type SongWithIncludes<I extends SongInclude | undefined = undefined> =
+  I extends { albums: true } ? Song & { albums: Album[] } : Song;
 
 /** 创建曲目输入 */
 export type CreateSongInput = Omit<Song, "id" | "createdAt" | "updatedAt">;
@@ -40,4 +50,5 @@ export type SongGroupResult<F extends SongGroupField> = {
 };
 
 /** 曲库列表查询参数 */
-export type ListSongsQuery = Query<SongFilter>;
+export type ListSongsQuery<I extends SongInclude | undefined = undefined> =
+  Query<SongFilter> & { include?: I };

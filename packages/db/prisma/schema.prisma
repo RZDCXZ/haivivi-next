@@ -72,14 +72,13 @@ enum ShelfStatus {
 
 /// 曲库
 model Song {
-  id        String   @id @default(cuid())
+  id        String      @id @default(cuid())
   title     String // 标题
   tags      String[] // 标签 (Postgres array)
   author    String // 作者
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  status ShelfStatus @default(put) // 上架状态
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  status    ShelfStatus @default(put) // 上架状态
 }
 
 // ============================================

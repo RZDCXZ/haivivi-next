@@ -7,6 +7,8 @@ import type {
   SongFilter,
   SongGroupField,
   SongGroupResult,
+  SongInclude,
+  SongWithIncludes,
   UpdateSongInput,
 } from "./types";
 
@@ -31,18 +33,32 @@ const buildWhereClause = ({ q, tags, status }: SongFilter) => ({
 });
 
 /** 获取曲库列表 */
-export async function listSongs(query: ListSongsQuery = {}): Promise<Song[]> {
-  const { page = 0, size = 10, ...filter } = query;
+export async function listSongs<I extends SongInclude | undefined = undefined>(
+  query: ListSongsQuery<I> = {} as ListSongsQuery<I>
+): Promise<SongWithIncludes<I>[]> {
+  const { page = 0, size = 10, include, ...filter } = query;
   const skip = page * size;
 
   const songs = await db.song.findMany({
-    where: buildWhereClause(filter),
+    where: buildWhereClause(filter as SongFilter),
     orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
     skip,
     take: size,
   });
 
-  return songs;
+  if (!include?.albums) {
+    return songs as SongWithIncludes<I>[];
+  }
+
+  const songIds = songs.map((s) => s.id);
+  const albums = await db.album.findMany({
+    where: { songs: { hasSome: songIds } },
+  });
+
+  return songs.map((song) => ({
+    ...song,
+    albums: albums.filter((a) => a.songs.includes(song.id)),
+  })) as SongWithIncludes<I>[];
 }
 
 /** 获取曲库列表总数 */

@@ -1,7 +1,7 @@
 "use client";
 
 import { ymdhms } from "@repo/lib/lang";
-import type { Song } from "@repo/services/haivivi";
+import type { SongWithIncludes } from "@repo/services/haivivi";
 import {
   Badge,
   Checkbox,
@@ -12,8 +12,8 @@ import {
 
 import { DataTableRowActions } from "./data-table-row-actions";
 
-/** Song 行数据，包含从 Album 计算而来的 albumCount */
-export type SongRow = Song & { albumCount: number };
+/** Song 行数据，包含关联的 albums */
+export type SongRow = SongWithIncludes<{ albums: true }>;
 
 const columnHelper = createColumnHelper<SongRow>();
 
@@ -78,9 +78,16 @@ export const columns = [
     cell: ({ getValue }) => getValue(),
     enableHiding: true,
   }),
-  columnHelper.accessor("albumCount", {
+  columnHelper.accessor("albums", {
     header: "关联专辑",
-    cell: ({ getValue }) => getValue(),
+    cell: ({ getValue }) => {
+      const albums = getValue();
+      return (
+        <span title={albums.map((a) => a.title).join("、")}>
+          {albums.length}
+        </span>
+      );
+    },
     enableHiding: true,
   }),
   columnHelper.accessor("updatedAt", {

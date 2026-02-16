@@ -1,6 +1,6 @@
 "use client";
 
-import type { Facets, Song } from "@repo/services/haivivi";
+import type { Facets, SongWithIncludes } from "@repo/services/haivivi";
 import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
 import type { Table } from "@tanstack/react-table";
 import { useCallback, useMemo } from "react";
@@ -14,38 +14,22 @@ const defaultColumnVisibility = {
   title: true,
   tags: true,
   author: true,
-  albumCount: true,
+  albums: true,
   updatedAt: true,
   status: true,
 };
 
 type SongsDataTableProps = {
-  songs: Song[];
+  songs: SongWithIncludes<{ albums: true }>[];
   total: number;
   facets: Facets<"tags" | "status">;
-  albumCountMap: Record<string, number>;
 };
 
-export function SongsDataTable({
-  songs,
-  total,
-  facets,
-  albumCountMap,
-}: SongsDataTableProps) {
+export function SongsDataTable({ songs, total, facets }: SongsDataTableProps) {
   const tableSearch = useDataTableSearch({
     schema: searchSchema,
     facets,
   });
-
-  // 将 albumCount 合并进每行数据
-  const data = useMemo(
-    () =>
-      songs.map((song) => ({
-        ...song,
-        albumCount: albumCountMap[song.id] ?? 0,
-      })),
-    [songs, albumCountMap]
-  );
 
   // 按值稳定化 allTags，避免每次服务端渲染产生新数组导致 filter 下拉重建
   const tagFacets = facets.tags;
@@ -63,7 +47,7 @@ export function SongsDataTable({
   return (
     <DataTable<SongRow>
       columns={columns}
-      data={data}
+      data={songs}
       defaultColumnVisibility={defaultColumnVisibility}
       enableRowSelection
       rowCount={total}
