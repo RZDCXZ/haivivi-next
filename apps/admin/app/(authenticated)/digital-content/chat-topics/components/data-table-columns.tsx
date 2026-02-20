@@ -1,14 +1,7 @@
 "use client";
 
 import type { ChatTopic } from "@repo/services/haivivi";
-import {
-  type ColumnDef,
-  createColumnHelper,
-  Switch,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@repo/ui";
+import { type ColumnDef, createColumnHelper, Switch } from "@repo/ui";
 import { CpuIcon } from "lucide-react";
 import Link from "next/link";
 
@@ -27,12 +20,9 @@ export const columns = [
           <div className="flex min-w-0 items-center gap-1">
             <span className="truncate">{name}</span>
             {isBuiltin && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <CpuIcon className="size-4 shrink-0 text-yellow-500" />
-                </TooltipTrigger>
-                <TooltipContent>内置</TooltipContent>
-              </Tooltip>
+              <span title="内置">
+                <CpuIcon className="size-4 shrink-0 text-yellow-500" />
+              </span>
             )}
           </div>
         </ResourceLink>
