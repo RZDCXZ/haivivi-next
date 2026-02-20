@@ -1,4 +1,5 @@
 import { ymd } from "@repo/lib/lang";
+import { calendarLocaleZhCN as zhCN } from "@repo/ui";
 import { FilterButton } from "@repo/ui/components/filter/filter-button";
 import { Button } from "@repo/ui/components/shadcn/button";
 import { Calendar } from "@repo/ui/components/shadcn/calendar";
@@ -11,7 +12,6 @@ import { cn } from "@repo/ui/lib/utils";
 import type { Column } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import React from "react";
-import { zhCN } from "react-day-picker/locale";
 
 type DateTableFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;

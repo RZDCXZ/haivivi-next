@@ -13,6 +13,7 @@ import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 
 import { searchSchema } from "../schema";
+import { PromptEditor } from "./editor";
 
 type DataTableToolbarProps = {
   table: Table<PresetPrompt>;
@@ -47,7 +48,9 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
 
       <div className="-space-x-1 flex items-center">
         {/* 新增按钮 */}
-        <DataTableAddButton />
+        <PromptEditor>
+          <DataTableAddButton />
+        </PromptEditor>
 
         {/* 刷新按钮 */}
         <DataTableRefreshButton table={table} />

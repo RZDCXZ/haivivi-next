@@ -15,7 +15,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "../sheet";
+} from "../shadcn/sheet";
 import { DataTableMoreButton } from "./data-table-more-button";
 import { tableFilterToForm } from "./helper";
 import { setTableFilters } from "./utils";

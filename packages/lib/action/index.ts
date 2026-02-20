@@ -17,7 +17,7 @@
 export type ActionError = {
   code: string;
   message: string;
-  details?: unknown;
+  details?: Record<string, string>;
 };
 
 /** Action 返回结果（Discriminated Union） */
@@ -43,7 +43,10 @@ function toActionError(e: unknown): ActionError {
     return {
       code: (e as { code: string }).code,
       message: (e as { message: string }).message,
-      details: "details" in e ? (e as { details: unknown }).details : undefined,
+      details:
+        "details" in e
+          ? (e as { details: Record<string, string> }).details
+          : undefined,
     };
   }
 

@@ -274,7 +274,7 @@ model Wishlist {
   id        String   @id @default(cuid())
   /// 角色名
   name      String
-  /// 原型  
+  /// 原型
   animation String   @db.Text
   /// 用户 ID
   userId    String

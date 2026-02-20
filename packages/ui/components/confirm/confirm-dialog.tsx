@@ -29,8 +29,8 @@ export function ConfirmDialog({
   isOpen,
   title = "确认操作",
   description = "您确定要执行此操作吗？",
-  confirmText = "确认",
-  cancelText = "取消",
+  confirmText = "确 认",
+  cancelText = "取 消",
   variant = "default",
   onConfirm,
   onCancel,
@@ -71,12 +71,8 @@ export function ConfirmDialog({
             </AlertDialogCancel>
           )}
           <AlertDialogAction
-            className={
-              variant === "destructive"
-                ? "bg-destructive hover:bg-destructive/90"
-                : ""
-            }
             onClick={handleConfirm}
+            variant={variant === "destructive" ? "destructive" : "default"}
           >
             {confirmText}
           </AlertDialogAction>

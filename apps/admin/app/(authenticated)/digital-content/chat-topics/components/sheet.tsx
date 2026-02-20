@@ -105,10 +105,10 @@ export function MoreFilterSheet({
         </div>
         <SheetFooter>
           <Button form="chat-topics-filter" type="submit">
-            筛选
+            筛 选
           </Button>
           <Button onClick={handleFilterReset} type="button" variant="outline">
-            重置
+            重 置
           </Button>
         </SheetFooter>
       </SheetContent>

@@ -16,14 +16,18 @@ export type FormZodType = z.ZodType<Record<string, any>, Record<string, any>>;
 // Zod v4 error map 类型（直接使用 Zod v4 类型）
 export type ZodErrorMap = $ZodErrorMap;
 
-// 统一的 Action 返回格式
-// biome-ignore lint/suspicious/noExplicitAny: action result data can be any shape
-export type ActionResult<T = any> = {
-  success?: boolean;
-  message?: string;
-  errors?: Record<string, string[]>;
-  data?: T;
+/** 结构化错误信息 */
+export type ActionError = {
+  code: string;
+  message: string;
+  details?: Record<string, string>;
 };
+
+/** Action 返回结果（Discriminated Union），与 @repo/lib/action 的 makeAction 对齐 */
+// biome-ignore lint/suspicious/noExplicitAny: action result data can be any shape
+export type ActionResult<T = any> =
+  | { success: true; data: T }
+  | { success: false; error: ActionError };
 
 // Form Context 类型
 export type FormContextType<TSchema extends FormZodType = FormZodType> = {

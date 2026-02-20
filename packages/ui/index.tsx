@@ -12,7 +12,7 @@ export const DesignSystemProvider = ({
 }: DesignSystemProviderProperties) => (
   <ThemeProvider {...properties}>
     <TooltipProvider>{children}</TooltipProvider>
-    <Toaster richColors />
+    <Toaster position="top-center" richColors />
   </ThemeProvider>
 );
 
@@ -21,12 +21,10 @@ export const DesignSystemProvider = ({
 // ============================================
 export * from "./components/confirm";
 export * from "./components/data-table";
-export * from "./components/dialog";
 export * from "./components/editable-badge";
 export * from "./components/input";
 export * from "./components/mode-toggle";
 export * from "./components/nav-bar";
-// export * from "./components/shadcn/select";
 export * from "./components/select";
 // ============================================
 // shadcn 组件统一导出
@@ -48,7 +46,7 @@ export * from "./components/shadcn/checkbox";
 export * from "./components/shadcn/collapsible";
 export * from "./components/shadcn/command";
 export * from "./components/shadcn/context-menu";
-// export * from "./components/shadcn/dialog";
+export * from "./components/shadcn/dialog";
 export * from "./components/shadcn/drawer";
 export * from "./components/shadcn/dropdown-menu";
 export * from "./components/shadcn/empty";
@@ -69,8 +67,9 @@ export * from "./components/shadcn/progress";
 export * from "./components/shadcn/radio-group";
 export * from "./components/shadcn/resizable";
 export * from "./components/shadcn/scroll-area";
+// export * from "./components/shadcn/select";
 export * from "./components/shadcn/separator";
-// export * from "./components/shadcn/sheet";
+export * from "./components/shadcn/sheet";
 export * from "./components/shadcn/sidebar";
 export * from "./components/shadcn/skeleton";
 export * from "./components/shadcn/slider";
@@ -87,7 +86,7 @@ export * from "./components/shadcn/tooltip";
 // ============================================
 // 自定义组件统一导出
 // ============================================
-export * from "./components/sheet";
+// export * from "./components/sheet";
 export * from "./components/side-nav";
 export * from "./components/side-panel-dialog";
 export * from "./components/side-tabs";
@@ -100,6 +99,12 @@ export * from "./components/truncatable";
 export * from "./hooks/use-control";
 export * from "./hooks/use-mobile";
 export * from "./hooks/use-overflow-title";
+
+// ============================================
+// Locale 统一导出
+// ============================================
+
+export { zhCN as calendarLocaleZhCN } from "react-day-picker/locale";
 
 // ============================================
 // Lib 统一导出

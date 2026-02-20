@@ -166,21 +166,19 @@ export function Form<
       if (result.success) {
         onSuccess?.(result, formCtx);
       } else {
-        // 映射错误
+        const { message, details } = result.error ?? {};
         let hasFieldErrors = false;
-        if (result.errors) {
-          for (const [field, errors] of Object.entries(result.errors)) {
-            const message = Array.isArray(errors) ? errors[0] : String(errors);
-            if (message) {
+        if (details) {
+          for (const [field, msg] of Object.entries(details)) {
+            if (msg) {
               // biome-ignore lint/suspicious/noExplicitAny: RHF setError field name type compatibility
-              form.setError(field as any, { message: String(message) });
+              form.setError(field as any, { message: msg });
             }
           }
-          hasFieldErrors = Object.keys(result.errors).length > 0;
+          hasFieldErrors = Object.keys(details).length > 0;
         }
-        // 仅在没有字段错误时设置表单级错误
-        if (result.message && !hasFieldErrors) {
-          form.setError("root.form", { message: result.message });
+        if (message && !hasFieldErrors) {
+          form.setError("root.form", { message });
         }
         onFail?.(result, formCtx);
       }
@@ -191,7 +189,10 @@ export function Form<
       }
 
       const message = error instanceof Error ? error.message : "操作失败";
-      const failResult = { success: false, message } as const;
+      const failResult: ActionResult = {
+        success: false,
+        error: { code: "INTERNAL_ERROR", message },
+      };
       form.setError("root.form", { message });
       onFail?.(failResult, formCtx);
     }

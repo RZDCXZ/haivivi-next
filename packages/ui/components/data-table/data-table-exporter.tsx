@@ -7,7 +7,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@repo/ui/components/dialog";
+} from "@repo/ui/components/shadcn/dialog";
 import { CheckIcon, Loader2 } from "lucide-react";
 
 import { Button } from "../shadcn/button";
