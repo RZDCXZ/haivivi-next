@@ -1,3 +1,4 @@
+import { booleanish } from "@repo/ui/components/data-table/helper";
 import { z } from "zod";
 
 /**
@@ -23,31 +24,7 @@ export const searchSchema = z.object({
     .union([z.string(), z.array(z.string())])
     .transform((v) => (Array.isArray(v) ? v : [v]))
     .optional(),
-  isPublished: z
-    .union([
-      z.boolean(),
-      z.literal("true"),
-      z.literal("false"),
-      z.literal(""),
-      z.array(z.string()),
-    ])
-    .transform((v) => {
-      if (typeof v === "boolean") {
-        return v;
-      }
-      const s = Array.isArray(v) ? v[0] : v;
-      if (s === undefined || s === "") {
-        return;
-      }
-      return s === "true";
-    })
-    .optional(),
+  isPublished: booleanish,
 });
 
 export type SearchInput = Partial<z.input<typeof searchSchema>>;
-
-/** 是否上架筛选项（与 Facet isPublished 一致） */
-export const IS_PUBLISHED_OPTIONS = [
-  { key: "true", label: "已上架", value: "true" },
-  { key: "false", label: "已下架", value: "false" },
-] as const;

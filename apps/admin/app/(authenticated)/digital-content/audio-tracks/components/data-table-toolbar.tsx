@@ -15,6 +15,7 @@ import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
 import type { Table } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 
+import { PublishedFacetedFilter } from "@/features/common";
 import { searchSchema } from "../schema";
 import type { AudioTrackRow } from "./data-table-columns";
 import { MoreFilterSheet } from "./sheet";
@@ -27,10 +28,9 @@ const excludedColumns = ["q"];
 
 type DataTableToolbarProps = {
   table: Table<AudioTrackRow>;
-  allTags: string[];
 };
 
-export function DataTableToolbar({ table, allTags }: DataTableToolbarProps) {
+export function DataTableToolbar({ table }: DataTableToolbarProps) {
   const { filters, setFilters } = useTableFilters(table, searchSchema);
   const [searchValue, setSearchValue] = useState(filters.q ?? "");
 
@@ -42,17 +42,17 @@ export function DataTableToolbar({ table, allTags }: DataTableToolbarProps) {
     setFilters({ q: value || undefined });
   };
 
+  // 标签选项 — 从列 facets 获取
+  const tagFacets = table.getColumn("tags")?.getFacetedUniqueValues();
   const tagOptions = useMemo(
-    () => allTags.map((tag) => ({ label: tag, value: tag })),
-    [allTags]
-  );
-
-  const isPublishedOptions = useMemo(
-    () => [
-      { label: "已上架", value: true as boolean },
-      { label: "已下架", value: false as boolean },
-    ],
-    []
+    () =>
+      tagFacets
+        ? [...tagFacets.keys()].map((tag) => ({
+            label: String(tag),
+            value: tag,
+          }))
+        : [],
+    [tagFacets]
   );
 
   const selectedCount = table.getFilteredSelectedRowModel().rows.length;
@@ -76,13 +76,9 @@ export function DataTableToolbar({ table, allTags }: DataTableToolbarProps) {
           />
         </div>
         <div className="hidden 2xl:flex">
-          <DataTableFacetedFilter
-            column={table.getColumn("isPublished")}
-            options={isPublishedOptions}
-            title="是否上架"
-          />
+          <PublishedFacetedFilter column={table.getColumn("isPublished")} />
         </div>
-        <MoreFilterSheet allTags={allTags} table={table}>
+        <MoreFilterSheet table={table}>
           <DataTableMoreButton
             excludes={excludedColumns}
             fieldMap={fieldMap}

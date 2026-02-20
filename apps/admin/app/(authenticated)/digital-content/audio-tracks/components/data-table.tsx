@@ -2,8 +2,6 @@
 
 import type { AudioTrackWithIncludes, Facets } from "@repo/services/haivivi";
 import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
-import type { Table } from "@tanstack/react-table";
-import { useCallback, useMemo } from "react";
 
 import { searchSchema } from "../schema";
 import { type AudioTrackRow, columns } from "./data-table-columns";
@@ -35,18 +33,6 @@ export function AudioTracksDataTable({
     facets,
   });
 
-  const tagFacets = facets.tags;
-  const tagsKey = [...tagFacets.keys()].join(",");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 用 tagsKey 做值比较代替 tagFacets 引用比较
-  const allTags = useMemo(() => [...tagFacets.keys()] as string[], [tagsKey]);
-
-  const toolbar = useCallback(
-    ({ table }: { table: Table<AudioTrackRow> }) => (
-      <DataTableToolbar allTags={allTags} table={table} />
-    ),
-    [allTags]
-  );
-
   return (
     <DataTable<AudioTrackRow>
       columns={columns}
@@ -54,7 +40,7 @@ export function AudioTracksDataTable({
       defaultColumnVisibility={defaultColumnVisibility}
       enableRowSelection
       rowCount={total}
-      toolbarComponent={toolbar}
+      toolbarComponent={DataTableToolbar}
       {...tableSearch}
     />
   );

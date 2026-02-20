@@ -45,7 +45,7 @@ export function CharacterSelect<TMultiple extends boolean = false>({
       onChange={onChange}
       options={options}
       placeholder={placeholder}
-      searchable={false}
+      searchable={true}
       value={value}
       {...props}
     />

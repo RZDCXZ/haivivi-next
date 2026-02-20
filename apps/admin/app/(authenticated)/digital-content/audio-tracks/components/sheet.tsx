@@ -22,17 +22,17 @@ import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { z } from "zod";
 
+import { PublishedSelect } from "@/features/common";
 import type { AudioTrackRow } from "./data-table-columns";
 
 const filterSchema = z.object({
   q: z.string().optional(),
   tags: z.union([z.string(), z.array(z.string())]).optional(),
-  isPublished: z.string().optional(),
+  isPublished: z.boolean().nullish(),
 });
 
 type MoreFilterSheetProps = {
   table: Table<AudioTrackRow>;
-  allTags: string[];
   children?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -40,7 +40,6 @@ type MoreFilterSheetProps = {
 
 export function MoreFilterSheet({
   table,
-  allTags,
   children,
   open: controlledOpen,
   onOpenChange,
@@ -53,25 +52,26 @@ export function MoreFilterSheet({
     [columnFilters]
   );
 
+  // 标签选项 — 从列 facets 获取
+  const tagFacets = table.getColumn("tags")?.getFacetedUniqueValues();
   const tagOptions = useMemo(
-    () => allTags.map((tag) => ({ key: tag, label: tag, value: tag })),
-    [allTags]
-  );
-
-  const isPublishedSelectOptions = useMemo(
-    () => [
-      { key: "true", label: "已上架", value: "true" },
-      { key: "false", label: "已下架", value: "false" },
-    ],
-    []
+    () =>
+      tagFacets
+        ? [...tagFacets.keys()].map((tag) => ({
+            key: String(tag),
+            label: String(tag),
+            value: tag,
+          }))
+        : [],
+    [tagFacets]
   );
 
   const handleFilterSubmit = (data: z.infer<typeof filterSchema>) => {
     const formFilters = formToTableFilter(table, data);
     const formObj = Object.fromEntries(formFilters.map((f) => [f.id, f.value]));
     formObj.q = data.q || undefined;
-    if (data.isPublished !== undefined && data.isPublished !== "") {
-      formObj.isPublished = data.isPublished === "true";
+    if (data.isPublished !== undefined && data.isPublished !== null) {
+      formObj.isPublished = data.isPublished;
     }
     for (const col of table.getAllLeafColumns()) {
       if (col.getCanFilter() && !(col.id in formObj)) {
@@ -107,17 +107,14 @@ export function MoreFilterSheet({
             schema={filterSchema}
             value={formValues}
           >
-            <FormControl label="名称" name="q">
+            <FormControl label="曲名或作者" name="q">
               <Input clearable placeholder="请输入曲名或作者" />
             </FormControl>
             <FormControl label="标签" name="tags">
               <Select multiple options={tagOptions} placeholder="请选择标签" />
             </FormControl>
             <FormControl label="是否上架" name="isPublished">
-              <Select
-                options={isPublishedSelectOptions}
-                placeholder="请选择状态"
-              />
+              <PublishedSelect />
             </FormControl>
           </Form>
         </div>

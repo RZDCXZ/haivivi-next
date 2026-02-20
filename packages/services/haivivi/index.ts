@@ -42,7 +42,6 @@ export * from "./audio-track";
 export * from "./campaign";
 export * from "./character";
 export * from "./chat-topic";
-export * from "./common";
 export * from "./facet";
 export * from "./figurine";
 export * from "./lead";
