@@ -1,0 +1,84 @@
+---
+description: Rules for creating or editing data tables in the admin app
+globs:
+  - apps/admin/**/data-table*.tsx
+  - apps/admin/**/data-table*.ts
+---
+
+# Data Table Rules
+
+## File Structure
+
+When creating a new data table page, always create these files:
+
+```
+feature-name/
+├── page.tsx                          # Server Component
+├── schema.ts                         # Zod search schema
+└── components/
+    ├── data-table.tsx                # Main table client component
+    ├── data-table-columns.tsx        # Column definitions
+    ├── data-table-toolbar.tsx        # Toolbar with search/filters
+    └── data-table-row-actions.tsx    # Row action menu (optional)
+```
+
+## page.tsx Pattern
+
+Always a Server Component. Parse searchParams with Zod, fetch data in parallel:
+
+```tsx
+import { searchSchema } from "./schema";
+
+export default async function FeaturePage({ searchParams }: PageProps) {
+  const { page, size, q, ...filters } = searchSchema.parse(await searchParams);
+  const [items, total, facets] = await Promise.all([
+    listItems({ page, size, filter: { q, ...filters } }),
+    countItems({ q, ...filters }),
+    groupItems("status"),
+  ]);
+  return <FeatureDataTable items={items} total={total} facets={facets} />;
+}
+```
+
+## data-table.tsx Pattern
+
+Client component using `useDataTableSearch` hook:
+
+```tsx
+"use client";
+
+import { DataTable } from "@repo/ui/components/data-table";
+import { useDataTableSearch } from "@repo/ui/hooks/use-data-table-search";
+import { searchSchema } from "../schema";
+import { columns } from "./data-table-columns";
+
+export function FeatureDataTable({ items, total, facets }) {
+  const tableSearch = useDataTableSearch({ schema: searchSchema, facets });
+  return <DataTable columns={columns} data={items} total={total} {...tableSearch} />;
+}
+```
+
+## data-table-columns.tsx Pattern
+
+Use `createColumnHelper` from `@tanstack/react-table`:
+
+```tsx
+"use client";
+
+import { createColumnHelper } from "@tanstack/react-table";
+
+const columnHelper = createColumnHelper<FeatureRow>();
+
+export const columns = [
+  columnHelper.accessor("name", { header: "Name" }),
+  // ...
+];
+```
+
+## Key Rules
+
+- `page.tsx` must be a Server Component (no "use client").
+- Data fetching happens only in `page.tsx`, not in client components.
+- Use `searchSchema` from `schema.ts` for both server-side parsing and client-side search state.
+- Always fetch `list`, `count`, and `group` in parallel with `Promise.all`.
+- Columns and toolbar are separate files for readability.

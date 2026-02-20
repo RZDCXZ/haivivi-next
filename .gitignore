@@ -263,7 +263,9 @@ $RECYCLE.BIN/
 # AI Rules
 .cursorrules
 .github/copilot-instructions.md
-.cursor/
+.cursor/*
+!.cursor/rules/
+!.cursor/skills/
 
 # Database
 packages/db/generated
