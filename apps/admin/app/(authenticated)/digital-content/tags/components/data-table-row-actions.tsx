@@ -5,6 +5,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@repo/ui";
 import { MoreHorizontalIcon } from "lucide-react";
@@ -23,6 +25,8 @@ export function DataTableRowActions() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuLabel>更多操作</DropdownMenuLabel>
+        <DropdownMenuSeparator />
         <DropdownMenuItem>添加其他语言</DropdownMenuItem>
         <DropdownMenuItem variant="destructive">删除</DropdownMenuItem>
       </DropdownMenuContent>
