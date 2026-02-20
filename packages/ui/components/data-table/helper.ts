@@ -29,6 +29,17 @@ export type TableQuery = {
   }>;
 };
 
+/**
+ * 布尔型筛选字段：接受 boolean 或 URL 字符串 "true"|"false"，统一转为 boolean，可选。
+ * 用于表格搜索/筛参中 isBuiltin、isPublished 等字段。
+ */
+export const booleanish = z
+  .union([
+    z.boolean(),
+    z.enum(["true", "false"]).transform((v) => v === "true"),
+  ])
+  .optional();
+
 /** 基础搜索 Schema，包含分页和排序字段 */
 export const baseSearchSchema = z.object({
   page: z.coerce.number().optional(),

@@ -1,0 +1,223 @@
+/**
+ * 曲库（AudioTrack）Mock 数据
+ *
+ * - 固定 ID，支持幂等 upsert，共 30 条
+ * - 基于原 songs mock，artist 对应原 author，isPublished 对应原 status
+ */
+
+import type { Prisma } from "../../generated/client";
+
+type AudioTrackSeed = Prisma.AudioTrackUncheckedCreateInput & { id: string };
+
+export const mockAudioTracks: AudioTrackSeed[] = [
+  {
+    id: "mock_audio_track_01",
+    title: "小星星变奏曲",
+    tags: ["古典", "钢琴", "儿童"],
+    artist: "莫扎特",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_02",
+    title: "两只老虎",
+    tags: ["儿歌", "经典"],
+    artist: "传统民歌",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_03",
+    title: "春天在哪里",
+    tags: ["儿歌", "自然"],
+    artist: "潘振声",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_04",
+    title: "世上只有妈妈好",
+    tags: ["儿歌", "亲情"],
+    artist: "林国雄",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_05",
+    title: "小燕子",
+    tags: ["儿歌", "经典", "自然"],
+    artist: "王路",
+    isPublished: false,
+  },
+  {
+    id: "mock_audio_track_06",
+    title: "摇篮曲",
+    tags: ["古典", "睡眠"],
+    artist: "勃拉姆斯",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_07",
+    title: "数鸭子",
+    tags: ["儿歌", "数字"],
+    artist: "胡小环",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_08",
+    title: "拔萝卜",
+    tags: ["儿歌", "游戏"],
+    artist: "传统民歌",
+    isPublished: false,
+  },
+  {
+    id: "mock_audio_track_09",
+    title: "欢乐颂",
+    tags: ["古典", "合唱"],
+    artist: "贝多芬",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_10",
+    title: "让我们荡起双桨",
+    tags: ["儿歌", "经典", "校园"],
+    artist: "刘炽",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_11",
+    title: "蜗牛与黄鹂鸟",
+    tags: ["儿歌", "自然", "经典"],
+    artist: "林建昌",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_12",
+    title: "四季歌",
+    tags: ["古典", "钢琴"],
+    artist: "柴可夫斯基",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_13",
+    title: "找朋友",
+    tags: ["儿歌", "游戏", "社交"],
+    artist: "传统民歌",
+    isPublished: false,
+  },
+  {
+    id: "mock_audio_track_14",
+    title: "月光奏鸣曲",
+    tags: ["古典", "钢琴", "睡眠"],
+    artist: "贝多芬",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_15",
+    title: "小毛驴",
+    tags: ["儿歌", "经典"],
+    artist: "林重冏",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_16",
+    title: "虫儿飞",
+    tags: ["儿歌", "自然", "睡眠"],
+    artist: "陈光荣",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_17",
+    title: "天鹅湖",
+    tags: ["古典", "舞蹈"],
+    artist: "柴可夫斯基",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_18",
+    title: "采蘑菇的小姑娘",
+    tags: ["儿歌", "自然", "经典"],
+    artist: "谷建芬",
+    isPublished: false,
+  },
+  {
+    id: "mock_audio_track_19",
+    title: "卡农",
+    tags: ["古典", "钢琴"],
+    artist: "帕赫贝尔",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_20",
+    title: "一闪一闪亮晶晶",
+    tags: ["儿歌", "睡眠", "英文"],
+    artist: "Jane Taylor",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_21",
+    title: "丑小鸭",
+    tags: ["儿歌", "故事"],
+    artist: "潘振声",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_22",
+    title: "献给爱丽丝",
+    tags: ["古典", "钢琴"],
+    artist: "贝多芬",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_23",
+    title: "小兔子乖乖",
+    tags: ["儿歌", "经典", "故事"],
+    artist: "传统民歌",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_24",
+    title: "G弦上的咏叹调",
+    tags: ["古典", "小提琴"],
+    artist: "巴赫",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_25",
+    title: "外婆的澎湖湾",
+    tags: ["儿歌", "亲情", "经典"],
+    artist: "叶佳修",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_26",
+    title: "胡桃夹子进行曲",
+    tags: ["古典", "舞蹈"],
+    artist: "柴可夫斯基",
+    isPublished: false,
+  },
+  {
+    id: "mock_audio_track_27",
+    title: "新年好",
+    tags: ["儿歌", "节日"],
+    artist: "传统民歌",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_28",
+    title: "土耳其进行曲",
+    tags: ["古典", "钢琴"],
+    artist: "莫扎特",
+    isPublished: true,
+  },
+  {
+    id: "mock_audio_track_29",
+    title: "粉刷匠",
+    tags: ["儿歌", "游戏"],
+    artist: "传统民歌",
+    isPublished: false,
+  },
+  {
+    id: "mock_audio_track_30",
+    title: "梦幻曲",
+    tags: ["古典", "钢琴", "睡眠"],
+    artist: "舒曼",
+    isPublished: true,
+  },
+];

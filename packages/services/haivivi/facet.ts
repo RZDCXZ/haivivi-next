@@ -5,7 +5,7 @@
  *
  * 用法:
  * ```ts
- * const facets = await countFacets(filter, ["type", "gtmTag"], groupPromotions);
+ * const facets = await countFacets(filter, ["type", "gtmTag"], groupCampaigns);
  * ```
  */
 

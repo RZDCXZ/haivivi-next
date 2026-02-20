@@ -7,15 +7,17 @@
 
 import { db } from "../../index";
 import { mockAlbums } from "./albums";
+import { mockAudioTracks } from "./audio-tracks";
+import { mockCampaigns } from "./campaigns";
+import { mockCharacters } from "./characters";
 import { mockChatTopics } from "./chat-topics";
 import { mockFigurines } from "./figurines";
 import { mockLeads } from "./leads";
+import { mockPodcasts } from "./podcasts";
 import { mockPresetPrompts } from "./preset-prompts";
-import { mockPromotions } from "./promotions";
-import { mockRoles } from "./roles";
-import { mockSongs } from "./songs";
 import { mockTags } from "./tags";
 import { mockUsers } from "./users";
+import { mockVoices } from "./voices";
 import { mockWishlists } from "./wishlist";
 
 /** seed 用户数据 */
@@ -51,14 +53,14 @@ async function seedWishlists() {
   console.log(`  ✅ 心愿单: ${mockWishlists.length} 条`);
 }
 
-/** seed 曲库 */
-async function seedSongs() {
-  const ids = mockSongs.map((s) => s.id);
+/** seed 曲库（AudioTrack） */
+async function seedAudioTracks() {
+  const ids = mockAudioTracks.map((s) => s.id);
 
-  await db.song.deleteMany({ where: { id: { in: ids } } });
-  await db.song.createMany({ data: mockSongs });
+  await db.audioTrack.deleteMany({ where: { id: { in: ids } } });
+  await db.audioTrack.createMany({ data: mockAudioTracks });
 
-  console.log(`  ✅ 曲库: ${mockSongs.length} 条`);
+  console.log(`  ✅ 曲库: ${mockAudioTracks.length} 条`);
 }
 
 /** seed 专辑 */
@@ -82,6 +84,38 @@ async function seedTags() {
   console.log(`  ✅ 标签: ${mockTags.length} 条`);
 }
 
+/** seed 声音（Voice） */
+async function seedVoices() {
+  const ids = mockVoices.map((v) => v.id);
+
+  await db.voice.deleteMany({ where: { id: { in: ids } } });
+  await db.voice.createMany({ data: mockVoices });
+
+  console.log(`  ✅ 声音: ${mockVoices.length} 条`);
+}
+
+/** seed 播客（Podcast） */
+async function seedPodcasts() {
+  const ids = mockPodcasts.map((p) => p.id);
+
+  await db.podcast.deleteMany({ where: { id: { in: ids } } });
+  await db.podcast.createMany({ data: mockPodcasts });
+
+  console.log(`  ✅ 播客: ${mockPodcasts.length} 条`);
+}
+
+/** seed 角色（小塑像所属） */
+async function seedCharacters() {
+  const ids = mockCharacters.map((c) => c.id);
+
+  // 先删引用该角色的 figurine，再删角色，避免 FK 约束
+  await db.figurine.deleteMany({ where: { characterId: { in: ids } } });
+  await db.character.deleteMany({ where: { id: { in: ids } } });
+  await db.character.createMany({ data: mockCharacters });
+
+  console.log(`  ✅ 角色（Character）: ${mockCharacters.length} 条`);
+}
+
 /** seed 小塑像 */
 async function seedFigurines() {
   const ids = mockFigurines.map((f) => f.id);
@@ -92,14 +126,14 @@ async function seedFigurines() {
   console.log(`  ✅ 小塑像: ${mockFigurines.length} 条`);
 }
 
-/** seed 促销 */
-async function seedPromotions() {
-  const ids = mockPromotions.map((p) => p.id);
+/** seed 促销（Campaign） */
+async function seedCampaigns() {
+  const ids = mockCampaigns.map((p) => p.id);
 
-  await db.promotion.deleteMany({ where: { id: { in: ids } } });
-  await db.promotion.createMany({ data: mockPromotions });
+  await db.campaign.deleteMany({ where: { id: { in: ids } } });
+  await db.campaign.createMany({ data: mockCampaigns });
 
-  console.log(`  ✅ 促销: ${mockPromotions.length} 条`);
+  console.log(`  ✅ 促销: ${mockCampaigns.length} 条`);
 }
 
 /** seed 订阅邮箱 */
@@ -112,31 +146,23 @@ async function seedLeads() {
   console.log(`  ✅ 订阅邮箱: ${mockLeads.length} 条`);
 }
 
-/** seed 角色 */
-async function seedRoles() {
-  const ids = mockRoles.map((r) => r.id);
-
-  await db.role.deleteMany({ where: { id: { in: ids } } });
-  await db.role.createMany({ data: mockRoles });
-
-  console.log(`  ✅ 角色: ${mockRoles.length} 条`);
-}
-
-/** seed 聊天主题（含多对多关联） */
+/** seed 聊天主题（含多对多关联 Character） */
 async function seedChatTopics() {
   const ids = mockChatTopics.map((t) => t.id);
 
   // 先删除已有的 mock 数据
   await db.chatTopic.deleteMany({ where: { id: { in: ids } } });
 
-  // 多对多关联需要逐条 create + connect，createMany 不支持嵌套写入
-  for (const { roleIds, ...data } of mockChatTopics) {
+  // 多对多关联需要逐条 create + connect，createMany 不支持嵌套写入；字段与 schema 一致
+  for (const { characterIds, ...rest } of mockChatTopics) {
     await db.chatTopic.create({
       data: {
-        ...data,
-        roles:
-          roleIds.length > 0
-            ? { connect: roleIds.map((id) => ({ id })) }
+        ...rest,
+        avatar: rest.avatar ?? "",
+        prompt: rest.prompt ?? "",
+        characters:
+          characterIds.length > 0
+            ? { connect: characterIds.map((id) => ({ id })) }
             : undefined,
       },
     });
@@ -152,14 +178,16 @@ export async function seedMock() {
   await seedPresetPrompts();
   await seedUsers();
   await seedWishlists();
-  await seedSongs();
+  await seedAudioTracks();
   await seedAlbums();
   await seedTags();
+  await seedVoices();
+  await seedPodcasts();
+  await seedCharacters(); // 角色需在小塑像之前创建
   await seedFigurines();
-  await seedPromotions(); // 依赖 figurines，需在其后执行
+  await seedCampaigns(); // 依赖 figurines，需在其后执行
   await seedLeads();
-  await seedRoles(); // 角色需在聊天主题之前创建
-  await seedChatTopics(); // 依赖 roles，需在其后执行
+  await seedChatTopics(); // 依赖 characters（Character），需在 seedCharacters 之后
 
   console.log("🎭 Mock 数据创建完成！");
 }

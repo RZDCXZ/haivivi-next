@@ -1,4 +1,0 @@
-export const ErrCode = {
-  SONG_NOT_FOUND: "SONG_NOT_FOUND",
-  SONG_ALREADY_PUBLISHED: "SONG_ALREADY_PUBLISHED",
-} as const;

@@ -5,13 +5,13 @@
  * Search 参数类型从各页面的 schema.ts 推导，保持单一真相来源
  */
 
+import type { SearchInput as AudioTracksSearch } from "./app/(authenticated)/digital-content/audio-tracks/schema";
 import type { SearchInput as ChatTopicsSearch } from "./app/(authenticated)/digital-content/chat-topics/schema";
 import type { SearchInput as PresetPromptsSearch } from "./app/(authenticated)/digital-content/preset-prompts/schema";
-import type { SearchInput as SongsSearch } from "./app/(authenticated)/digital-content/songs/schema";
 import type { SearchInput as TagsSearch } from "./app/(authenticated)/digital-content/tags/schema";
 import type { SearchInput as LeadsSearch } from "./app/(authenticated)/feedback/leads/schema";
 import type { SearchInput as WishlistSearch } from "./app/(authenticated)/feedback/wishlist/schema";
-import type { SearchInput as PromotionsSearch } from "./app/(authenticated)/redemption/promotions/schema";
+import type { SearchInput as CampaignsSearch } from "./app/(authenticated)/redemption/campaigns/schema";
 
 type PageSearch = {
   page?: number;
@@ -69,8 +69,8 @@ export const sitemap = {
       `/digital-content/albums${toSearch(search)}`,
     album: (id: string) => `/album/${id}`,
 
-    songs: (search?: SongsSearch) =>
-      `/digital-content/songs${toSearch(search)}`,
+    audioTracks: (search?: AudioTracksSearch) =>
+      `/digital-content/audio-tracks${toSearch(search)}`,
 
     presetPrompts: (search?: PresetPromptsSearch) =>
       `/digital-content/preset-prompts${toSearch(search)}`,
@@ -79,12 +79,13 @@ export const sitemap = {
 
     figurines: (search?: PageSearch) =>
       `/digital-content/figurines${toSearch(search)}`,
+    figurine: (id: string) => `/figurine/${id}`,
   },
 
   redemption: {
-    promotions: (search?: PromotionsSearch) =>
-      `/redemption/promotions${toSearch(search)}`,
-    promotion: (id: string) => `/promotion/${id}`,
+    campaigns: (search?: CampaignsSearch) =>
+      `/redemption/campaigns${toSearch(search)}`,
+    campaign: (id: string) => `/campaign/${id}`,
 
     deviceGiftCards: (search?: PageSearch) =>
       `/redemption/device-gift-cards${toSearch(search)}`,

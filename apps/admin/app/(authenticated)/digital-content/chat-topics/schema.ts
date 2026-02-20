@@ -1,12 +1,5 @@
+import { booleanish } from "@repo/ui/components/data-table/helper";
 import { z } from "zod";
-
-/** 字符串或布尔值 → 统一转为 boolean */
-const booleanish = z
-  .union([
-    z.boolean(),
-    z.enum(["true", "false"]).transform((v) => v === "true"),
-  ])
-  .optional();
 
 /** 搜索参数 */
 export const searchSchema = z.object({
@@ -15,7 +8,7 @@ export const searchSchema = z.object({
   q: z.string().optional(),
   isBuiltin: booleanish,
   isPublished: booleanish,
-  roles: z.union([z.string(), z.array(z.string())]).optional(),
+  characters: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
 export type SearchInput = Partial<z.input<typeof searchSchema>>;

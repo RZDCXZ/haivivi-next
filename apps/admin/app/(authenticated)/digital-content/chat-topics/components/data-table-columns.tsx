@@ -14,9 +14,9 @@ export const columns = [
   columnHelper.accessor("name", {
     header: "名称",
     cell: ({ row }) => {
-      const { id, name, image, isBuiltin } = row.original;
+      const { id, name, avatar, isBuiltin } = row.original;
       return (
-        <ResourceLink href={`/chat-topic/${id}`} image={image}>
+        <ResourceLink href={`/chat-topic/${id}`} image={avatar}>
           <div className="flex min-w-0 items-center gap-1">
             <span className="truncate">{name}</span>
             {isBuiltin && (
@@ -30,15 +30,15 @@ export const columns = [
     },
     enableHiding: true,
   }),
-  columnHelper.accessor("prompt", {
+  columnHelper.accessor("switchPrompt", {
     header: "切换语",
     enableHiding: true,
   }),
-  columnHelper.accessor("roles", {
+  columnHelper.accessor("characters", {
     header: "关联角色",
     cell: ({ row }) => {
-      const roles = row.original.roles;
-      if (roles.length === 0) {
+      const characters = row.original.characters;
+      if (characters.length === 0) {
         return 0;
       }
       return (
@@ -46,7 +46,7 @@ export const columns = [
           className="text-blue-500"
           href={`/digital-content/characters?chatTopicId=${row.original.id}`}
         >
-          {roles.length}
+          {characters.length}
         </Link>
       );
     },

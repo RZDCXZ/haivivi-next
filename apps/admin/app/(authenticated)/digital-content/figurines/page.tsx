@@ -1,12 +1,28 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui";
+import {
+  countFacets,
+  countFigurines,
+  groupFigurines,
+  listFigurines,
+} from "@repo/services/haivivi";
 
-export default function FigurinesPage() {
+import { PageHeader } from "@/components/page-header";
+import type { PageProps } from "@/types/page";
+import { DataTable } from "./components/table";
+import { searchSchema } from "./schema";
+
+export default async function FigurinesPage({ searchParams }: PageProps) {
+  const { page, size, ...filter } = searchSchema.parse(await searchParams);
+
+  const [data, total, facets] = await Promise.all([
+    listFigurines({ page, size, ...filter }, { includeCharacter: true }),
+    countFigurines(filter),
+    countFacets(filter, ["characterId"], groupFigurines),
+  ]);
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>小塑像列表</CardTitle>
-      </CardHeader>
-      <CardContent />
-    </Card>
+    <>
+      <PageHeader title="小塑像" />
+      <DataTable data={data} facets={facets} total={total} />
+    </>
   );
 }

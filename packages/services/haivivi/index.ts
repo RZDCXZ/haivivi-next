@@ -10,40 +10,43 @@
  */
 
 import { ErrCode as AlbumErrCode } from "./album/errors";
+import { ErrCode as AudioTrackErrCode } from "./audio-track/errors";
+import { ErrCode as CampaignErrCode } from "./campaign/errors";
+import { ErrCode as CharacterErrCode } from "./character/errors";
 import { ErrCode as ChatTopicErrCode } from "./chat-topic/errors";
+import { ErrCode as FigurineErrCode } from "./figurine/errors";
 import { ErrCode as LeadErrCode } from "./lead/errors";
 import { ErrCode as PageErrCode } from "./page/errors";
 import { ErrCode as PresetPromptErrCode } from "./preset-prompt/errors";
-import { ErrCode as PromotionErrCode } from "./promotion/errors";
-import { ErrCode as RoleErrCode } from "./role/errors";
-import { ErrCode as SongErrCode } from "./song/errors";
 import { ErrCode as TagErrCode } from "./tag/errors";
 import { ErrCode as WishlistErrCode } from "./wishlist/errors";
 
 /** 汇总所有业务错误码 */
 export const ErrCode = {
   ...AlbumErrCode,
+  ...CharacterErrCode,
   ...ChatTopicErrCode,
+  ...FigurineErrCode,
   ...LeadErrCode,
   ...PageErrCode,
   ...PresetPromptErrCode,
-  ...PromotionErrCode,
-  ...RoleErrCode,
-  ...SongErrCode,
+  ...CampaignErrCode,
+  ...AudioTrackErrCode,
   ...TagErrCode,
   ...WishlistErrCode,
 } as const;
 
 // 按业务模块导出
 export * from "./album";
+export * from "./audio-track";
+export * from "./campaign";
+export * from "./character";
 export * from "./chat-topic";
 export * from "./common";
 export * from "./facet";
+export * from "./figurine";
 export * from "./lead";
 export * from "./page";
 export * from "./preset-prompt";
-export * from "./promotion";
-export * from "./role";
-export * from "./song";
 export * from "./tag";
 export * from "./wishlist";

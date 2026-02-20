@@ -44,7 +44,7 @@ export type UseDataTableExportReturn = {
  * ```typescript
  * const exporter = useDataTableExport({
  *   table,
- *   apiEndpoint: '/redemption/promotions/export',
+ *   apiEndpoint: '/redemption/campaigns/export',
  * });
  *
  * <DataTableExporter {...exporter} filename="促销列表" />

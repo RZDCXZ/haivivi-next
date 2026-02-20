@@ -14,26 +14,26 @@ import type {
  * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
  */
 
-/** 角色关联 include 配置 */
-const rolesInclude = {
-  roles: { select: { id: true, name: true, avatar: true } },
+/** 角色（Character）关联 include 配置 */
+const charactersInclude = {
+  characters: { select: { id: true, name: true, avatar: true } },
 } as const;
 
 const buildWhereClause = ({
   q,
   isBuiltin,
   isPublished,
-  roles,
+  characters,
 }: ChatTopicFilter) => ({
   ...(q && {
     name: { contains: q, mode: "insensitive" as const },
   }),
   ...(isBuiltin !== undefined && { isBuiltin }),
   ...(isPublished !== undefined && { isPublished }),
-  ...(roles && {
-    roles: {
+  ...(characters && {
+    characters: {
       some: {
-        id: { in: Array.isArray(roles) ? roles : [roles] },
+        id: { in: Array.isArray(characters) ? characters : [characters] },
       },
     },
   }),
@@ -48,7 +48,7 @@ export async function listChatTopics(
 
   const topics = await db.chatTopic.findMany({
     where: buildWhereClause(filter),
-    include: rolesInclude,
+    include: charactersInclude,
     orderBy: { createdAt: "desc" },
     skip,
     take: size,
@@ -70,7 +70,7 @@ export async function countChatTopics(
 export async function getChatTopic(id: string): Promise<ChatTopic | null> {
   const topic = await db.chatTopic.findUnique({
     where: { id },
-    include: rolesInclude,
+    include: charactersInclude,
   });
 
   return topic;
@@ -80,7 +80,7 @@ export async function getChatTopic(id: string): Promise<ChatTopic | null> {
 export async function deleteChatTopic(id: string): Promise<ChatTopic> {
   const topic = await db.chatTopic.delete({
     where: { id },
-    include: rolesInclude,
+    include: charactersInclude,
   });
 
   return topic;
@@ -90,7 +90,7 @@ export async function deleteChatTopic(id: string): Promise<ChatTopic> {
  * 聊天主题聚合查询（供 countFacets 使用）
  *
  * 不使用 Prisma groupBy，原因：
- * 1. roles 是多对多关联，需要 JOIN 隐式关联表展开后按单个 role ID 分组，
+ * 1. characters 是多对多关联，需要 JOIN 隐式关联表展开后按单个 character ID 分组，
  *    Prisma groupBy 仅支持标量字段，无法对关联字段聚合
  * 2. 统一用 raw SQL 处理所有字段，避免关联字段与标量字段走两套逻辑
  */
@@ -98,16 +98,16 @@ export async function groupChatTopics<G extends ChatTopicGroupField>(
   group: [G, ...G[]],
   filter: ChatTopicFilter = {}
 ): Promise<ChatTopicGroupResult<G>[]> {
-  const hasRoles = group.includes("roles" as G);
+  const hasCharacters = group.includes("characters" as G);
 
-  // SELECT: roles 用关联表的 Role ID，其余用列名
+  // SELECT: characters 用关联表的 Character ID（_CharacterToChatTopic 的 A 列），其余用列名
   const selectCols = group
-    .map((f) => (f === "roles" ? 'r."B" AS "roles"' : `ct."${f}"`))
+    .map((f) => (f === "characters" ? 'r."A" AS "characters"' : `ct."${f}"`))
     .join(", ");
 
-  // FROM: 有 roles 时 JOIN Prisma 隐式多对多关联表
-  const from = hasRoles
-    ? '"ChatTopic" ct JOIN "_ChatTopicToRole" r ON r."A" = ct."id"'
+  // FROM: 有 characters 时 JOIN Prisma 隐式多对多关联表（表名按字母序 _CharacterToChatTopic，A=Character id, B=ChatTopic id）
+  const from = hasCharacters
+    ? '"ChatTopic" ct JOIN "_CharacterToChatTopic" r ON r."B" = ct."id"'
     : '"ChatTopic" ct';
 
   // WHERE
@@ -121,10 +121,12 @@ export async function groupChatTopics<G extends ChatTopicGroupField>(
   if (filter.isPublished !== undefined) {
     conditions.push(Prisma.sql`ct."isPublished" = ${filter.isPublished}`);
   }
-  if (filter.roles) {
-    const roleIds = Array.isArray(filter.roles) ? filter.roles : [filter.roles];
+  if (filter.characters) {
+    const characterIds = Array.isArray(filter.characters)
+      ? filter.characters
+      : [filter.characters];
     conditions.push(
-      Prisma.sql`EXISTS (SELECT 1 FROM "_ChatTopicToRole" WHERE "A" = ct."id" AND "B" = ANY(${roleIds}))`
+      Prisma.sql`EXISTS (SELECT 1 FROM "_CharacterToChatTopic" WHERE "B" = ct."id" AND "A" = ANY(${characterIds}))`
     );
   }
   const whereClause =
@@ -132,9 +134,9 @@ export async function groupChatTopics<G extends ChatTopicGroupField>(
       ? Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}`
       : Prisma.empty;
 
-  // GROUP BY: roles 用关联表列
+  // GROUP BY: characters 用关联表列（A = Character id）
   const groupByCols = group
-    .map((f) => (f === "roles" ? 'r."B"' : `ct."${f}"`))
+    .map((f) => (f === "characters" ? 'r."A"' : `ct."${f}"`))
     .join(", ");
 
   const results = await db.$queryRaw<Record<string, unknown>[]>`

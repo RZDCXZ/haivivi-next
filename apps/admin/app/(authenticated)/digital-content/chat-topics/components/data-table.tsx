@@ -30,7 +30,7 @@ export function ChatTopicsDataTable({
       defaultColumnVisibility={{
         name: true,
         prompt: true,
-        roles: true,
+        characters: true,
         description: true,
         isPublished: true,
       }}

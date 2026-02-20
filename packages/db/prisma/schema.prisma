@@ -29,118 +29,262 @@ model User {
 }
 
 // ============================================
-// 数字内容 - 预设提示词
+// 数字内容相关
 // ============================================
 
 /// 预设提示词
 model PresetPrompt {
   id        String   @id @default(cuid())
+  /// 标题
   title     String
+  /// 内容
   content   String   @db.Text
+  /// 创建时间
   createdAt DateTime @default(now())
+  /// 更新时间
   updatedAt DateTime @updatedAt
 }
-
-// ============================================
-// 用户反馈 - 心愿单
-// ============================================
-
-model Wishlist {
-  id        String   @id @default(cuid())
-  name      String // 角色名
-  animation String // 原型
-  userId    String // 用户 ID
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id])
-}
-
-// ============================================
-// 通用枚举
-// ============================================
-
-/// 上下架状态（与 platform-core ShelfStatus 对齐）
-enum ShelfStatus {
-  put // 已上架
-  remove // 已下架
-}
-
-// ============================================
-// 数字内容 - 曲库
-// ============================================
-
-/// 曲库
-model Song {
-  id        String      @id @default(cuid())
-  title     String // 标题
-  tags      String[] // 标签 (Postgres array)
-  author    String // 作者
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  status    ShelfStatus @default(put) // 上架状态
-}
-
-// ============================================
-// 数字内容 - 专辑
-// ============================================
-
-/// 专辑
-model Album {
-  id        String   @id @default(cuid())
-  title     String // 专辑标题
-  songs     String[] // 关联曲目 ID 列表
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-// ============================================
-// 数字内容 - 标签
-// ============================================
 
 /// 标签
 model Tag {
   id        String   @id @default(cuid())
-  name      String   @unique // 标签名称（唯一）
-  color     String // 颜色（HEX格式，如 #FF6B00）
+  /// 名称 （唯一）
+  name      String   @unique
+  /// 颜色（HEX格式，如 #FF6B00）
+  color     String
+  /// 创建时间
   createdAt DateTime @default(now())
+  /// 更新时间
   updatedAt DateTime @updatedAt
 }
 
-// ============================================
-// 兑换卡 - 小塑像 / 促销
-// ============================================
+enum CharacterType {
+  /// 经典 IP
+  IP
+  /// 自定义
+  CUSTOM
+}
+
+enum CharacterGender {
+  /// 男
+  MALE
+  /// 女
+  FEMALE
+  /// 未知
+  UNKNOWN
+}
+
+/// 角色
+model Character {
+  id              String          @id @default(cuid())
+  /// 名称
+  name            String
+  /// 类型
+  type            CharacterType   @default(IP)
+  /// 是否内置
+  isBuiltin       Boolean         @default(false)
+  /// 是否上架
+  isPublished     Boolean         @default(false)
+  /// 性别
+  gender          CharacterGender @default(UNKNOWN)
+  /// 年龄
+  age             Int?            @default(0)
+  /// 自定义年龄
+  customAge       String?         @db.Text
+  /// 介绍
+  intro           String          @db.Text
+  /// 故事
+  story           String?         @db.Text
+  /// 头像（资源 URL，可为图片或其他类型文件）
+  avatar          String          @db.Text
+  /// 广告头像（资源 URL，可为图片或其他类型文件）
+  advertiseAvatar String?         @db.Text
+  /// 肖像图（资源 URL，可为图片或其他类型文件）
+  portrait        String?         @db.Text
+  /// 背景（资源 URL，可为图片或其他类型文件）
+  background      String?         @db.Text
+  /// 是否布局大图展示
+  isLayoutLarge   Boolean         @default(false)
+  /// 背景颜色
+  bgColor         String?         @db.Text
+  /// 搜索关键字
+  keywords        String?         @db.Text
+  /// 角色提示词
+  prompt          String          @db.Text
+  /// 设计者名称
+  designerName    String          @db.Text
+  /// 设计者头像（资源 URL，可为图片或其他类型文件）
+  designerAvatar  String          @db.Text
+  /// 动画者名称
+  animatorName    String          @db.Text
+  /// 动画者头像（资源 URL，可为图片或其他类型文件）
+  animatorAvatar  String          @db.Text
+  /// 小塑像
+  figurines       Figurine[]
+  /// 关联的聊天主题
+  chatTopics      ChatTopic[]
+  /// 创建时间
+  createdAt       DateTime        @default(now())
+  /// 更新时间
+  updatedAt       DateTime        @updatedAt
+}
+
+/// 声音
+model Voice {
+  id              String   @id @default(cuid())
+  /// 名称
+  name            String
+  /// 头像
+  avatar          String   @db.Text
+  /// 作者
+  voicer          String   @db.Text
+  /// 原语音
+  originalVoice   String   @db.Text
+  /// 演示文本
+  showcaseText    String   @db.Text
+  /// 外部模型 ID
+  externalModelId String   @db.Text
+  /// 是否上架
+  isPublished     Boolean  @default(false)
+  /// 创建时间
+  createdAt       DateTime @default(now())
+  /// 更新时间
+  updatedAt       DateTime @updatedAt
+}
+
+/// 聊天主题
+model ChatTopic {
+  id              String   @id @default(cuid())
+  /// 主题名称
+  name            String // 主题名称
+  /// 切换语
+  switchPrompt    String?  @db.Text
+  /// 是否内置
+  isBuiltin       Boolean  @default(false)
+  /// 是否上架
+  isPublished     Boolean  @default(false)
+  /// 介绍
+  description     String?  @db.Text
+  /// 头像
+  avatar          String   @db.Text
+  /// 广告头像
+  advertiseAvatar String?  @db.Text
+  /// 封面图
+  cover           String?  @db.Text
+  /// 主题颜色
+  themeColor      String?  @db.Text
+  /// 提示词
+  prompt          String   @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  characters Character[] // 关联角色（Character）
+}
+
+/// 播客
+model Podcast {
+  id          String   @id @default(cuid())
+  /// 标题
+  title       String   @db.Text
+  /// 开始时间 (如 10:00:00)
+  startTime   DateTime @db.Time
+  /// 结束时间 (如 11:00:00)
+  endTime     DateTime @db.Time
+  /// 简介
+  description String   @db.Text
+  /// 封面
+  cover       String?  @db.Text
+  /// 提示词
+  prompt      String   @db.Text
+  /// 是否上架
+  isPublished Boolean  @default(false)
+  /// 创建时间
+  createdAt   DateTime @default(now())
+  /// 更新时间
+  updatedAt   DateTime @updatedAt
+}
 
 /// 小塑像
 model Figurine {
+  id          String     @id @default(cuid())
+  /// 名称
+  name        String
+  /// 角色 ID
+  characterId String
+  /// 角色
+  character   Character  @relation(fields: [characterId], references: [id])
+  /// 是否内置
+  isBuiltin   Boolean    @default(false)
+  /// 形象
+  figure      String?
+  /// 封面
+  cover       String?
+  /// 头像
+  avatar      String?
+  /// 促销
+  campaigns   Campaign[]
+  /// 创建时间
+  createdAt   DateTime   @default(now())
+  /// 更新时间
+  updatedAt   DateTime   @updatedAt
+}
+
+/// 曲库（音轨）
+model AudioTrack {
+  id          String   @id @default(cuid())
+  /// 标题
+  title       String
+  /// 作者
+  artist      String
+  /// 标签
+  tags        String[]
+  /// 是否上架
+  isPublished Boolean  @default(false)
+  /// 创建时间
+  createdAt   DateTime @default(now())
+  /// 更新时间
+  updatedAt   DateTime @updatedAt
+}
+
+/// 专辑
+model Album {
+  id          String   @id @default(cuid())
+  /// 标题
+  title       String
+  /// 描述
+  description String?  @db.Text
+  /// 封面图
+  cover       String   @db.Text
+  /// 适合年龄
+  suitableAge String?  @db.Text
+  /// 关联曲目（AudioTrack）ID 列表
+  audioTracks String[]
+  /// 创建时间
+  createdAt   DateTime @default(now())
+  /// 更新时间
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================
+// 用户反馈相关
+// ============================================
+
+/// 心愿单
+model Wishlist {
   id        String   @id @default(cuid())
-  name      String // 名称
-  figure    String? // 形象图
-  cover     String? // 封面图
-  avatar    String? // 头像
+  /// 角色名
+  name      String
+  /// 原型  
+  animation String   @db.Text
+  /// 用户 ID
+  userId    String
+  /// 创建时间
   createdAt DateTime @default(now())
+  /// 更新时间
   updatedAt DateTime @updatedAt
 
-  promotions Promotion[]
+  user User @relation(fields: [userId], references: [id])
 }
-
-/// 促销
-model Promotion {
-  id         String   @id @default(cuid())
-  name       String
-  type       String // membership_duration | figurine
-  figurineId String? // 关联小塑像 ID
-  quantity   Int
-  gtmTag     String? // ordinary | founder | pioneer
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  figurine Figurine? @relation(fields: [figurineId], references: [id])
-}
-
-// ============================================
-// 用户反馈 - 订阅邮箱
-// ============================================
 
 /// 订阅邮箱
 model Lead {
@@ -150,35 +294,44 @@ model Lead {
 }
 
 // ============================================
-// 数字内容 - 角色
+// 兑换卡相关
 // ============================================
 
-/// 角色
-model Role {
-  id        String   @id @default(cuid())
-  name      String // 名称
-  avatar    String? // 头像
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  chatTopics ChatTopic[]
+/// 促销类型
+enum CampaignType {
+  /// 会员时长
+  MEMBERSHIP_DURATION
+  /// 小塑像
+  FIGURINE
 }
 
-// ============================================
-// 数字内容 - 聊天主题
-// ============================================
+/// GTM 标签
+enum GtmTag {
+  /// 普通
+  ORDINARY
+  /// 创始人
+  FOUNDER
+  /// 先锋
+  PIONEER
+}
 
-/// 聊天主题
-model ChatTopic {
-  id          String   @id @default(cuid())
-  name        String // 主题名称
-  image       String? // 头像/封面图 URL
-  prompt      String?  @db.Text // 切换语
-  description String?  @db.Text // 简介
-  isBuiltin   Boolean  @default(false) // 是否内置
-  isPublished Boolean  @default(false) // 是否上架
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+/// 促销
+model Campaign {
+  id         String       @id @default(cuid())
+  /// 名称
+  name       String
+  /// 类型
+  type       CampaignType
+  /// 关联小塑像 ID
+  figurineId String?
+  /// 数量
+  quantity   Int
+  /// GTM 标签
+  gtmTag     GtmTag?
+  /// 创建时间
+  createdAt  DateTime     @default(now())
+  /// 更新时间
+  updatedAt  DateTime     @updatedAt
 
-  roles Role[] // 关联角色
+  figurine Figurine? @relation(fields: [figurineId], references: [id])
 }

@@ -18,13 +18,13 @@ import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 
+import { CharacterFacetedFilter } from "@/features/character";
 import { PublishedFacetedFilter } from "@/features/common";
-import { RoleFacetedFilter } from "@/features/role";
 import { searchSchema } from "../schema";
 import { MoreFilterSheet } from "./sheet";
 
 const fieldMap: Record<string, string> = {
-  roles: "角色",
+  characters: "角色",
   isPublished: "是否上架",
 };
 
@@ -54,7 +54,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
   const handleReset = () => {
     setFilters({
       q: undefined,
-      roles: undefined,
+      characters: undefined,
       isPublished: undefined,
     });
     setSearchValue("");
@@ -73,7 +73,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
 
         {/* 角色筛选 - 大屏显示 */}
         <div className="hidden 2xl:flex">
-          <RoleFacetedFilter column={table.getColumn("roles")} />
+          <CharacterFacetedFilter column={table.getColumn("characters")} />
         </div>
 
         {/* 是否上架筛选 - 大屏显示 */}

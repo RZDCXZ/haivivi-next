@@ -19,7 +19,7 @@ export default async function ChatTopicsPage({ searchParams }: PageProps) {
   const [data, total, facets] = await Promise.all([
     listChatTopics({ page, size, ...filter }),
     countChatTopics(filter),
-    countFacets(filter, ["isPublished", "roles"], groupChatTopics),
+    countFacets(filter, ["isPublished", "characters"], groupChatTopics),
   ]);
 
   return (

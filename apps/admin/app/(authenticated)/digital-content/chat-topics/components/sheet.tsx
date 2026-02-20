@@ -22,12 +22,12 @@ import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { z } from "zod";
 
+import { CharacterSelect } from "@/features/character";
 import { PublishedSelect } from "@/features/common";
-import { RoleSelect } from "@/features/role";
 
 const filterSchema = z.object({
   q: z.string().optional(),
-  roles: z.union([z.string(), z.array(z.string())]).optional(),
+  characters: z.union([z.string(), z.array(z.string())]).optional(),
   isPublished: z.boolean().nullish(),
 });
 
@@ -95,8 +95,8 @@ export function MoreFilterSheet({
             <FormControl label="名称" name="q">
               <Input clearable placeholder="请输入名称" />
             </FormControl>
-            <FormControl label="角色" name="roles">
-              <RoleSelect multiple />
+            <FormControl label="角色" name="characters">
+              <CharacterSelect multiple />
             </FormControl>
             <FormControl label="是否上架" name="isPublished">
               <PublishedSelect />

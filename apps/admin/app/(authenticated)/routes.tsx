@@ -27,7 +27,7 @@ export const routes: RouteItem[] = [
       { title: "聊天主题", href: sitemap.digitalContent.chatTopics() },
       { title: "播客", href: sitemap.digitalContent.podcasts() },
       { title: "专辑", href: sitemap.digitalContent.albums() },
-      { title: "曲库", href: sitemap.digitalContent.songs() },
+      { title: "曲库", href: sitemap.digitalContent.audioTracks() },
       { title: "预设提示词", href: sitemap.digitalContent.presetPrompts() },
       { title: "标签", href: sitemap.digitalContent.tags() },
       { title: "小塑像", href: sitemap.digitalContent.figurines() },
@@ -37,7 +37,7 @@ export const routes: RouteItem[] = [
     title: "兑换卡",
     icon: <DockIcon />,
     children: [
-      { title: "促销", href: sitemap.redemption.promotions() },
+      { title: "促销", href: sitemap.redemption.campaigns() },
       { title: "设备礼品卡", href: sitemap.redemption.deviceGiftCards() },
       { title: "通用礼品卡", href: sitemap.redemption.generalGiftCards() },
       { title: "小塑像兑换卡", href: sitemap.redemption.figurineCards() },
