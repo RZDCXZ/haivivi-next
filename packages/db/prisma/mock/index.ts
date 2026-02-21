@@ -11,6 +11,7 @@ import { mockAudioTracks } from "./audio-tracks";
 import { mockCampaigns } from "./campaigns";
 import { mockCharacters } from "./characters";
 import { mockChatTopics } from "./chat-topics";
+import { mockFeedbacks } from "./feedback";
 import { mockFigurines } from "./figurines";
 import { mockLeads } from "./leads";
 import { mockNotifications } from "./notifications";
@@ -181,6 +182,16 @@ async function seedNotifications() {
   console.log(`  ✅ 通知: ${mockNotifications.length} 条`);
 }
 
+/** seed 不良信息反馈 */
+async function seedFeedbacks() {
+  const ids = mockFeedbacks.map((f) => f.id);
+
+  await db.feedback.deleteMany({ where: { id: { in: ids } } });
+  await db.feedback.createMany({ data: mockFeedbacks });
+
+  console.log(`  ✅ 不良信息反馈: ${mockFeedbacks.length} 条`);
+}
+
 /** 执行所有 mock 数据 seeding */
 export async function seedMock() {
   console.log("🎭 开始创建 Mock 数据...");
@@ -199,6 +210,7 @@ export async function seedMock() {
   await seedLeads();
   await seedChatTopics(); // 依赖 characters（Character），需在 seedCharacters 之后
   await seedNotifications();
+  await seedFeedbacks();
 
   console.log("🎭 Mock 数据创建完成！");
 }

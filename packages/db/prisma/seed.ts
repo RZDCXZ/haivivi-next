@@ -11,7 +11,6 @@ async function main() {
   if (process.env.DB_SEED_MOCK === "true") {
     await seedMock();
   }
-
   console.log("🎉 数据初始化完成！");
 }
 

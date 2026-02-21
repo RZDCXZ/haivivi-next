@@ -30,6 +30,7 @@ model User {
   readNotificationIds        String[]
 
   wishlists Wishlist[]
+  feedbacks Feedback[]
 }
 
 // ============================================
@@ -378,3 +379,22 @@ model Campaign {
 
   figurine Figurine? @relation(fields: [figurineId], references: [id])
 }
+
+// ============================================
+// 用户反馈 - 不良信息反馈
+// ============================================
+
+model Feedback {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+
+  userId String // 用户 ID
+
+  phone     String   // 手机号
+  email     String?  // 邮箱，非必填
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id])
+}
+

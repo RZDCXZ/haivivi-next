@@ -45,6 +45,7 @@ export * from "./campaign";
 export * from "./character";
 export * from "./chat-topic";
 export * from "./facet";
+export * from "./feedback";
 export * from "./figurine";
 export * from "./lead";
 export * from "./notification";
