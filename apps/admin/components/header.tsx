@@ -18,7 +18,7 @@ export function Header() {
   const breadcrumb = findBreadcrumb(pathname);
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between border-b px-4 transition-[height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:h-16">
+    <header className="flex h-12 shrink-0 items-center justify-between border-b px-6 transition-[height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:h-16">
       <div className="flex items-center gap-2">
         <SidebarTrigger className="-ml-1" />
         <div
@@ -47,7 +47,7 @@ export function Header() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="-mr-1 flex items-center gap-2">
         <ModeToggle />
       </div>
     </header>

@@ -74,7 +74,7 @@ export const routes: RouteItem[] = [
     title: "系统设置",
     icon: <SettingsIcon />,
     children: [
-      { title: "站内信", href: sitemap.settings.notifications() },
+      { title: "通知", href: sitemap.settings.notifications() },
       { title: "官网配置", href: sitemap.settings.website() },
       { title: "账户管理", href: sitemap.settings.accounts() },
     ],
@@ -132,51 +132,36 @@ export const detailNavs: Record<string, DetailNavConfig> = {
     title: "用户详情",
     backPath: sitemap.users(),
     navs: (id) => [
-      { title: "记忆体列表", href: `${sitemap.user(id)}/memories` },
-      { title: "设备列表", href: `${sitemap.user(id)}/devices` },
-      { title: "开通记录", href: `${sitemap.user(id)}/subscriptions` },
-      { title: "潮玩", href: `${sitemap.user(id)}/figurines` },
-      { title: "积分明细", href: `${sitemap.user(id)}/points` },
+      { title: "记忆体列表", href: sitemap.userMemories(id) },
+      { title: "设备列表", href: sitemap.userDevices(id) },
+      { title: "开通记录", href: sitemap.userSubscriptions(id) },
+      { title: "潮玩", href: sitemap.userFigurines(id) },
+      { title: "积分明细", href: sitemap.userPoints(id) },
     ],
   },
   character: {
     title: "角色详情",
     backPath: sitemap.digitalContent.characters(),
     navs: (id) => [
-      {
-        title: "基本信息",
-        href: `${sitemap.digitalContent.character(id)}/info`,
-      },
-      {
-        title: "触发器",
-        href: `${sitemap.digitalContent.character(id)}/triggers`,
-      },
-      {
-        title: "小塑像",
-        href: `${sitemap.digitalContent.character(id)}/figurines`,
-      },
+      { title: "基本信息", href: sitemap.digitalContent.characterInfo(id) },
+      { title: "触发器", href: sitemap.digitalContent.characterTriggers(id) },
+      { title: "小塑像", href: sitemap.digitalContent.characterFigurines(id) },
     ],
   },
   "chat-topic": {
     title: "聊天主题详情",
     backPath: sitemap.digitalContent.chatTopics(),
     navs: (id) => [
-      {
-        title: "基本信息",
-        href: `${sitemap.digitalContent.chatTopic(id)}/info`,
-      },
-      {
-        title: "触发器",
-        href: `${sitemap.digitalContent.chatTopic(id)}/triggers`,
-      },
+      { title: "基本信息", href: sitemap.digitalContent.chatTopicInfo(id) },
+      { title: "触发器", href: sitemap.digitalContent.chatTopicTriggers(id) },
     ],
   },
   memory: {
     title: "记忆体详情",
     backPath: sitemap.users(),
     navs: (id) => [
-      { title: "基本信息", href: `/memory/${id}/info` },
-      { title: "泡泡屋", href: `/memory/${id}/bubble-house` },
+      { title: "基本信息", href: sitemap.memoryInfo(id) },
+      { title: "泡泡屋", href: sitemap.memoryBubbleHouse(id) },
     ],
   },
 };

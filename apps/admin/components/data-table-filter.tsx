@@ -201,6 +201,7 @@ export function DateRangeTableFilter<TData, TValue>({
           numberOfMonths={2}
           onSelect={handleSelect}
           selected={calendarRange}
+          showOutsideDays={false}
         />
         {clearable && (
           <div className="flex items-center justify-end gap-2 border-t p-2">

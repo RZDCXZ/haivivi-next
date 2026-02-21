@@ -184,15 +184,12 @@ export function DatePicker({
   }, [date, mode]);
 
   const calendarButton = (
-    <button
-      aria-label="Select date"
+    <span
+      aria-hidden="true"
       className="-mr-1 flex h-6 w-6 select-none items-center justify-center rounded-md text-muted-foreground outline-none transition hover:bg-accent hover:text-accent-foreground hover:shadow-xs"
-      tabIndex={-1}
-      type="button"
     >
       <CalendarIcon className="size-4" />
-      <span className="sr-only">Select date</span>
-    </button>
+    </span>
   );
 
   const shouldClear = clearable && !!inputValue; // 输入框有值时显示清除按钮

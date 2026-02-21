@@ -134,15 +134,13 @@ function Input({
         <div className="-translate-y-1/2 absolute top-1/2 right-3 flex items-center">
           {/* 清除按钮 */}
           {showClearButton && (
-            <button
-              aria-label="Clear input"
+            // biome-ignore lint: <span> with onClick to avoid <button> nesting inside PopoverTrigger
+            <span
               className="-mr-1 flex h-6 w-6 cursor-pointer select-none items-center justify-center rounded-md border-none bg-transparent p-0 text-muted-foreground outline-none transition hover:bg-accent hover:text-accent-foreground hover:shadow-xs"
               onClick={handleClear}
-              tabIndex={-1}
-              type="button"
             >
               <X className="h-4 w-4" />
-            </button>
+            </span>
           )}
 
           {/* 分隔线 - 只有在同时显示清除按钮和后缀时才显示 */}

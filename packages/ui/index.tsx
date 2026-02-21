@@ -21,6 +21,8 @@ export const DesignSystemProvider = ({
 // ============================================
 export * from "./components/confirm";
 export * from "./components/data-table";
+export * from "./components/date-picker";
+export * from "./components/date-range-picker";
 export * from "./components/editable-badge";
 export * from "./components/input";
 export * from "./components/mode-toggle";
@@ -83,10 +85,11 @@ export * from "./components/shadcn/textarea";
 export * from "./components/shadcn/toggle";
 export * from "./components/shadcn/toggle-group";
 export * from "./components/shadcn/tooltip";
+
 // ============================================
 // 自定义组件统一导出
 // ============================================
-// export * from "./components/sheet";
+
 export * from "./components/side-nav";
 export * from "./components/side-panel-dialog";
 export * from "./components/side-tabs";

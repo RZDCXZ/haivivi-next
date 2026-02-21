@@ -164,24 +164,21 @@ export function tableFilterToForm(
 export function formToTableFilter<T = unknown>(
   table: Table<T>,
   data: Record<string, unknown>
-): Array<{ id: string; value: unknown }> {
-  const newColumnFilters: Array<{ id: string; value: unknown }> = [];
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
 
-  // 遍历所有列
   for (const column of table.getAllLeafColumns()) {
+    if (!column.getCanFilter()) {
+      continue;
+    }
+
     const columnId = column.id;
-    // 使用 get 获取值，支持嵌套属性如 'device.manufacturer'
     const value = get(data, columnId);
 
-    // 检查值是否有效
-    if (typeof value === "boolean" || !isEmpty(value)) {
-      newColumnFilters.push({
-        id: columnId,
-        value,
-      });
-    }
+    result[columnId] =
+      typeof value === "boolean" || !isEmpty(value) ? value : undefined;
   }
-  return newColumnFilters;
+  return result;
 }
 
 /**

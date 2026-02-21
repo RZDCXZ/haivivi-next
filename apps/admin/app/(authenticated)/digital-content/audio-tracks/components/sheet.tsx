@@ -67,17 +67,8 @@ export function MoreFilterSheet({
   );
 
   const handleFilterSubmit = (data: z.infer<typeof filterSchema>) => {
-    const formFilters = formToTableFilter(table, data);
-    const formObj = Object.fromEntries(formFilters.map((f) => [f.id, f.value]));
+    const formObj = formToTableFilter(table, data);
     formObj.q = data.q || undefined;
-    if (data.isPublished !== undefined && data.isPublished !== null) {
-      formObj.isPublished = data.isPublished;
-    }
-    for (const col of table.getAllLeafColumns()) {
-      if (col.getCanFilter() && !(col.id in formObj)) {
-        formObj[col.id] = undefined;
-      }
-    }
     setTableFilters(table, formObj);
     setOpen(false);
   };

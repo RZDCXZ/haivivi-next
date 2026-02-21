@@ -35,6 +35,14 @@
       "!packages/db/generated"
     ]
   },
+  "overrides": [
+    {
+      "includes": ["apps/admin/sitemap.ts"],
+      "formatter": {
+        "lineWidth": 120
+      }
+    }
+  ],
   "linter": {
     "rules": {
       "nursery": {

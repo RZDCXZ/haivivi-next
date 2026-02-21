@@ -54,18 +54,10 @@ export function MoreFilterSheet({
   );
 
   const handleFilterSubmit = (data: z.infer<typeof filterSchema>) => {
-    const formFilters = formToTableFilter(table, data);
-    const formObj = Object.fromEntries(formFilters.map((f) => [f.id, f.value]));
+    const formObj = formToTableFilter(table, data);
 
     // q 不是表格列，formToTableFilter 不会处理，需手动加入
     formObj.q = data.q || undefined;
-
-    // 将未设置值的可筛选列显式清除
-    for (const col of table.getAllLeafColumns()) {
-      if (col.getCanFilter() && !(col.id in formObj)) {
-        formObj[col.id] = undefined;
-      }
-    }
 
     setTableFilters(table, formObj);
     setOpen(false);

@@ -16,6 +16,7 @@ import { ErrCode as CharacterErrCode } from "./character/errors";
 import { ErrCode as ChatTopicErrCode } from "./chat-topic/errors";
 import { ErrCode as FigurineErrCode } from "./figurine/errors";
 import { ErrCode as LeadErrCode } from "./lead/errors";
+import { ErrCode as NotificationErrCode } from "./notification/errors";
 import { ErrCode as PageErrCode } from "./page/errors";
 import { ErrCode as PresetPromptErrCode } from "./preset-prompt/errors";
 import { ErrCode as TagErrCode } from "./tag/errors";
@@ -28,6 +29,7 @@ export const ErrCode = {
   ...ChatTopicErrCode,
   ...FigurineErrCode,
   ...LeadErrCode,
+  ...NotificationErrCode,
   ...PageErrCode,
   ...PresetPromptErrCode,
   ...CampaignErrCode,
@@ -45,6 +47,7 @@ export * from "./chat-topic";
 export * from "./facet";
 export * from "./figurine";
 export * from "./lead";
+export * from "./notification";
 export * from "./page";
 export * from "./preset-prompt";
 export * from "./tag";

@@ -380,15 +380,12 @@ export function DateRangePicker({
   );
 
   const calendarButton = (
-    <button
-      aria-label="Select date range"
+    <span
+      aria-hidden="true"
       className="-mr-1 flex h-6 w-6 select-none items-center justify-center rounded-md text-muted-foreground outline-none transition hover:bg-accent hover:text-accent-foreground hover:shadow-xs"
-      tabIndex={-1}
-      type="button"
     >
       <CalendarIcon className="size-4" />
-      <span className="sr-only">Select date range</span>
-    </button>
+    </span>
   );
 
   const shouldClear = clearable && !!inputValue;
@@ -433,14 +430,6 @@ export function DateRangePicker({
               '[&>button[data-selected-single="true"]]:bg-primary/60',
               '[&>button[data-selected-single="true"]]:text-primary-foreground'
             ),
-            outside: cn(
-              "cursor-default",
-              "[&>button]:cursor-default",
-              "[&>button]:pointer-events-none",
-              "[&>button]:text-transparent!",
-              "[&>button]:bg-transparent!",
-              "bg-transparent!"
-            ),
           }}
           defaultMonth={dateRange?.[0]}
           disabled={disabled}
@@ -449,6 +438,7 @@ export function DateRangePicker({
           numberOfMonths={2}
           onSelect={handleSelect}
           selected={calendarRange}
+          showOutsideDays={false}
         />
       </PopoverContent>
     </Popover>

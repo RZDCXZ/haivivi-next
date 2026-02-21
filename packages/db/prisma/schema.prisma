@@ -24,6 +24,10 @@ model Page {
 model User {
   id   String @id
   name String
+  /// 已读水位线：sentAt <= 此值的已发送通知均视为已读
+  lastReadNotificationSentAt DateTime?
+  /// 水位线之后单独已读的通知 ID（水位线推进时清理）
+  readNotificationIds        String[]
 
   wishlists Wishlist[]
 }
@@ -291,6 +295,45 @@ model Lead {
   id        String   @id @default(cuid())
   email     String // 邮箱地址
   createdAt DateTime @default(now()) // 订阅时间
+}
+
+// ============================================
+// 通知相关
+// ============================================
+
+/// 通知类型
+enum NotificationType {
+  /// 系统通知
+  SYSTEM
+  /// 活动通知
+  ACTIVITY
+  /// 更新通知
+  UPDATE
+}
+
+/// 通知
+model Notification {
+  id           String           @id @default(cuid())
+  /// 标题
+  title        String
+  /// 内容
+  content      String           @db.Text
+  /// 类型
+  type         NotificationType @default(SYSTEM)
+  /// 标签
+  tags         String[]
+  /// 收件范围标签（空数组表示全体成员）
+  targetLabels String[]
+  /// 链接类型
+  linkType     String?
+  /// 链接跳转 URL
+  linkUrl      String?          @db.Text
+  /// 发送时间（null=草稿，未来=待发送，过去=已发送）
+  sentAt       DateTime?
+  /// 创建时间
+  createdAt    DateTime         @default(now())
+  /// 更新时间
+  updatedAt    DateTime         @updatedAt
 }
 
 // ============================================

@@ -5,6 +5,7 @@ import { type ColumnDef, createColumnHelper, DetailLink } from "@repo/ui";
 
 import { ResourceLink } from "@/components/resource-link";
 import { gtmTagLabels, typeLabels } from "@/features/campaign";
+import { sitemap } from "@/sitemap";
 import { DataTableRowActions } from "./data-table-row-actions";
 
 const columnHelper = createColumnHelper<Campaign>();
@@ -14,7 +15,9 @@ export const columns = [
     header: "名称",
     cell: ({ row }) => {
       const { id, name } = row.original;
-      return <DetailLink href={`/campaign/${id}`}>{name}</DetailLink>;
+      return (
+        <DetailLink href={sitemap.redemption.campaign(id)}>{name}</DetailLink>
+      );
     },
     enableHiding: true,
   }),
@@ -32,7 +35,10 @@ export const columns = [
         return null;
       }
       return (
-        <ResourceLink href={`/figurine/${figurine.id}`} image={figurine.avatar}>
+        <ResourceLink
+          href={sitemap.digitalContent.figurine(figurine.id)}
+          image={figurine.avatar}
+        >
           {figurine.name}
         </ResourceLink>
       );

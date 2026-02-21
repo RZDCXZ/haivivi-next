@@ -45,63 +45,16 @@ function toSearch(params?: Record<string, unknown>): string {
 
 export const sitemap = {
   home: () => "/",
-
-  users: (search?: PageSearch) => `/users${toSearch(search)}`,
+  memory: (id: string) => `/memory/${id}`,
+  memoryBubbleHouse: (id: string) => `/memory/${id}/bubble-house`,
+  memoryInfo: (id: string) => `/memory/${id}/info`,
   user: (id: string) => `/user/${id}`,
-
-  digitalContent: {
-    characters: (search?: PageSearch) =>
-      `/digital-content/characters${toSearch(search)}`,
-    character: (id: string) => `/character/${id}`,
-
-    voices: (search?: PageSearch) =>
-      `/digital-content/voices${toSearch(search)}`,
-
-    chatTopics: (search?: ChatTopicsSearch) =>
-      `/digital-content/chat-topics${toSearch(search)}`,
-    chatTopic: (id: string) => `/chat-topic/${id}`,
-
-    podcasts: (search?: PageSearch) =>
-      `/digital-content/podcasts${toSearch(search)}`,
-    podcast: (id: string) => `/podcast/${id}`,
-
-    albums: (search?: PageSearch) =>
-      `/digital-content/albums${toSearch(search)}`,
-    album: (id: string) => `/album/${id}`,
-
-    audioTracks: (search?: AudioTracksSearch) =>
-      `/digital-content/audio-tracks${toSearch(search)}`,
-
-    presetPrompts: (search?: PresetPromptsSearch) =>
-      `/digital-content/preset-prompts${toSearch(search)}`,
-
-    tags: (search?: TagsSearch) => `/digital-content/tags${toSearch(search)}`,
-
-    figurines: (search?: PageSearch) =>
-      `/digital-content/figurines${toSearch(search)}`,
-    figurine: (id: string) => `/figurine/${id}`,
-  },
-
-  redemption: {
-    campaigns: (search?: CampaignsSearch) =>
-      `/redemption/campaigns${toSearch(search)}`,
-    campaign: (id: string) => `/campaign/${id}`,
-
-    deviceGiftCards: (search?: PageSearch) =>
-      `/redemption/device-gift-cards${toSearch(search)}`,
-
-    generalGiftCards: (search?: PageSearch) =>
-      `/redemption/general-gift-cards${toSearch(search)}`,
-
-    figurineCards: (search?: PageSearch) =>
-      `/redemption/figurine-cards${toSearch(search)}`,
-  },
-
-  devices: {
-    series: (search?: PageSearch) => `/products/series${toSearch(search)}`,
-    list: (search?: PageSearch) => `/devices/list${toSearch(search)}`,
-    device: (id: string) => `/device/${id}`,
-  },
+  userDevices: (id: string) => `/user/${id}/devices`,
+  userFigurines: (id: string) => `/user/${id}/figurines`,
+  userMemories: (id: string) => `/user/${id}/memories`,
+  userPoints: (id: string) => `/user/${id}/points`,
+  userSubscriptions: (id: string) => `/user/${id}/subscriptions`,
+  users: (search?: PageSearch) => `/users${toSearch(search)}`,
 
   analytics: {
     characterActivity: () => "/analytics/character-activity",
@@ -110,19 +63,53 @@ export const sitemap = {
     marketing: () => "/analytics/marketing",
   },
 
+  devices: {
+    device: (id: string) => `/device/${id}`,
+    list: (search?: PageSearch) => `/devices/list${toSearch(search)}`,
+    series: (search?: PageSearch) => `/products/series${toSearch(search)}`,
+  },
+
+  digitalContent: {
+    album: (id: string) => `/album/${id}`,
+    albums: (search?: PageSearch) => `/digital-content/albums${toSearch(search)}`,
+    audioTracks: (search?: AudioTracksSearch) => `/digital-content/audio-tracks${toSearch(search)}`,
+    character: (id: string) => `/character/${id}`,
+    characterFigurines: (id: string) => `/character/${id}/figurines`,
+    characterInfo: (id: string) => `/character/${id}/info`,
+    characterTriggers: (id: string) => `/character/${id}/triggers`,
+    characters: (search?: PageSearch) => `/digital-content/characters${toSearch(search)}`,
+    chatTopic: (id: string) => `/chat-topic/${id}`,
+    chatTopicInfo: (id: string) => `/chat-topic/${id}/info`,
+    chatTopicTriggers: (id: string) => `/chat-topic/${id}/triggers`,
+    chatTopics: (search?: ChatTopicsSearch) => `/digital-content/chat-topics${toSearch(search)}`,
+    figurine: (id: string) => `/figurine/${id}`,
+    figurineEdit: (id: string) => `/figurine/${id}/edit`,
+    figurines: (search?: PageSearch) => `/digital-content/figurines${toSearch(search)}`,
+    podcast: (id: string) => `/podcast/${id}`,
+    podcasts: (search?: PageSearch) => `/digital-content/podcasts${toSearch(search)}`,
+    presetPrompts: (search?: PresetPromptsSearch) => `/digital-content/preset-prompts${toSearch(search)}`,
+    tags: (search?: TagsSearch) => `/digital-content/tags${toSearch(search)}`,
+    voices: (search?: PageSearch) => `/digital-content/voices${toSearch(search)}`,
+  },
+
   feedback: {
-    wishlist: (search?: WishlistSearch) =>
-      `/feedback/wishlist${toSearch(search)}`,
-    reports: (search?: PageSearch) => `/feedback/reports${toSearch(search)}`,
     leads: (search?: LeadsSearch) => `/feedback/leads${toSearch(search)}`,
+    reports: (search?: PageSearch) => `/feedback/reports${toSearch(search)}`,
+    wishlist: (search?: WishlistSearch) => `/feedback/wishlist${toSearch(search)}`,
+  },
+
+  redemption: {
+    campaign: (id: string) => `/campaign/${id}`,
+    campaigns: (search?: CampaignsSearch) => `/redemption/campaigns${toSearch(search)}`,
+    deviceGiftCards: (search?: PageSearch) => `/redemption/device-gift-cards${toSearch(search)}`,
+    figurineCards: (search?: PageSearch) => `/redemption/figurine-cards${toSearch(search)}`,
+    generalGiftCards: (search?: PageSearch) => `/redemption/general-gift-cards${toSearch(search)}`,
   },
 
   settings: {
-    notifications: (search?: PageSearch) =>
-      `/settings/notifications${toSearch(search)}`,
-    notification: (id: string) => `/notification/${id}`,
-
-    website: () => "/settings/website",
     accounts: (search?: PageSearch) => `/settings/accounts${toSearch(search)}`,
+    notification: (id: string) => `/notification/${id}`,
+    notifications: (search?: PageSearch) => `/settings/notifications${toSearch(search)}`,
+    website: () => "/settings/website",
   },
 };

@@ -13,6 +13,7 @@ import { mockCharacters } from "./characters";
 import { mockChatTopics } from "./chat-topics";
 import { mockFigurines } from "./figurines";
 import { mockLeads } from "./leads";
+import { mockNotifications } from "./notifications";
 import { mockPodcasts } from "./podcasts";
 import { mockPresetPrompts } from "./preset-prompts";
 import { mockTags } from "./tags";
@@ -23,7 +24,6 @@ import { mockWishlists } from "./wishlist";
 /** seed 用户数据 */
 async function seedUsers() {
   const ids = mockUsers.map((u) => u.id);
-  // 先清理掉引用这些用户的心愿单，避免外键约束导致无法删除用户
   const wishlistIds = mockWishlists.map((w) => w.id);
 
   await db.wishlist.deleteMany({ where: { id: { in: wishlistIds } } });
@@ -171,6 +171,16 @@ async function seedChatTopics() {
   console.log(`  ✅ 聊天主题: ${mockChatTopics.length} 条`);
 }
 
+/** seed 通知 */
+async function seedNotifications() {
+  const ids = mockNotifications.map((n) => n.id);
+
+  await db.notification.deleteMany({ where: { id: { in: ids } } });
+  await db.notification.createMany({ data: mockNotifications });
+
+  console.log(`  ✅ 通知: ${mockNotifications.length} 条`);
+}
+
 /** 执行所有 mock 数据 seeding */
 export async function seedMock() {
   console.log("🎭 开始创建 Mock 数据...");
@@ -188,6 +198,7 @@ export async function seedMock() {
   await seedCampaigns(); // 依赖 figurines，需在其后执行
   await seedLeads();
   await seedChatTopics(); // 依赖 characters（Character），需在 seedCharacters 之后
+  await seedNotifications();
 
   console.log("🎭 Mock 数据创建完成！");
 }

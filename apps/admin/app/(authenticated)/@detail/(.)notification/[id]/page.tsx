@@ -12,7 +12,7 @@ export default async function NotificationDetailPage({ params }: PageProps) {
       {/* 头部 */}
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h1 className="font-semibold text-lg">
-          站内信详情
+          通知详情
           <span className="ml-2 text-muted-foreground">#{id}</span>
         </h1>
         <BackButton defaultPath="/settings/notifications" />
@@ -28,12 +28,12 @@ export default async function NotificationDetailPage({ params }: PageProps) {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
-                <div className="text-muted-foreground text-sm">站内信 ID</div>
+                <div className="text-muted-foreground text-sm">通知 ID</div>
                 <div className="font-medium">{id}</div>
               </div>
               <div>
                 <div className="text-muted-foreground text-sm">标题</div>
-                <div className="font-medium">示例站内信</div>
+                <div className="font-medium">示例通知</div>
               </div>
               <div>
                 <div className="text-muted-foreground text-sm">发送状态</div>
@@ -47,8 +47,8 @@ export default async function NotificationDetailPage({ params }: PageProps) {
             <div>
               <div className="text-muted-foreground text-sm">内容</div>
               <div className="font-medium">
-                这是站内信的内容占位文本，用于展示详情页的基本布局结构。
-                实际开发时会替换为真实的站内信内容。
+                这是通知的内容占位文本，用于展示详情页的基本布局结构。
+                实际开发时会替换为真实的通知内容。
               </div>
             </div>
           </CardContent>

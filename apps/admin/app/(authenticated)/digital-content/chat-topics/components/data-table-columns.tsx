@@ -6,6 +6,7 @@ import { CpuIcon } from "lucide-react";
 import Link from "next/link";
 
 import { ResourceLink } from "@/components/resource-link";
+import { sitemap } from "@/sitemap";
 import { DataTableRowActions } from "./data-table-row-actions";
 
 const columnHelper = createColumnHelper<ChatTopic>();
@@ -16,7 +17,10 @@ export const columns = [
     cell: ({ row }) => {
       const { id, name, avatar, isBuiltin } = row.original;
       return (
-        <ResourceLink href={`/chat-topic/${id}`} image={avatar}>
+        <ResourceLink
+          href={sitemap.digitalContent.chatTopic(id)}
+          image={avatar}
+        >
           <div className="flex min-w-0 items-center gap-1">
             <span className="truncate">{name}</span>
             {isBuiltin && (

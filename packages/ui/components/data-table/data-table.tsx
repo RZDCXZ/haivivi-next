@@ -39,11 +39,17 @@ const DEFAULT_EMPTY_CELL_TEXT = "--";
 
 /**
  * 判断单元格原始值是否为空
- * - null / undefined / 空字符串视为空
+ * - null / undefined / 空字符串 / 空数组视为空
  * - 0 和 false 是有意义的数据，不视为空
  */
 function isCellValueEmpty(value: unknown): boolean {
-  return value === null || value === undefined || value === "";
+  if (value === null || value === undefined || value === "") {
+    return true;
+  }
+  if (Array.isArray(value) && value.length === 0) {
+    return true;
+  }
+  return false;
 }
 
 /**

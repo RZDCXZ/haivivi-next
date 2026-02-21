@@ -47,7 +47,7 @@ export function DataTableRefreshButton<TData = unknown>({
       <TooltipTrigger asChild>
         <Button
           aria-label="刷新"
-          className={className ?? "h-8 w-8"}
+          className={cn("size-7", className)}
           disabled={pending}
           onClick={handleClick}
           size="icon"

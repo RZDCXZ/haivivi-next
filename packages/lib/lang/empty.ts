@@ -51,6 +51,11 @@ export function isEmpty(value: unknown): boolean {
     return value.size === 0;
   }
 
+  // Date 不为空
+  if (value instanceof Date) {
+    return false;
+  }
+
   // 普通对象
   if (typeof value === "object") {
     return Object.keys(value).length === 0;

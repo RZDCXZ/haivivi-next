@@ -17,7 +17,7 @@ export function RowActions({ figurine }: RowActionsProps) {
         {
           type: "link",
           label: "编辑",
-          href: `${sitemap.digitalContent.figurine(id)}/edit`,
+          href: sitemap.digitalContent.figurineEdit(id),
         },
         { type: "button", label: "删除", variant: "destructive" },
       ]}

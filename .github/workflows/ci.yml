@@ -64,8 +64,8 @@ jobs:
           minio_access_key: ${{ secrets.MINIO_ACCESS_KEY }}
           minio_secret_key: ${{ secrets.MINIO_SECRET_KEY }}
 
-      - name: Migrate database
-        run: pnpm db:migrate:deploy
+      - name: Push database schema
+        run: pnpm db:push:deploy
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/haivivi_test
 

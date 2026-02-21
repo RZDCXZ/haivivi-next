@@ -58,6 +58,11 @@ describe("empty utils", () => {
       expect(isEmpty(set)).toBe(false);
     });
 
+    it("should return false for Date objects", () => {
+      expect(isEmpty(new Date())).toBe(false);
+      expect(isEmpty(new Date("2026-02-21"))).toBe(false);
+    });
+
     it("should return false for numbers (including 0)", () => {
       expect(isEmpty(0)).toBe(false);
       expect(isEmpty(1)).toBe(false);

@@ -94,7 +94,7 @@ export function DataTableViewOptions<TData>({
       <Tooltip delayDuration={1500}>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
-            <Button className="flex size-6 p-0" variant="ghost">
+            <Button className="flex size-7 p-0" size="icon" variant="ghost">
               <SlidersHorizontal
                 className="size-4 text-foreground/80 hover:text-foreground"
                 strokeWidth={1.5}
