@@ -41,7 +41,7 @@ export async function listAudioTracks<
 
   const tracks = await db.audioTrack.findMany({
     where: buildWhereClause(filter as AudioTrackFilter),
-    orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
     take: size,
   });

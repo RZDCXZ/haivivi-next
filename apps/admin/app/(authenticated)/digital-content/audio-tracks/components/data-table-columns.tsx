@@ -2,15 +2,11 @@
 
 import { ymdhms } from "@repo/lib/lang";
 import type { AudioTrackWithIncludes } from "@repo/services/haivivi";
-import {
-  Badge,
-  Checkbox,
-  type ColumnDef,
-  createColumnHelper,
-  Switch,
-} from "@repo/ui";
+import { Badge, Checkbox, type ColumnDef, createColumnHelper } from "@repo/ui";
 
-import { DataTableRowActions } from "./data-table-row-actions";
+import { PublishSwitch } from "@/features/common";
+import { updateAudioTrackAction } from "../actions";
+import { AudioTrackRowActions } from "./data-table-row-actions";
 
 /** 曲目行数据，包含关联的 albums */
 export type AudioTrackRow = AudioTrackWithIncludes<{ albums: true }>;
@@ -42,7 +38,11 @@ export const columns = [
   }),
   columnHelper.accessor("title", {
     header: "名称",
-    cell: ({ getValue }) => getValue(),
+    cell: ({ getValue, row }) => (
+      <span className={row.original.isPublished ? "" : "text-muted-foreground"}>
+        {getValue()}
+      </span>
+    ),
     enableHiding: true,
   }),
   columnHelper.accessor("tags", {
@@ -98,9 +98,14 @@ export const columns = [
   columnHelper.accessor("isPublished", {
     header: () => <div className="text-center">是否上架</div>,
     meta: { displayName: "是否上架", width: 80 },
-    cell: ({ getValue }) => (
+    cell: ({ getValue, row }) => (
       <div className="flex w-full justify-center">
-        <Switch checked={getValue()} className="pointer-events-none" />
+        <PublishSwitch
+          checked={getValue()}
+          onToggle={(checked) =>
+            updateAudioTrackAction(row.original.id, { isPublished: checked })
+          }
+        />
       </div>
     ),
     enableHiding: true,
@@ -110,6 +115,6 @@ export const columns = [
     id: "actions",
     header: "操作",
     meta: { width: 60 },
-    cell: ({ row }) => <DataTableRowActions row={row} />,
+    cell: ({ row }) => <AudioTrackRowActions row={row} />,
   }),
 ] as ColumnDef<AudioTrackRow>[];

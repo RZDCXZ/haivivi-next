@@ -10,4 +10,5 @@ export {
   PUBLISHED_OPTIONS,
 } from "./constants";
 export { PublishedFacetedFilter } from "./faceted-filter";
+export { PublishSwitch } from "./publish-switch";
 export { PublishedSelect, type PublishedSelectProps } from "./select";
