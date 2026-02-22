@@ -1,0 +1,15 @@
+---
+description: Auto-format modified files with Biome after edits
+alwaysApply: true
+---
+
+# Biome Format
+
+After finishing all code edits, run Biome to format the changed files:
+
+```bash
+pnpm biome check --write <files...>
+```
+
+- Only format files you actually modified, not the entire project.
+- Run once at the end of all edits, not after each individual file change.

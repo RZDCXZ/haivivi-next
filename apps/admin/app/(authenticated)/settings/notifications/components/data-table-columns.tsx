@@ -11,7 +11,7 @@ import {
 } from "@repo/ui";
 import { AlarmClockIcon } from "lucide-react";
 
-import { NotificationStatusBadge } from "@/features/notification";
+import { NotificationStatusDot } from "@/features/notification";
 import { sitemap } from "@/sitemap";
 import { DataTableRowActions } from "./data-table-row-actions";
 
@@ -51,7 +51,7 @@ export const columns = [
   }),
   columnHelper.accessor("status", {
     header: "状态",
-    cell: ({ getValue }) => <NotificationStatusBadge status={getValue()} />,
+    cell: ({ getValue }) => <NotificationStatusDot status={getValue()} />,
     enableHiding: true,
     filterFn: (row, id, value) => value === row.getValue(id),
   }),

@@ -169,7 +169,7 @@ export function FacetedFilter<TMultiple extends boolean = false, V = unknown>({
                       >
                         {renderCheckState(isSelected)}
                         {option.icon && (
-                          <option.icon className="mr-2 h-4 w-4 text-muted-foreground" />
+                          <option.icon className="h-4 w-4 text-muted-foreground" />
                         )}
                         <span
                           className="inline-block truncate align-middle"

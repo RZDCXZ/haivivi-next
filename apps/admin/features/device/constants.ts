@@ -44,6 +44,18 @@ export const abnormalStateLabels = {
   ACTIVED_AFTER_DESTRUCTION: "销毁后被激活",
 } satisfies Record<DeviceAbnormalState, string>;
 
+/** 设备状态颜色映射 */
+export const stateColorClassNames = {
+  SHUTTING_DOWN: "bg-gray-500",
+  SLEEPING: "bg-slate-500/60",
+  RESETTING: "bg-purple-500",
+  READY: "bg-green-500",
+  RECORDING: "bg-rose-500",
+  WATTING_RESPONSE: "bg-amber-500",
+  PLAYING_AUDIO: "bg-sky-500",
+  IN_CALL: "bg-yellow-500",
+} satisfies Record<DeviceState, string>;
+
 /** 设备状态筛选选项 */
 export const stateOptions = Object.entries(stateLabels).map(
   ([value, label]) => ({

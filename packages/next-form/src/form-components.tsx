@@ -105,7 +105,7 @@ export function FormMessage({
   return (
     <p
       className={cn(
-        "font-medium text-sm",
+        "wrap-anywhere min-w-0 font-medium text-sm",
         error !== false ? "text-destructive" : "text-muted-foreground",
         className
       )}

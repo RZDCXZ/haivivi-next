@@ -1,7 +1,7 @@
 "use client";
 
 import { LoaderCircleIcon } from "lucide-react";
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { useFormState, useFormContext as useRHFContext } from "react-hook-form";
 
@@ -11,6 +11,7 @@ import { cn } from "./utils/cn";
 export function SubmitButton({
   mode = "auto",
   disabledWhenInvalid = false,
+  once = false,
   children = "提交",
   className,
   disabled,
@@ -43,9 +44,18 @@ export function SubmitButton({
     return false;
   }, [mode, formStatusPending, isSubmitting]);
 
+  // once 模式：校验通过且正在提交时永久锁定，校验失败不锁
+  const lockedRef = useRef(false);
+  if (once && pending && isValid) {
+    lockedRef.current = true;
+  }
+
   // 计算禁用状态
   const isDisabled =
-    pending || (disabledWhenInvalid && rhfContext && !isValid) || disabled;
+    pending ||
+    lockedRef.current ||
+    (disabledWhenInvalid && rhfContext && !isValid) ||
+    disabled;
 
   // asChild: 复用外部 Button 的样式，仅注入 loading 属性
   if (asChild && React.isValidElement(children)) {

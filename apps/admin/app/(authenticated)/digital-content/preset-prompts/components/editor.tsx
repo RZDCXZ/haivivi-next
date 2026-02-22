@@ -1,6 +1,6 @@
 "use client";
 
-import { Form, FormControl } from "@36node/next-form";
+import { Form, FormControl, SubmitButton } from "@36node/next-form";
 import type { PresetPrompt } from "@repo/services/haivivi";
 import {
   Button,
@@ -47,15 +47,18 @@ export function PromptEditor({
     setOpen(false);
   };
 
-  const handleFail = () => {
-    toast.error("操作失败，请稍后重试");
+  const handleFail = (result: {
+    success: boolean;
+    error?: { message: string };
+  }) => {
+    toast.error(result.error?.message ?? "操作失败");
   };
 
   return (
     <Dialog onOpenChange={setOpen} open={open}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader className="mb-4">
           <DialogTitle>
             {isEdit ? "编辑预设提示词" : "创建预设提示词"}
           </DialogTitle>
@@ -65,9 +68,7 @@ export function PromptEditor({
         </DialogHeader>
         <Form
           action={action}
-          className="py-4"
           defaultValue={isEdit ? prompt : defaultValue}
-          id="prompt-editor-form"
           onFail={handleFail}
           onSuccess={handleSuccess}
           schema={promptSchema}
@@ -76,21 +77,22 @@ export function PromptEditor({
             <Input placeholder="请输入标题" />
           </FormControl>
           <FormControl label="内容" name="content">
-            <Textarea className="min-h-32" placeholder="请输入内容" />
+            <Textarea
+              className="wrap-anywhere max-h-[50vh] min-h-32"
+              placeholder="请输入内容"
+            />
           </FormControl>
+          <DialogFooter className="mt-4">
+            <Button
+              onClick={() => setOpen(false)}
+              type="button"
+              variant="outline"
+            >
+              取 消
+            </Button>
+            <SubmitButton once>确 定</SubmitButton>
+          </DialogFooter>
         </Form>
-        <DialogFooter>
-          <Button
-            onClick={() => setOpen(false)}
-            type="button"
-            variant="outline"
-          >
-            取 消
-          </Button>
-          <Button form="prompt-editor-form" type="submit">
-            确 定
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

@@ -23,7 +23,7 @@ import dayjs from "dayjs";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 
-import { StatusSelect } from "@/features/notification";
+import { NotiStatusSelect } from "@/features/notification";
 
 type MoreFilterSheetProps = {
   table: Table<Notification>;
@@ -89,7 +89,7 @@ export function MoreFilterSheet({
               <Input clearable placeholder="请输入标题或标签" />
             </FormControl>
             <FormControl label="状态" name="status">
-              <StatusSelect />
+              <NotiStatusSelect />
             </FormControl>
             <FormControl label="发送时间" name="sentAt">
               <DateRangePicker placeholder="请选择发送时间" />

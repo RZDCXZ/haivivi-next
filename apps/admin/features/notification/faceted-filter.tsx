@@ -3,19 +3,31 @@
 import { DataTableFacetedFilter } from "@repo/ui";
 import type { Column } from "@tanstack/react-table";
 
-import { statusOptions } from "./constants";
+import { statusColorClassNames, statusOptions } from "./constants";
 
-type StatusFacetedFilterProps<TData, TValue> = {
+function createDotIcon(colorClass: string) {
+  function DotIcon() {
+    return <span className={`size-1.5 shrink-0 rounded-full ${colorClass}`} />;
+  }
+  return DotIcon;
+}
+
+const optionsWithIcons = statusOptions.map((opt) => ({
+  ...opt,
+  icon: createDotIcon(statusColorClassNames[opt.value]),
+}));
+
+type NotiStatusFacetedFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;
 };
 
-export function StatusFacetedFilter<TData, TValue>({
+export function NotiStatusFacetedFilter<TData, TValue>({
   column,
-}: StatusFacetedFilterProps<TData, TValue>) {
+}: NotiStatusFacetedFilterProps<TData, TValue>) {
   return (
     <DataTableFacetedFilter
       column={column}
-      options={statusOptions}
+      options={optionsWithIcons}
       title="状态"
     />
   );

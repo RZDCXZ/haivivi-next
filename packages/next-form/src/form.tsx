@@ -205,7 +205,7 @@ export function Form<
     <FormProvider value={{ ...formCtx, schema, requireMark }}>
       <RHFProvider {...rhfProviderProps}>
         <form
-          className={cn("group flex flex-col gap-5", className)}
+          className={cn("group flex min-w-0 flex-col gap-5", className)}
           id={id}
           onSubmit={handleSubmit}
           ref={formElRef}

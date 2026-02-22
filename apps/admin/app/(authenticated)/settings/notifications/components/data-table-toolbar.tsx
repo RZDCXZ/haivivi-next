@@ -15,7 +15,7 @@ import dayjs from "dayjs";
 import { useState } from "react";
 
 import { DateRangeTableFilter } from "@/components/data-table-filter";
-import { StatusFacetedFilter } from "@/features/notification";
+import { NotiStatusFacetedFilter } from "@/features/notification";
 import { searchSchema } from "../schema";
 import { MoreFilterSheet } from "./sheet";
 
@@ -68,7 +68,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
         />
 
         <div className="hidden 2xl:flex">
-          <StatusFacetedFilter column={table.getColumn("status")} />
+          <NotiStatusFacetedFilter column={table.getColumn("status")} />
         </div>
 
         <div className="hidden 2xl:flex">

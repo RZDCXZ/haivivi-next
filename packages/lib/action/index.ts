@@ -1,17 +1,23 @@
 /**
  * Server Action 统一错误处理工具
  *
- * 将服务层函数包装为 Server Action，统一捕获错误并转换为 ActionResult。
+ * 通过 `makeAction` 注入 `errorMap`，返回 app 级的 `createAction`。
  *
  * @example
  * ```ts
+ * // apps/admin/lib/action.ts
  * import { makeAction } from "@repo/lib/action";
- * import { deleteChatTopic } from "@repo/services/haivivi";
  *
- * export const deleteChatTopicAction = makeAction(deleteChatTopic);
- * // deleteChatTopicAction(id: string) => Promise<ActionResult<ChatTopic>>
+ * export const createAction = makeAction({
+ *   errorMap: {
+ *     NOT_FOUND: "记录不存在",
+ *     SONG_NOT_FOUND: "歌曲不存在",
+ *   },
+ * });
  * ```
  */
+
+import { normalizeError } from "@repo/lib/error";
 
 /** 结构化错误信息 */
 export type ActionError = {
@@ -25,54 +31,39 @@ export type ActionResult<T = void> =
   | { success: true; data: T }
   | { success: false; error: ActionError };
 
+export type ActionConfig = {
+  /** 错误码 → 本地化消息映射 */
+  errorMap?: Record<string, string>;
+};
+
 /**
- * 将 unknown 错误转换为 ActionError
+ * 创建 app 级 actionCreator
  *
- * 识别带有 code 属性的 ServiceError（通过 duck typing，无需依赖 ServiceError 类）
+ * 注入 errorMap 后返回 createAction 函数，
+ * 内部通过 normalizeError 统一归一化错误（Prisma → 语义码、Error → 提取 code），
+ * 再查 errorMap 获取本地化 message。
  */
-function toActionError(e: unknown): ActionError {
-  if (
-    e !== null &&
-    e !== undefined &&
-    typeof e === "object" &&
-    "code" in e &&
-    typeof (e as Record<string, unknown>).code === "string" &&
-    "message" in e &&
-    typeof (e as Record<string, unknown>).message === "string"
-  ) {
-    return {
-      code: (e as { code: string }).code,
-      message: (e as { message: string }).message,
-      details:
-        "details" in e
-          ? (e as { details: Record<string, string> }).details
-          : undefined,
+export function makeAction(config?: ActionConfig) {
+  const { errorMap } = config ?? {};
+
+  return <Args extends unknown[], R>(
+    fn: (...args: Args) => Promise<R>
+  ): ((...args: Args) => Promise<ActionResult<R>>) =>
+    async (...args: Args): Promise<ActionResult<R>> => {
+      try {
+        const data = await fn(...args);
+        return { success: true, data };
+      } catch (e) {
+        const err = normalizeError(e);
+        const details = err.details as Record<string, string> | undefined;
+        return {
+          success: false,
+          error: {
+            code: err.code,
+            message: errorMap?.[err.code] ?? err.message,
+            ...(details && { details }),
+          },
+        };
+      }
     };
-  }
-
-  if (e instanceof Error) {
-    return { code: "INTERNAL_ERROR", message: e.message };
-  }
-
-  return { code: "INTERNAL_ERROR", message: "操作失败" };
-}
-
-/**
- * 将服务函数包装为 Server Action
- *
- * - 自动捕获错误，转换为 ActionResult
- * - 保留原函数的参数类型
- * - 通过 duck typing 识别 ServiceError，提取 code/message/details
- */
-export function makeAction<Args extends unknown[], R>(
-  fn: (...args: Args) => Promise<R>
-): (...args: Args) => Promise<ActionResult<R>> {
-  return async (...args: Args): Promise<ActionResult<R>> => {
-    try {
-      const data = await fn(...args);
-      return { success: true, data };
-    } catch (e) {
-      return { success: false, error: toActionError(e) };
-    }
-  };
 }

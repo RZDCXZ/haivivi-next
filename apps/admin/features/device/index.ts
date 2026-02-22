@@ -3,12 +3,13 @@ export {
   abnormalStateOptions,
   saleStateLabels,
   saleStateOptions,
+  stateColorClassNames,
   stateLabels,
   stateOptions,
   stockStateLabels,
   stockStateOptions,
 } from "./constants";
-export { StateFacetedFilter } from "./faceted-filter";
+export { DeviceStateFacetedFilter } from "./faceted-filter";
 export { useDeviceFilterOptions } from "./hook";
 export {
   MfrSelect,
@@ -17,3 +18,5 @@ export {
   StateSelect,
   StockStateSelect,
 } from "./select";
+export { DeviceStateBadge } from "./state-badge";
+export { DeviceStateDot } from "./state-dot";

@@ -1,6 +1,5 @@
 "use server";
 
-import { makeAction } from "@repo/lib/action";
 import {
   createPresetPrompt,
   deletePresetPrompt,
@@ -9,6 +8,7 @@ import {
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 
+import { createAction } from "@/lib/action";
 import { sitemap } from "@/sitemap";
 import type { promptSchema } from "../schema";
 
@@ -16,13 +16,13 @@ type PromptInput = z.infer<typeof promptSchema>;
 
 const revalidate = () => revalidatePath(sitemap.digitalContent.presetPrompts());
 
-export const createPromptAction = makeAction(async (data: PromptInput) => {
+export const createPromptAction = createAction(async (data: PromptInput) => {
   const result = await createPresetPrompt(data);
   revalidate();
   return result;
 });
 
-export const updatePromptAction = makeAction(
+export const updatePromptAction = createAction(
   async (id: string, data: PromptInput) => {
     const result = await updatePresetPrompt(id, data);
     revalidate();
@@ -30,7 +30,7 @@ export const updatePromptAction = makeAction(
   }
 );
 
-export const deletePromptAction = makeAction(async (id: string) => {
+export const deletePromptAction = createAction(async (id: string) => {
   const result = await deletePresetPrompt(id);
   revalidate();
   return result;

@@ -30,8 +30,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const handleDelete = async () => {
     const confirmed = await confirm({
       title: "确认删除",
-      description:
-        "确定要删除此预设提示词吗？此操作无法撤销。将删除所有记忆体中关联的该预设提示词。",
+      description: `确定要删除预设提示词 「${prompt.title}」 吗？此操作无法撤销。将删除所有记忆体中关联的该预设提示词。`,
       confirmText: "删 除",
       cancelText: "取 消",
       variant: "destructive",

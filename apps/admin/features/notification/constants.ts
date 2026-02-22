@@ -11,11 +11,11 @@ export const statusOptions = [
   { key: "SENT", label: "已发送", value: "SENT" as NotificationStatus },
 ];
 
-/** 状态样式 */
-export const statusClassNames: Record<NotificationStatus, string> = {
-  DRAFT: "bg-red-500 text-white",
-  SCHEDULED: "bg-yellow-500 text-white",
-  SENT: "bg-lime-500 text-white",
+/** 状态颜色映射 */
+export const statusColorClassNames: Record<NotificationStatus, string> = {
+  DRAFT: "bg-red-500",
+  SCHEDULED: "bg-yellow-500",
+  SENT: "bg-lime-500",
 };
 
 /** 状态标签映射 */

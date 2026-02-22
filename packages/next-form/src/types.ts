@@ -188,6 +188,7 @@ export type SubmitButtonProps =
     mode?: "auto" | "server" | "client"; // 默认 'auto'
     disabledWhenInvalid?: boolean;
     asChild?: boolean;
+    once?: boolean; // 一旦触发提交就永久 disabled，适用于 Dialog/Sheet 等提交后关闭的场景
   };
 
 // ResetButton 属性

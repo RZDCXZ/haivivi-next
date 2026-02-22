@@ -72,19 +72,10 @@ export async function updatePresetPrompt(
   id: string,
   data: UpdatePresetPromptInput
 ): Promise<PresetPrompt> {
-  const prompt = await db.presetPrompt.update({
-    where: { id },
-    data,
-  });
-
-  return prompt;
+  return await db.presetPrompt.update({ where: { id }, data });
 }
 
 /** 删除预设提示词 */
 export async function deletePresetPrompt(id: string): Promise<PresetPrompt> {
-  const prompt = await db.presetPrompt.delete({
-    where: { id },
-  });
-
-  return prompt;
+  return await db.presetPrompt.delete({ where: { id } });
 }

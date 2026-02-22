@@ -1,37 +1,20 @@
 "use client";
 
-import type { Device, DeviceState } from "@repo/services/haivivi";
-import {
-  Badge,
-  type ColumnDef,
-  cn,
-  createColumnHelper,
-  DetailLink,
-} from "@repo/ui";
+import type { Device } from "@repo/services/haivivi";
+import { type ColumnDef, createColumnHelper, DetailLink } from "@repo/ui";
 
 import { ResourceLink } from "@/components/resource-link";
 import { cityFullNameMap } from "@/features/city/district.data";
 import {
   abnormalStateLabels,
+  DeviceStateDot,
   saleStateLabels,
-  stateLabels,
   stockStateLabels,
 } from "@/features/device";
 import { formatDateTime } from "@/lib/format-date-time";
 import { DataTableRowActions } from "./data-table-row-actions";
 
 const columnHelper = createColumnHelper<Device>();
-
-const stateBadgeClassName: Record<DeviceState, string> = {
-  SHUTTING_DOWN: "border-transparent bg-gray-500 text-white",
-  SLEEPING: "border-transparent bg-slate-500/60 text-white",
-  RESETTING: "border-transparent bg-purple-500 text-white",
-  READY: "border-transparent bg-green-500 text-white",
-  RECORDING: "border-transparent bg-rose-500 text-white",
-  WATTING_RESPONSE: "border-transparent bg-amber-500 text-white",
-  PLAYING_AUDIO: "border-transparent bg-sky-500 text-white",
-  IN_CALL: "border-transparent bg-lime-500 text-white",
-};
 
 export const columns = [
   columnHelper.accessor("sn", {
@@ -107,19 +90,7 @@ export const columns = [
   }),
   columnHelper.accessor("state", {
     header: "状态",
-    cell: ({ getValue }) => {
-      const value = getValue();
-      return (
-        <Badge
-          className={cn(
-            "h-[22px] w-14 rounded-md px-2.5 py-0.5 font-semibold",
-            stateBadgeClassName[value]
-          )}
-        >
-          {stateLabels[value] ?? value}
-        </Badge>
-      );
-    },
+    cell: ({ getValue }) => <DeviceStateDot state={getValue()} />,
     enableHiding: true,
   }),
   columnHelper.accessor("lastSeenAt", {

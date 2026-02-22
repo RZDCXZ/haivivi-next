@@ -3,22 +3,34 @@
 import { DataTableFacetedFilter } from "@repo/ui";
 import type { Column } from "@tanstack/react-table";
 
-import { stateOptions } from "./constants";
+import { stateColorClassNames, stateOptions } from "./constants";
 
-type FacetedFilterProps<TData, TValue> = {
+function createDotIcon(colorClass: string) {
+  function DotIcon() {
+    return <span className={`size-1.5 shrink-0 rounded-full ${colorClass}`} />;
+  }
+  return DotIcon;
+}
+
+const optionsWithIcons = stateOptions.map((opt) => ({
+  ...opt,
+  icon: createDotIcon(stateColorClassNames[opt.value]),
+}));
+
+type DeviceFacetedFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;
   title?: string;
 };
 
-export function StateFacetedFilter<TData, TValue>({
+export function DeviceStateFacetedFilter<TData, TValue>({
   column,
   title = "状态",
-}: FacetedFilterProps<TData, TValue>) {
+}: DeviceFacetedFilterProps<TData, TValue>) {
   return (
     <DataTableFacetedFilter
       column={column}
       multiple
-      options={stateOptions}
+      options={optionsWithIcons}
       title={title}
     />
   );

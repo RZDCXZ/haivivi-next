@@ -18,7 +18,7 @@ import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 
 import { CityCascadedFacetedFilter } from "@/features/city";
-import { StateFacetedFilter } from "@/features/device";
+import { DeviceStateFacetedFilter } from "@/features/device";
 import { sitemap } from "@/sitemap";
 import { searchSchema } from "../schema";
 import { MoreFilterSheet } from "./sheet";
@@ -70,7 +70,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
           value={searchValue}
         />
         <div className="hidden 2xl:flex">
-          <StateFacetedFilter column={table.getColumn("state")} />
+          <DeviceStateFacetedFilter column={table.getColumn("state")} />
         </div>
         <div className="hidden 2xl:flex">
           <CityCascadedFacetedFilter column={table.getColumn("activateCity")} />

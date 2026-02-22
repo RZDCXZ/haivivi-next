@@ -50,7 +50,7 @@ export const columns = [
         <MediaCell
           href={
             character
-              ? `/digital-content/characters/${character.id}`
+              ? sitemap.digitalContent.character(character.id)
               : undefined
           }
           text={character?.name ?? row.original.characterId}

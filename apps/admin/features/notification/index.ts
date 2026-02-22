@@ -1,8 +1,9 @@
 export {
-  statusClassNames,
+  statusColorClassNames,
   statusLabels,
   statusOptions,
 } from "./constants";
-export { StatusFacetedFilter } from "./faceted-filter";
-export { StatusSelect } from "./select";
+export { NotiStatusFacetedFilter } from "./faceted-filter";
+export { NotiStatusSelect } from "./select";
 export { NotificationStatusBadge } from "./status-badge";
+export { NotificationStatusDot } from "./status-dot";
