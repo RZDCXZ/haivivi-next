@@ -3,13 +3,12 @@ description: Rules for creating or editing data tables in the admin app
 globs:
   - apps/admin/**/data-table*.tsx
   - apps/admin/**/data-table*.ts
+  - apps/admin/**/sheet.tsx
 ---
 
 # Data Table Rules
 
 ## File Structure
-
-When creating a new data table page, always create these files:
 
 ```
 feature-name/
@@ -19,16 +18,17 @@ feature-name/
     ├── data-table.tsx                # Main table client component
     ├── data-table-columns.tsx        # Column definitions
     ├── data-table-toolbar.tsx        # Toolbar with search/filters
-    └── data-table-row-actions.tsx    # Row action menu (optional)
+    ├── data-table-row-actions.tsx    # Row action menu (optional)
+    └── sheet.tsx                     # Responsive filter sheet (optional)
 ```
 
-## page.tsx Pattern
+## page.tsx + data-table.tsx Pattern (Server-side Pagination)
 
-Always a Server Component. Parse searchParams with Zod, fetch data in parallel:
+This is the **default** mode. URL changes trigger server re-fetch via `useDataTableSearch`.
+
+**page.tsx** — parse searchParams, fetch data in parallel:
 
 ```tsx
-import { searchSchema } from "./schema";
-
 export default async function FeaturePage({ searchParams }: PageProps) {
   const { page, size, q, ...filters } = searchSchema.parse(await searchParams);
   const [items, total, facets] = await Promise.all([
@@ -40,45 +40,162 @@ export default async function FeaturePage({ searchParams }: PageProps) {
 }
 ```
 
-## data-table.tsx Pattern
-
-Client component using `useDataTableSearch` hook:
+**data-table.tsx**:
 
 ```tsx
 "use client";
 
-import { DataTable } from "@repo/ui/components/data-table";
-import { useDataTableSearch } from "@repo/ui/hooks/use-data-table-search";
-import { searchSchema } from "../schema";
-import { columns } from "./data-table-columns";
-
 export function FeatureDataTable({ items, total, facets }) {
   const tableSearch = useDataTableSearch({ schema: searchSchema, facets });
-  return <DataTable columns={columns} data={items} total={total} {...tableSearch} />;
+  return <DataTable columns={columns} data={items} rowCount={total} {...tableSearch} />;
 }
+```
+
+### Alternative: Client-side Pagination (`useDataTableUrlSync`)
+
+Only for small, bounded datasets (e.g. system accounts, config lists). Data is loaded once in page.tsx, filtering/sorting/pagination all happen client-side. URL sync via `replaceState` (no server re-render).
+
+**page.tsx**:
+
+```tsx
+export default async function FeaturePage() {
+  const items = await listAllItems();
+  return <FeatureDataTable items={items} />;
+}
+```
+
+**data-table.tsx**:
+
+```tsx
+"use client";
+
+export function FeatureDataTable({ items }) {
+  const urlSync = useDataTableUrlSync({ schema: searchSchema });
+  return <DataTable columns={columns} data={items} {...urlSync} />;
+}
+```
+
+**schema.ts** — define column filter types for URL parsing:
+
+```tsx
+import { baseSearchSchema, booleanish } from "@repo/ui/components/data-table";
+
+export const searchSchema = baseSearchSchema.extend({
+  roles: z.union([z.string(), z.array(z.string())]).optional(),
+  active: booleanish,
+});
 ```
 
 ## data-table-columns.tsx Pattern
 
-Use `createColumnHelper` from `@tanstack/react-table`:
+Use `createColumnHelper`. For columns with custom client-side filter logic (e.g. array fields), provide `filterFn`. Set `enableGlobalFilter` per column.
 
 ```tsx
-"use client";
-
-import { createColumnHelper } from "@tanstack/react-table";
-
 const columnHelper = createColumnHelper<FeatureRow>();
 
 export const columns = [
-  columnHelper.accessor("name", { header: "Name" }),
-  // ...
+  columnHelper.accessor("name", { header: "Name", enableGlobalFilter: true }),
+  columnHelper.accessor("roles", {
+    header: "Roles",
+    enableGlobalFilter: false,
+    filterFn: (row, _id, filterValue: string[]) => {
+      const roles = row.getValue<string[]>("roles");
+      return filterValue.some((v) => roles.includes(v));
+    },
+  }),
 ];
+```
+
+## data-table-toolbar.tsx — Responsive Layout
+
+Toolbar uses a responsive pattern: faceted filters are inline on large screens (`hidden 2xl:flex`), collapsed into a sheet on small screens (`2xl:hidden`).
+
+```tsx
+export function DataTableToolbar({ table }: { table: Table<T> }) {
+  return (
+    <div className="flex items-center justify-between">
+      <div className="flex flex-1 items-center gap-2">
+        <SearchInput ... />
+
+        {/* Inline filters — large screens only */}
+        <div className="hidden 2xl:flex">
+          <RoleFacetedFilter column={table.getColumn("roles")} />
+        </div>
+
+        {/* Sheet trigger — small screens only */}
+        <div className="2xl:hidden">
+          <MoreFilterSheet table={table}>
+            <DataTableMoreButton table={table} excludes={["q"]} fieldMap={fieldMap} />
+          </MoreFilterSheet>
+        </div>
+
+        <DataTableResetButton onReset={handleReset} table={table} />
+      </div>
+
+      <div className="-space-x-1 flex items-center">
+        <DataTableRefreshButton table={table} />
+        <DataTableAddButton />
+        <DataTableViewOptions table={table} />
+      </div>
+    </div>
+  );
+}
+```
+
+## sheet.tsx — Filter Sheet
+
+The sheet reads current table state (`columnFilters`, `globalFilter`) and syncs back on submit/reset. Works with both `useDataTableSearch` and `useDataTableUrlSync`.
+
+```tsx
+export function MoreFilterSheet({ table, children }: Props) {
+  const [open, setOpen] = useControl(false, controlledOpen, onOpenChange);
+
+  const columnFilters = table.getState().columnFilters;
+  const globalFilter = table.getState().globalFilter as string | undefined;
+
+  const formValues = useMemo(
+    () => ({ ...tableFilterToForm(columnFilters), q: globalFilter }),
+    [columnFilters, globalFilter]
+  );
+
+  const handleFilterSubmit = (data: Record<string, unknown>) => {
+    setTableFilters(table, formToFilter(data));
+    table.setGlobalFilter((data.q as string) || undefined);
+    setOpen(false);
+  };
+
+  const handleFilterReset = () => {
+    table.resetColumnFilters();
+    table.setGlobalFilter(undefined);
+    setOpen(false);
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      {children && <SheetTrigger asChild>{children}</SheetTrigger>}
+      <SheetContent>
+        <SheetHeader>...</SheetHeader>
+        <Form id="filter-form" onSubmit={handleFilterSubmit} value={formValues}>
+          <FormControl label="搜索" name="q"><Input clearable /></FormControl>
+          {/* ... other filter fields */}
+        </Form>
+        <SheetFooter>
+          <Button form="filter-form" type="submit">筛选</Button>
+          <Button onClick={handleFilterReset} variant="outline">重置</Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}
 ```
 
 ## Key Rules
 
 - `page.tsx` must be a Server Component (no "use client").
 - Data fetching happens only in `page.tsx`, not in client components.
-- Use `searchSchema` from `schema.ts` for both server-side parsing and client-side search state.
-- Always fetch `list`, `count`, and `group` in parallel with `Promise.all`.
-- Columns and toolbar are separate files for readability.
+- `defaultColumnVisibility` should be a module-level constant, not inside the component function.
+- Faceted filters with `multiple` need a matching `filterFn` in column definitions.
+- The `handleReset` in toolbar must clear both `columnFilters` and `globalFilter`.
+- Sheet form must initialize from both `columnFilters` and `globalFilter` to stay in sync.
+- Use `DataTableRefreshButton` for server data refresh; it reads `table.meta.refresh` and `table.meta.pending`.
+- Use `DataTableMoreButton` with `excludes={["q"]}` to avoid showing globalFilter as a badge.

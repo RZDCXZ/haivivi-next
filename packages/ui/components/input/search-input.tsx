@@ -4,7 +4,7 @@ import { Button } from "@repo/ui/components/shadcn/button";
 import { useControl } from "@repo/ui/hooks/use-control";
 import { cn } from "@repo/ui/lib/utils";
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Input, type InputProps } from "./input";
 
@@ -35,13 +35,22 @@ function SearchInput({
     onValueChange
   );
   const [clearable, setClearable] = useState(() => {
-    // 如果父组件传入了值，说明处于已搜索状态
     const initialValue = value ?? defaultValue ?? "";
     return !!initialValue;
   });
 
+  // 区分用户键入 vs 外部传值：记录最近一次用户键入的值
+  const userInputRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (value !== undefined && value !== userInputRef.current) {
+      setClearable(value.length > 0);
+    }
+  }, [value]);
+
   // 处理搜索
   const handleSearch = () => {
+    userInputRef.current = null;
     onSearch?.(currentValue);
     if (currentValue) {
       setClearable(true);
@@ -49,12 +58,14 @@ function SearchInput({
   };
 
   const handleInputChange = (val: string) => {
+    userInputRef.current = val;
     setCurrentValue(val);
     setClearable(false);
   };
 
   // 处理清除：清空搜索值并重新触发搜索
   const handleClear = () => {
+    userInputRef.current = null;
     setClearable(false);
     onSearch?.("");
   };

@@ -1,178 +1,292 @@
 [
   {
-    "type": "sys",
     "username": "admin",
     "phone": "13800000001",
+    "email": "admin@haivivi.com",
     "name": "管理员",
     "ns": "sys",
     "roles": ["ADMIN"],
+    "active": true,
     "labels": ["sys", "admin"]
   },
   {
-    "type": "sys",
     "username": "operator",
     "phone": "13800000002",
+    "email": "operator@haivivi.com",
     "name": "运营-张三",
     "ns": "sys",
     "roles": ["PRODUCT_OPERATOR"],
+    "active": true,
     "labels": ["sys", "operator"]
   },
   {
-    "type": "sys",
     "username": "cs01",
     "phone": "13800000003",
+    "email": "cs01@haivivi.com",
     "name": "客服-李四",
     "ns": "sys",
     "roles": ["CUSTOMER_SERVICE"],
+    "active": true,
     "labels": ["sys", "cs"]
   },
   {
-    "type": "sys",
     "username": "cs02",
     "phone": "13800000004",
+    "email": "cs02@haivivi.com",
     "name": "客服-王五",
     "ns": "sys",
     "roles": ["CUSTOMER_SERVICE"],
+    "active": false,
     "labels": ["sys", "cs"]
   },
   {
-    "type": "pub",
+    "username": "op02",
+    "phone": "13800000005",
+    "email": "op02@haivivi.com",
+    "name": "运营-赵六",
+    "ns": "sys",
+    "roles": ["PRODUCT_OPERATOR"],
+    "active": true,
+    "labels": ["sys", "operator"]
+  },
+  {
+    "username": "op03",
+    "phone": "13800000006",
+    "email": "op03@haivivi.com",
+    "name": "运营-孙七",
+    "ns": "sys",
+    "roles": ["PRODUCT_OPERATOR"],
+    "active": true,
+    "labels": ["sys", "operator"]
+  },
+  {
+    "username": "cs03",
+    "phone": "13800000007",
+    "email": "cs03@haivivi.com",
+    "name": "客服-周八",
+    "ns": "sys",
+    "roles": ["CUSTOMER_SERVICE"],
+    "active": true,
+    "labels": ["sys", "cs"]
+  },
+  {
+    "username": "cs04",
+    "phone": "13800000008",
+    "email": "cs04@haivivi.com",
+    "name": "客服-吴九",
+    "ns": "sys",
+    "roles": ["CUSTOMER_SERVICE"],
+    "active": true,
+    "labels": ["sys", "cs"]
+  },
+  {
+    "username": "admin02",
+    "phone": "13800000009",
+    "email": "admin02@haivivi.com",
+    "name": "管理员-郑十",
+    "ns": "sys",
+    "roles": ["ADMIN"],
+    "active": true,
+    "labels": ["sys", "admin"]
+  },
+  {
+    "username": "op04",
+    "phone": "13800000010",
+    "email": "op04@haivivi.com",
+    "name": "运营-冯燕",
+    "ns": "sys",
+    "roles": ["PRODUCT_OPERATOR"],
+    "active": false,
+    "labels": ["sys", "operator"]
+  },
+  {
+    "username": "cs05",
+    "phone": "13800000011",
+    "email": "cs05@haivivi.com",
+    "name": "客服-陈刚",
+    "ns": "sys",
+    "roles": ["CUSTOMER_SERVICE"],
+    "active": true,
+    "labels": ["sys", "cs"]
+  },
+  {
+    "username": "op05",
+    "phone": "13800000012",
+    "email": "op05@haivivi.com",
+    "name": "运营-褚婷",
+    "ns": "sys",
+    "roles": ["PRODUCT_OPERATOR"],
+    "active": true,
+    "labels": ["sys", "operator"]
+  },
+  {
+    "username": "cs06",
+    "phone": "13800000013",
+    "email": "cs06@haivivi.com",
+    "name": "客服-卫鹏",
+    "ns": "sys",
+    "roles": ["CUSTOMER_SERVICE"],
+    "active": false,
+    "labels": ["sys", "cs"]
+  },
+  {
+    "username": "op06",
+    "phone": "13800000014",
+    "email": "op06@haivivi.com",
+    "name": "运营-蒋莉",
+    "ns": "sys",
+    "roles": ["PRODUCT_OPERATOR"],
+    "active": true,
+    "labels": ["sys", "operator"]
+  },
+  {
+    "username": "cs07",
+    "phone": "13800000015",
+    "email": "cs07@haivivi.com",
+    "name": "客服-沈涛",
+    "ns": "sys",
+    "roles": ["CUSTOMER_SERVICE"],
+    "active": true,
+    "labels": ["sys", "cs"]
+  },
+  {
     "phone": "13900000001",
     "name": "赵小明",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000002",
     "name": "钱小红",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000003",
     "name": "孙小强",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000004",
     "name": "李小丽",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000005",
     "name": "周小军",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000006",
     "name": "吴小芳",
     "ns": "pub",
+    "active": true,
     "labels": ["vip"]
   },
   {
-    "type": "pub",
     "phone": "13900000007",
     "name": "郑小伟",
     "ns": "pub",
+    "active": true,
     "labels": ["vip"]
   },
   {
-    "type": "pub",
     "phone": "13900000008",
     "name": "冯小娜",
     "ns": "pub",
+    "active": false,
     "labels": ["vip"]
   },
   {
-    "type": "pub",
     "phone": "13900000009",
     "name": "陈小勇",
     "ns": "pub",
+    "active": true,
     "labels": ["vip"]
   },
   {
-    "type": "pub",
     "phone": "13900000010",
     "name": "褚小静",
     "ns": "pub",
+    "active": true,
     "labels": ["vip"]
   },
   {
-    "type": "pub",
     "phone": "13900000011",
     "name": "卫小磊",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000012",
     "name": "蒋小艳",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000013",
     "name": "沈小杰",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000014",
     "name": "韩小涛",
     "ns": "pub",
+    "active": true,
     "labels": ["vip"]
   },
   {
-    "type": "pub",
     "phone": "13900000015",
     "name": "杨小慧",
     "ns": "pub",
+    "active": true,
     "labels": ["vip"]
   },
   {
-    "type": "pub",
     "phone": "13900000016",
     "name": "朱小华",
     "ns": "pub",
+    "active": false,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000017",
     "name": "秦小超",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000018",
     "name": "许小敏",
     "ns": "pub",
+    "active": true,
     "labels": ["vip"]
   },
   {
-    "type": "pub",
     "phone": "13900000019",
     "name": "何小平",
     "ns": "pub",
+    "active": true,
     "labels": ["trial"]
   },
   {
-    "type": "pub",
     "phone": "13900000020",
     "name": "吕小东",
     "ns": "pub",
+    "active": true,
     "labels": ["vip"]
   }
 ]

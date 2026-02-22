@@ -28,6 +28,8 @@ export type User = {
   username: string;
   avatar?: string;
   name: string;
+  nickname?: string;
+  email?: string | null;
   ns: string;
   phone?: string | null;
   roles: string[];
@@ -52,6 +54,7 @@ export type UserFilter = {
   id?: string[]; // 按 ID 数组查询
   ns?: string; // 树形查询：获取该节点及其所有子节点
   name?: string; // 名称模糊查询
+  active?: boolean; // 是否启用
 };
 
 export type ListUserQuery = Query<UserFilter>;
@@ -59,6 +62,8 @@ export type ListUserQuery = Query<UserFilter>;
 export type CreateUserDto = {
   ns: string;
   name: string;
+  nickname?: string;
+  email?: string | null;
   username?: string;
   phone?: string | null;
   roles?: string[];

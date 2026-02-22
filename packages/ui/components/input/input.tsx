@@ -54,9 +54,11 @@ function Input({
     }
   );
 
-  // 是否显示清除按钮
   const showClearButton =
-    clearable && currentValue && String(currentValue).length > 0;
+    clearable &&
+    currentValue !== null &&
+    currentValue !== undefined &&
+    String(currentValue).length > 0;
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = event.target.value;

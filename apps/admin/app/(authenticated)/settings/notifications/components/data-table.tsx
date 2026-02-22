@@ -7,6 +7,15 @@ import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
 
+const defaultColumnVisibility = {
+  title: true,
+  createdAt: true,
+  tags: true,
+  status: true,
+  sentAt: true,
+  targetLabels: true,
+};
+
 type NotificationsDataTableProps = {
   notifications: Notification[];
   total: number;
@@ -27,14 +36,7 @@ export function NotificationsDataTable({
     <DataTable
       columns={columns}
       data={notifications}
-      defaultColumnVisibility={{
-        title: true,
-        createdAt: true,
-        tags: true,
-        status: true,
-        sentAt: true,
-        targetLabels: true,
-      }}
+      defaultColumnVisibility={defaultColumnVisibility}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

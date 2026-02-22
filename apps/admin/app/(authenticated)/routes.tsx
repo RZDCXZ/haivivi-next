@@ -76,7 +76,7 @@ export const routes: RouteItem[] = [
     children: [
       { title: "通知", href: sitemap.settings.notifications() },
       { title: "官网配置", href: sitemap.settings.website() },
-      { title: "账户管理", href: sitemap.settings.accounts() },
+      { title: "账户管理", href: sitemap.settings.sysAccounts() },
     ],
   },
 ];

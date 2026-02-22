@@ -3,7 +3,7 @@
  *
  * 统一编排 Auth 服务的数据预建：
  * 1. 命名空间（幂等，已存在则跳过）
- * 2. 用户（幂等，sys 按用户名匹配，pub 按手机号匹配）
+ * 2. 用户（幂等，ns=sys 按用户名匹配，其他按手机号匹配）
  *    - fixtures 中的预设用户（结果写入 user-ids.json）
  *
  * 用法: npx tsx scripts/seed.ts
@@ -69,25 +69,16 @@ type NamespaceDef = {
   desc?: string;
 };
 
-type SysUserDef = {
-  type: "sys";
-  username: string;
+type UserDef = {
+  username?: string;
   phone: string;
   name: string;
+  email?: string;
   ns: string;
   roles?: string[];
+  active?: boolean;
   labels?: string[];
 };
-
-type PubUserDef = {
-  type: "pub";
-  phone: string;
-  name: string;
-  ns: string;
-  labels?: string[];
-};
-
-type UserDef = SysUserDef | PubUserDef;
 
 // ─── Namespace ───────────────────────────────────────────
 
@@ -129,13 +120,15 @@ const USER_IDS_OUTPUT = path.resolve(
 );
 
 function upsertUser(user: UserDef): Promise<User> {
-  if (user.type === "sys") {
+  if (user.ns === "sys" && user.username) {
     return upsertUserByUsername(user.username, {
       name: user.name,
+      email: user.email,
       username: user.username,
       ns: user.ns,
       phone: user.phone,
       roles: user.roles,
+      active: user.active,
     });
   }
 
@@ -143,6 +136,7 @@ function upsertUser(user: UserDef): Promise<User> {
     name: user.name,
     ns: user.ns,
     phone: user.phone,
+    active: user.active,
   });
 }
 

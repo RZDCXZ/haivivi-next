@@ -20,6 +20,8 @@ function toUser(model: UserModel): User {
     username: model.username || "",
     avatar: model.avatar,
     name: model.name || "",
+    nickname: model.nickname,
+    email: model.email,
     ns: model.ns || "",
     phone: model.phone,
     roles: model.roles,
@@ -35,13 +37,14 @@ function toUserApiQuery(query?: ListUserQuery): ApiListUsersQuery | undefined {
     return;
   }
 
-  const { ns, name, id, ...rest } = query;
+  const { ns, name, id, active, ...rest } = query;
 
   return {
     ...toApiQuery(rest),
     id,
     ns_tree: ns,
     name_like: name,
+    active,
   };
 }
 

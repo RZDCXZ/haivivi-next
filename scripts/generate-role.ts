@@ -246,18 +246,11 @@ function parseRolePermissions(rows: string[][]): ParsedRoles {
 /**
  * 生成 TypeScript 代码
  */
-function generateTypeScriptCode(input: ParsedRoles): string {
-  const { roleValues, roleLabels, roleToPermissions } = input;
+function generateServiceCode(input: ParsedRoles): string {
+  const { roleValues, roleToPermissions } = input;
 
   const roleConstEntries = roleValues
     .map((role) => `  ${role}: "${role}",`)
-    .join("\n");
-
-  const rolesArray = roleValues
-    .map(
-      (value, index) =>
-        `  { value: '${value}', label: '${roleLabels[index]}' },`
-    )
     .join("\n");
 
   const permissionsMap = roleValues
@@ -274,7 +267,6 @@ function generateTypeScriptCode(input: ParsedRoles): string {
     })
     .join("\n");
 
-  // 收集所有权限并生成 P 对象
   const allPermissions = new Set<string>();
   for (const permissions of Object.values(roleToPermissions)) {
     for (const p of permissions) {
@@ -288,26 +280,41 @@ function generateTypeScriptCode(input: ParsedRoles): string {
 // 请勿手动修改，修改请编辑飞书角色权限表后重新生成
 // 数据源: ${FEISHU_WIKI_URL}
 
-export type RoleType = {
-  value: string;
-  label: string;
-};
-
 export const Role = {
 ${roleConstEntries}
 } as const;
 
 export type Role = (typeof Role)[keyof typeof Role];
 
-export const Roles: RoleType[] = [
-${rolesArray}
-];
-
 export const RoleToPermissions: Record<string, string[]> = {
 ${permissionsMap}
 };
 
 export const P = ${pObject};
+`;
+}
+
+function generateAdminRoleCode(input: ParsedRoles): string {
+  const { roleValues, roleLabels } = input;
+
+  const rolesArray = roleValues
+    .map(
+      (value, index) =>
+        `  { value: '${value}', label: '${roleLabels[index]}' },`
+    )
+    .join("\n");
+
+  return `// 此文件由 scripts/generate-role.ts 自动生成
+// 请勿手动修改，修改请编辑飞书角色权限表后重新生成
+
+export type RoleType = {
+  value: string;
+  label: string;
+};
+
+export const Roles: RoleType[] = [
+${rolesArray}
+];
 `;
 }
 
@@ -369,12 +376,22 @@ async function generateRoleFile() {
     process.exit(1);
   }
 
-  const outputPath = path.join(
+  const serviceOutputPath = path.join(
     __dirname,
     "..",
     "packages",
     "services",
     "auth",
+    "role.ts"
+  );
+
+  const adminRoleOutputPath = path.join(
+    __dirname,
+    "..",
+    "apps",
+    "admin",
+    "features",
+    "sys-account",
     "role.ts"
   );
 
@@ -393,11 +410,15 @@ async function generateRoleFile() {
   const parsed = parseRolePermissions(rows);
 
   // 生成 TypeScript 代码
-  const code = generateTypeScriptCode(parsed);
+  const serviceCode = generateServiceCode(parsed);
+  const adminRoleCode = generateAdminRoleCode(parsed);
 
   // 写入文件
-  fs.writeFileSync(outputPath, code, "utf-8");
-  console.log("✅ 文件已生成:", outputPath);
+  fs.writeFileSync(serviceOutputPath, serviceCode, "utf-8");
+  console.log("✅ 文件已生成:", serviceOutputPath);
+
+  fs.writeFileSync(adminRoleOutputPath, adminRoleCode, "utf-8");
+  console.log("✅ 文件已生成:", adminRoleOutputPath);
 }
 
 // 执行脚本

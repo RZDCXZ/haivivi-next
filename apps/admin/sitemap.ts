@@ -107,7 +107,7 @@ export const sitemap = {
   },
 
   settings: {
-    accounts: (search?: PageSearch) => `/settings/accounts${toSearch(search)}`,
+    sysAccounts: (search?: PageSearch) => `/settings/sys-accounts${toSearch(search)}`,
     notification: (id: string) => `/notification/${id}`,
     notifications: (search?: PageSearch) => `/settings/notifications${toSearch(search)}`,
     website: () => "/settings/website",

@@ -180,7 +180,7 @@ export function Select<TValue, TMultiple extends boolean = false>({
 
       <PopoverContent
         align="start"
-        className="w-[var(--radix-popover-trigger-width)] p-0"
+        className="w-(--radix-popover-trigger-width) p-0"
         id="select-content"
       >
         <Command>

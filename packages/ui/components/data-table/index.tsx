@@ -18,9 +18,15 @@ export * from "./data-table-toolbar";
 export * from "./data-table-tree-filter";
 export * from "./data-table-upload-button";
 export * from "./data-table-view-options";
-export { formToTableFilter, tableFilterToForm } from "./helper";
+export {
+  baseSearchSchema,
+  booleanish,
+  formToTableFilter,
+  tableFilterToForm,
+} from "./helper";
 export type { DataTableHeader } from "./types";
 export * from "./use-data-table-export";
 export * from "./use-data-table-search";
+export * from "./use-data-table-url-sync";
 export * from "./use-table-filters";
 export * from "./utils";

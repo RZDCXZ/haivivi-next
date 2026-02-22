@@ -2,11 +2,6 @@
 // 请勿手动修改，修改请编辑飞书角色权限表后重新生成
 // 数据源: https://adventurer.feishu.cn/wiki/MncCwmUNJiecW3k0PA6chq7Mnwg
 
-export type RoleType = {
-  value: string;
-  label: string;
-};
-
 export const Role = {
   ADMIN: "ADMIN",
   PRODUCT_OPERATOR: "PRODUCT_OPERATOR",
@@ -14,12 +9,6 @@ export const Role = {
 } as const;
 
 export type Role = (typeof Role)[keyof typeof Role];
-
-export const Roles: RoleType[] = [
-  { value: "ADMIN", label: "管理员" },
-  { value: "PRODUCT_OPERATOR", label: "产品运营" },
-  { value: "CUSTOMER_SERVICE", label: "客服" },
-];
 
 export const RoleToPermissions: Record<string, string[]> = {
   [Role.ADMIN]: [
