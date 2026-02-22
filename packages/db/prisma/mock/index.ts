@@ -68,16 +68,6 @@ async function seedAudioTracks() {
   console.log(`  ✅ 曲库: ${mockAudioTracks.length} 条`);
 }
 
-/** seed 专辑 */
-async function seedAlbums() {
-  const ids = mockAlbums.map((a) => a.id);
-
-  await db.album.deleteMany({ where: { id: { in: ids } } });
-  await db.album.createMany({ data: mockAlbums });
-
-  console.log(`  ✅ 专辑: ${mockAlbums.length} 条`);
-}
-
 /** seed 标签 */
 async function seedTags() {
   const ids = mockTags.map((t) => t.id);
@@ -171,6 +161,30 @@ async function seedLeads() {
   console.log(`  ✅ 订阅邮箱: ${mockLeads.length} 条`);
 }
 
+/** seed 专辑（含多对多关联 Character） */
+async function seedAlbums() {
+  const ids = mockAlbums.map((a) => a.id);
+
+  // 先删除已有的 mock 数据
+  await db.album.deleteMany({ where: { id: { in: ids } } });
+
+  // 多对多关联需要逐条 create + connect，createMany 不支持嵌套写入；字段与 schema 一致
+  for (const { characterIds, ...rest } of mockAlbums) {
+    await db.album.create({
+      data: {
+        ...rest,
+        cover: rest.cover ?? "",
+        characters:
+          characterIds.length > 0
+            ? { connect: characterIds.map((id) => ({ id })) }
+            : undefined,
+      },
+    });
+  }
+
+  console.log(`  ✅ 专辑: ${mockAlbums.length} 条`);
+}
+
 /** seed 聊天主题（含多对多关联 Character） */
 async function seedChatTopics() {
   const ids = mockChatTopics.map((t) => t.id);
@@ -224,7 +238,6 @@ export async function seedMock() {
   await seedUsers();
   await seedWishlists();
   await seedAudioTracks();
-  await seedAlbums();
   await seedTags();
   await seedVoices();
   await seedPodcasts();
@@ -234,6 +247,7 @@ export async function seedMock() {
   await seedFigurines();
   await seedCampaigns(); // 依赖 figurines，需在其后执行
   await seedLeads();
+  await seedAlbums(); // 依赖 characters（Character），需在 seedCharacters 之后
   await seedChatTopics(); // 依赖 characters（Character），需在 seedCharacters 之后
   await seedNotifications();
   await seedFeedbacks();

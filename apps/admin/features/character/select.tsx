@@ -19,6 +19,7 @@ export function CharacterSelect<TMultiple extends boolean = false>({
   onChange,
   placeholder = "请选择角色",
   counts,
+  searchable = false,
   ...props
 }: CharacterSelectProps<TMultiple>) {
   const { data, isLoading } = useAllCharacters();
@@ -45,7 +46,7 @@ export function CharacterSelect<TMultiple extends boolean = false>({
       onChange={onChange}
       options={options}
       placeholder={placeholder}
-      searchable={true}
+      searchable={searchable}
       value={value}
       {...props}
     />

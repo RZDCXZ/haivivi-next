@@ -128,6 +128,8 @@ model Character {
   figurines       Figurine[]
   /// 关联的聊天主题
   chatTopics      ChatTopic[]
+  /// 关联的专辑
+  albums          Album[]
   /// 创建时间
   createdAt       DateTime        @default(now())
   /// 更新时间
@@ -264,10 +266,14 @@ model Album {
   suitableAge String?  @db.Text
   /// 关联曲目（AudioTrack）ID 列表
   audioTracks String[]
+  /// 是否上架
+  isPublished     Boolean  @default(false)
   /// 创建时间
   createdAt   DateTime @default(now())
   /// 更新时间
   updatedAt   DateTime @updatedAt
+
+  characters Character[] // 关联角色（Character）
 }
 
 // ============================================
