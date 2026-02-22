@@ -384,7 +384,7 @@ export function DateRangePicker({
       aria-hidden="true"
       className="-mr-1 flex h-6 w-6 select-none items-center justify-center rounded-md text-muted-foreground outline-none transition hover:bg-accent hover:text-accent-foreground hover:shadow-xs"
     >
-      <CalendarIcon className="size-4" />
+      <CalendarIcon className="size-4 text-muted-foreground/50" />
     </span>
   );
 

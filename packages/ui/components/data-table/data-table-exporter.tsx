@@ -8,7 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@repo/ui/components/shadcn/dialog";
-import { CheckIcon, Loader2 } from "lucide-react";
+import { CheckIcon, CircleCheck, Loader2 } from "lucide-react";
+import { useTheme } from "next-themes";
 
 import { Button } from "../shadcn/button";
 import { Progress } from "../shadcn/progress";
@@ -45,9 +46,9 @@ function getButtonLabel(loading: boolean, isCompleted: boolean) {
     );
   }
   if (isCompleted) {
-    return "完成";
+    return "完 成";
   }
-  return "确定";
+  return "确 定";
 }
 
 export function DataTableExporter({
@@ -59,6 +60,8 @@ export function DataTableExporter({
   totalRows,
   filename = "export",
 }: DataTableExporterProps) {
+  const { theme } = useTheme();
+
   const isCompleted = !loading && progress === 100;
 
   const handleClose = () => {
@@ -102,9 +105,18 @@ export function DataTableExporter({
 
         {isCompleted && (
           <div className="py-4 text-center">
-            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
-              <CheckIcon className="h-6 w-6 text-green-600" />
-            </div>
+            {theme === "light" ? (
+              <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
+                <CheckIcon className="h-6 w-6 text-green-600" />
+              </div>
+            ) : (
+              <div className="relative mb-4 inline-flex size-12 items-center justify-center rounded-full bg-success">
+                <CircleCheck
+                  className="absolute size-14 text-background"
+                  strokeWidth={1.5}
+                />
+              </div>
+            )}
             <p className="text-muted-foreground text-sm">
               文件已成功下载到您的下载文件夹
             </p>
@@ -114,7 +126,7 @@ export function DataTableExporter({
         <DialogFooter>
           {!isCompleted && (
             <Button disabled={loading} onClick={handleClose} variant="outline">
-              取消
+              取 消
             </Button>
           )}
           <Button

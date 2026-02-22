@@ -89,6 +89,7 @@ function Input({
     "grid",
     "inline-grid",
     "contents",
+    "flex-1",
   ];
   const breakpointPrefixes = ["sm:", "md:", "lg:", "xl:", "2xl:"];
 

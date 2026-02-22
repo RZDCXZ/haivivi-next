@@ -22,8 +22,8 @@ model Page {
 // ============================================
 
 model User {
-  id   String @id
-  name String
+  id                         String    @id
+  name                       String
   /// 已读水位线：sentAt <= 此值的已发送通知均视为已读
   lastReadNotificationSentAt DateTime?
   /// 水位线之后单独已读的通知 ID（水位线推进时清理）
@@ -385,16 +385,165 @@ model Campaign {
 // ============================================
 
 model Feedback {
-  id        String   @id @default(cuid())
-  content   String   @db.Text
+  id      String @id @default(cuid())
+  content String @db.Text
 
   userId String // 用户 ID
 
-  phone     String   // 手机号
-  email     String?  // 邮箱，非必填
+  phone     String // 手机号
+  email     String? // 邮箱，非必填
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user   User   @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 }
 
+// ============================================
+// 设备管理 - 设备
+// ============================================
+
+/// 设备状态
+enum DeviceState {
+  /// 关机中
+  SHUTTING_DOWN
+  /// 休眠中
+  SLEEPING
+  /// 重置中
+  RESETTING
+  /// 就绪
+  READY
+  /// 录音
+  RECORDING
+  /// 等待回复
+  WATTING_RESPONSE
+  /// 播放语音
+  PLAYING_AUDIO
+  /// 通话
+  IN_CALL
+}
+
+/// 异常状态
+enum DeviceAbnormalState {
+  /// 无异常
+  NO_ABNORMAL
+  /// 已退款但未收到
+  REFUNDED_NO_RECEIVED
+  /// 仅退款
+  REFUND_ONLY
+  /// 发货异常
+  ABNORMAL_SHIPPING
+  /// 待发货
+  PENDING_SHIPMENT
+  /// 销毁后仍在使用
+  IN_USE_AFTER_DESTRUCTION
+  /// 在库激活
+  ACTIVED_BEFORE_SHIPPING
+  /// 销毁后被激活
+  ACTIVED_AFTER_DESTRUCTION
+}
+
+/// 销售状态
+enum DeviceSaleState {
+  /// 可销售
+  WAITING
+  /// 已售出
+  SHIPPED
+  /// 已退款
+  RETURNED
+  /// 已销毁
+  DESTROYED
+  /// 未指定
+  UNSPECIFIED
+}
+
+/// 库存状态
+enum DeviceStockState {
+  /// 出库
+  STOCK_OUT
+  /// 入库
+  IN_STOCK
+}
+
+/// 设备
+model Device {
+  id              String               @id @default(cuid())
+  /// SN
+  sn              String
+  /// SKU
+  sku             String
+  /// 设备型号
+  model           String
+  /// 设备 EID
+  eid             String
+  /// 制造商 ID
+  mfr             String
+  /// 销售渠道 ID
+  seller          String
+  /// 生产批次
+  mfrWeek         String
+  /// 保修期（天）
+  guaranteeDays   Int
+  /// 销售状态
+  saleState       DeviceSaleState
+  /// 库存状态
+  stockState      DeviceStockState
+  /// 订单号 
+  salesOrderNo    String
+  /// 激活 IP
+  activateIp      String?
+  /// 激活城市 
+  activateCity    String?
+  /// 激活时间
+  activeAt        DateTime?
+  /// 设备状态
+  state           DeviceState
+  /// 上次链接时间
+  lastSeenAt      DateTime?
+  /// 销毁时间
+  destroyAt       DateTime?
+  /// 异常状态
+  abnormalState   DeviceAbnormalState?
+  /// IMEI
+  imei            String
+  /// 关联记忆体 ID
+  virtualDeviceId String?
+  /// 创建时间
+  createdAt       DateTime             @default(now())
+  /// 更新时间
+  updatedAt       DateTime             @updatedAt
+
+  virtualDevice VirtualDevice? @relation(fields: [virtualDeviceId], references: [id])
+
+  @@index([sn])
+  @@index([salesOrderNo])
+  @@index([sku])
+  @@index([state])
+  @@index([mfr])
+  @@index([seller])
+  @@index([activateCity])
+  @@index([activeAt])
+  @@index([stockState])
+  @@index([imei])
+  @@index([saleState])
+}
+
+// ============================================
+// 记忆体相关 
+// ============================================
+
+/// 记忆体
+model VirtualDevice {
+  id        String   @id @default(cuid())
+  /// 记忆体名
+  name      String
+  /// 关联孩童 ID
+  child     Json?
+  /// 头像
+  avatar    String?
+  /// 创建时间
+  createdAt DateTime @default(now())
+  /// 更新时间
+  updatedAt DateTime @updatedAt
+
+  devices Device[]
+}

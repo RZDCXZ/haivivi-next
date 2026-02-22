@@ -48,6 +48,8 @@ export type TreeProps<TData = unknown, TMultiple extends boolean = false> = {
   emptyText?: string;
   /** 判断节点是否可选，返回 false 时点击节点将展开/收起而非选中 */
   isNodeSelectable?: (node: TreeNodeData<TData>) => boolean;
+  /** 可选：用于选中语义（如父选子）的原始树数据，默认使用 data */
+  selectionSourceData?: TreeNodeData<TData>[];
 };
 
 // 辅助函数：判断节点是否有子节点
@@ -373,8 +375,10 @@ export function Tree<TData = unknown, TMultiple extends boolean = false>({
   renderNodeItem,
   emptyText = "暂无数据",
   isNodeSelectable,
+  selectionSourceData,
   ref,
 }: TreeProps<TData, TMultiple> & { ref?: React.Ref<TreeRef> }) {
+  const sourceData = selectionSourceData ?? data;
   const initExpandedRef = React.useRef<string[] | undefined>(undefined);
   // 展开状态管理
   const [expandedKeys, setExpandedKeys] = useControl<string[]>(
@@ -484,7 +488,7 @@ export function Tree<TData = unknown, TMultiple extends boolean = false>({
   // 处理多选模式下的选择
   const handleMultipleSelect = useCallback(
     (key: string, currentArray: string[]) => {
-      const node = findNodeByKey(data, key);
+      const node = findNodeByKey(sourceData, key);
       if (!node) {
         return;
       }
@@ -515,7 +519,7 @@ export function Tree<TData = unknown, TMultiple extends boolean = false>({
         setCurrentSelection(newSelection as SelectionType);
       }
     },
-    [data, findNodeByKey, setCurrentSelection]
+    [sourceData, findNodeByKey, setCurrentSelection]
   );
 
   // 处理选择状态变化

@@ -11,6 +11,7 @@ import { mockAudioTracks } from "./audio-tracks";
 import { mockCampaigns } from "./campaigns";
 import { mockCharacters } from "./characters";
 import { mockChatTopics } from "./chat-topics";
+import { mockDevices } from "./devices";
 import { mockFeedbacks } from "./feedback";
 import { mockFigurines } from "./figurines";
 import { mockLeads } from "./leads";
@@ -19,6 +20,7 @@ import { mockPodcasts } from "./podcasts";
 import { mockPresetPrompts } from "./preset-prompts";
 import { mockTags } from "./tags";
 import { mockUsers } from "./users";
+import { mockVirtualDevices } from "./virtual-devices";
 import { mockVoices } from "./voices";
 import { mockWishlists } from "./wishlist";
 
@@ -105,6 +107,26 @@ async function seedPodcasts() {
   await db.podcast.createMany({ data: mockPodcasts });
 
   console.log(`  ✅ 播客: ${mockPodcasts.length} 条`);
+}
+
+/** seed 记忆体（VirtualDevice） */
+async function seedVirtualDevices() {
+  const ids = mockVirtualDevices.map((v) => v.id);
+
+  await db.virtualDevice.deleteMany({ where: { id: { in: ids } } });
+  await db.virtualDevice.createMany({ data: mockVirtualDevices });
+
+  console.log(`  ✅ 记忆体: ${mockVirtualDevices.length} 条`);
+}
+
+/** seed 设备（Device） */
+async function seedDevices() {
+  const ids = mockDevices.map((d) => d.id);
+
+  await db.device.deleteMany({ where: { id: { in: ids } } });
+  await db.device.createMany({ data: mockDevices });
+
+  console.log(`  ✅ 设备: ${mockDevices.length} 条`);
 }
 
 /** seed 角色（小塑像所属） */
@@ -206,6 +228,8 @@ export async function seedMock() {
   await seedTags();
   await seedVoices();
   await seedPodcasts();
+  await seedVirtualDevices();
+  await seedDevices(); // 依赖 virtualDevices，需在其后执行
   await seedCharacters(); // 角色需在小塑像之前创建
   await seedFigurines();
   await seedCampaigns(); // 依赖 figurines，需在其后执行

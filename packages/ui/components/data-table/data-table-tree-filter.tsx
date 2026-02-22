@@ -19,17 +19,44 @@ type DataTableTreeFilterProps<
   column?: Column<TData, TValue>;
 };
 
-function getValueFromFilter<TMultiple extends boolean>(
-  filterValue: string | undefined,
+function normalizeSelection<TMultiple extends boolean>(
+  filterValue: unknown,
   isMultiple: boolean
-): SelectionType<TMultiple> | undefined {
-  if (!filterValue) {
+): SelectionType<TMultiple> {
+  if (isMultiple) {
+    if (Array.isArray(filterValue)) {
+      return filterValue.filter(
+        (item): item is string => typeof item === "string" && item.length > 0
+      ) as SelectionType<TMultiple>;
+    }
+    if (typeof filterValue === "string" && filterValue.length > 0) {
+      return [filterValue] as SelectionType<TMultiple>;
+    }
+    return [] as unknown as SelectionType<TMultiple>;
+  }
+
+  if (typeof filterValue === "string" && filterValue.length > 0) {
+    return filterValue as SelectionType<TMultiple>;
+  }
+
+  return null as SelectionType<TMultiple>;
+}
+
+function toFilterValue<TMultiple extends boolean>(
+  value: SelectionType<TMultiple> | undefined,
+  isMultiple: boolean
+): string | string[] | undefined {
+  if (isMultiple) {
+    if (Array.isArray(value) && value.length > 0) {
+      return value;
+    }
     return;
   }
-  if (isMultiple) {
-    return [filterValue] as SelectionType<TMultiple>;
+
+  if (typeof value === "string" && value.length > 0) {
+    return value;
   }
-  return filterValue as SelectionType<TMultiple>;
+  return;
 }
 
 export function DataTableTreeFilter<
@@ -37,16 +64,12 @@ export function DataTableTreeFilter<
   TValue,
   TMultiple extends boolean = false,
 >({ column, ...props }: DataTableTreeFilterProps<TData, TValue, TMultiple>) {
-  const filterValue = column?.getFilterValue() as string | undefined;
+  const filterValue = column?.getFilterValue();
   const isMultiple = props.multiple as boolean;
-  const value = getValueFromFilter<TMultiple>(filterValue, isMultiple);
+  const value = normalizeSelection<TMultiple>(filterValue, isMultiple);
 
   const handleChange = (newValue?: SelectionType<TMultiple>) => {
-    if (newValue) {
-      column?.setFilterValue(newValue);
-      return;
-    }
-    column?.setFilterValue(undefined);
+    column?.setFilterValue(toFilterValue(newValue, isMultiple));
   };
 
   return <TreeFilter onChange={handleChange} value={value} {...props} />;

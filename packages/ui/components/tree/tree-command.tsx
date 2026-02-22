@@ -49,6 +49,15 @@ const filterTreeData = <T,>(
 
   return data.reduce<TreeNodeData<T>[]>((acc, node) => {
     if (filterFn(node, search)) {
+      const nodeMatches = node.name
+        .toLowerCase()
+        .includes(search.toLowerCase());
+      if (nodeMatches) {
+        // 当父节点自身命中时，保留完整子树，确保可展开且支持父选子全选。
+        acc.push(node);
+        return acc;
+      }
+
       const filteredChildren = node.children
         ? filterTreeData(node.children, search, filterFn)
         : undefined;
@@ -153,10 +162,12 @@ export function TreeCommand<
         data-slot="command-input-wrapper"
       >
         <Input
-          className="border-0 pl-9 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="flex-1 border-0 pl-9 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
           onChange={handleInputChange}
           placeholder={searchPlaceholder}
-          prefix={<Search className="h-4 w-4 shrink-0 text-muted-foreground" />}
+          prefix={
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground/50" />
+          }
           value={searchValue}
         />
       </div>
@@ -168,6 +179,7 @@ export function TreeCommand<
           data={filteredData}
           emptyText={emptyText}
           ref={treeRef}
+          selectionSourceData={data}
           showSelectedIcon
         />
       </div>

@@ -14,6 +14,7 @@ import { ErrCode as AudioTrackErrCode } from "./audio-track/errors";
 import { ErrCode as CampaignErrCode } from "./campaign/errors";
 import { ErrCode as CharacterErrCode } from "./character/errors";
 import { ErrCode as ChatTopicErrCode } from "./chat-topic/errors";
+import { ErrCode as DeviceErrCode } from "./device/errors";
 import { ErrCode as FigurineErrCode } from "./figurine/errors";
 import { ErrCode as LeadErrCode } from "./lead/errors";
 import { ErrCode as NotificationErrCode } from "./notification/errors";
@@ -33,6 +34,7 @@ export const ErrCode = {
   ...PageErrCode,
   ...PresetPromptErrCode,
   ...CampaignErrCode,
+  ...DeviceErrCode,
   ...AudioTrackErrCode,
   ...TagErrCode,
   ...WishlistErrCode,
@@ -44,6 +46,7 @@ export * from "./audio-track";
 export * from "./campaign";
 export * from "./character";
 export * from "./chat-topic";
+export * from "./device";
 export * from "./facet";
 export * from "./feedback";
 export * from "./figurine";
@@ -52,4 +55,5 @@ export * from "./notification";
 export * from "./page";
 export * from "./preset-prompt";
 export * from "./tag";
+export * from "./virtual-device";
 export * from "./wishlist";

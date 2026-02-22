@@ -5,6 +5,7 @@
  * Search 参数类型从各页面的 schema.ts 推导，保持单一真相来源
  */
 
+import type { SearchInput as DevicesSearch } from "./app/(authenticated)/devices/list/devices/schema";
 import type { SearchInput as AudioTracksSearch } from "./app/(authenticated)/digital-content/audio-tracks/schema";
 import type { SearchInput as ChatTopicsSearch } from "./app/(authenticated)/digital-content/chat-topics/schema";
 import type { SearchInput as PresetPromptsSearch } from "./app/(authenticated)/digital-content/preset-prompts/schema";
@@ -66,6 +67,7 @@ export const sitemap = {
   devices: {
     device: (id: string) => `/device/${id}`,
     list: (search?: PageSearch) => `/devices/list${toSearch(search)}`,
+    listDevices: (search?: DevicesSearch) => `/devices/list/devices${toSearch(search)}`,
     series: (search?: PageSearch) => `/products/series${toSearch(search)}`,
   },
 
