@@ -6,6 +6,7 @@ import type {
   ChatTopicGroupField,
   ChatTopicGroupResult,
   ListChatTopicsQuery,
+  UpdateChatTopicInput,
 } from "./types";
 
 /**
@@ -84,6 +85,18 @@ export async function deleteChatTopic(id: string): Promise<ChatTopic> {
   });
 
   return topic;
+}
+
+/** 更新聊天主题 */
+export async function updateChatTopic(
+  id: string,
+  data: UpdateChatTopicInput
+): Promise<ChatTopic> {
+  return await db.chatTopic.update({
+    where: { id },
+    data,
+    include: charactersInclude,
+  });
 }
 
 /**

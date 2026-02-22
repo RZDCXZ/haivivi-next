@@ -1,12 +1,14 @@
 "use client";
 
 import type { ChatTopic } from "@repo/services/haivivi";
-import { type ColumnDef, createColumnHelper, Switch } from "@repo/ui";
+import { type ColumnDef, createColumnHelper } from "@repo/ui";
 import { CpuIcon } from "lucide-react";
 import Link from "next/link";
 
 import { ResourceLink } from "@/components/resource-link";
+import { PublishSwitch } from "@/features/common";
 import { sitemap } from "@/sitemap";
+import { updateChatTopicAction } from "../actions";
 import { DataTableRowActions } from "./data-table-row-actions";
 
 const columnHelper = createColumnHelper<ChatTopic>();
@@ -15,11 +17,12 @@ export const columns = [
   columnHelper.accessor("name", {
     header: "名称",
     cell: ({ row }) => {
-      const { id, name, avatar, isBuiltin } = row.original;
+      const { id, name, avatar, isBuiltin, isPublished } = row.original;
       return (
         <ResourceLink
           href={sitemap.digitalContent.chatTopic(id)}
           image={avatar}
+          muted={!isPublished}
         >
           <div className="flex min-w-0 items-center gap-1">
             <span className="truncate">{name}</span>
@@ -61,8 +64,18 @@ export const columns = [
     enableHiding: true,
   }),
   columnHelper.accessor("isPublished", {
-    header: "是否上架",
-    cell: ({ getValue }) => <Switch checked={getValue()} disabled />,
+    header: () => <div className="text-center">是否上架</div>,
+    meta: { displayName: "是否上架", width: 80 },
+    cell: ({ getValue, row }) => (
+      <div className="flex w-full justify-center">
+        <PublishSwitch
+          checked={getValue()}
+          onToggle={(checked) =>
+            updateChatTopicAction(row.original.id, { isPublished: checked })
+          }
+        />
+      </div>
+    ),
     enableHiding: true,
   }),
   columnHelper.display({

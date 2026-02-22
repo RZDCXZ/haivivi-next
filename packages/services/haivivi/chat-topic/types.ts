@@ -42,6 +42,11 @@ export type ChatTopic = {
   updatedAt: Date;
 };
 
+/** 更新聊天主题输入 */
+export type UpdateChatTopicInput = Partial<
+  Omit<ChatTopic, "id" | "characters" | "createdAt" | "updatedAt">
+>;
+
 /** 聊天主题筛选条件 */
 export type ChatTopicFilter = {
   q?: string; // 按名称模糊搜索
