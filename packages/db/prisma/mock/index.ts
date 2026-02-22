@@ -26,7 +26,9 @@ import { mockWishlists } from "./wishlist";
 async function seedUsers() {
   const ids = mockUsers.map((u) => u.id);
   const wishlistIds = mockWishlists.map((w) => w.id);
+  const feedbackIds = mockFeedbacks.map((f) => f.id);
 
+  await db.feedback.deleteMany({ where: { id: { in: feedbackIds } } });
   await db.wishlist.deleteMany({ where: { id: { in: wishlistIds } } });
   await db.user.deleteMany({ where: { id: { in: ids } } });
   await db.user.createMany({ data: mockUsers });
