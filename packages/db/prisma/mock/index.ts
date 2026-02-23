@@ -131,6 +131,43 @@ async function seedCharacters() {
   console.log(`  ✅ 角色（Character）: ${mockCharacters.length} 条`);
 }
 
+/** seed 角色-标签关联（用于测试关联删除） */
+async function seedCharacterTags() {
+  const associations: { characterId: string; tagIds: string[] }[] = [
+    {
+      characterId: "mock_character_01",
+      tagIds: ["mock_tag_01", "mock_tag_08", "mock_tag_16"],
+    },
+    {
+      characterId: "mock_character_02",
+      tagIds: ["mock_tag_09", "mock_tag_12"],
+    },
+    {
+      characterId: "mock_character_03",
+      tagIds: ["mock_tag_08", "mock_tag_11", "mock_tag_17"],
+    },
+    {
+      characterId: "mock_character_04",
+      tagIds: ["mock_tag_02", "mock_tag_03"],
+    },
+    {
+      characterId: "mock_character_05",
+      tagIds: ["mock_tag_06", "mock_tag_10", "mock_tag_20"],
+    },
+  ];
+
+  let count = 0;
+  for (const { characterId, tagIds } of associations) {
+    await db.character.update({
+      where: { id: characterId },
+      data: { tags: { connect: tagIds.map((id) => ({ id })) } },
+    });
+    count += tagIds.length;
+  }
+
+  console.log(`  ✅ 角色-标签关联: ${count} 条`);
+}
+
 /** seed 小塑像 */
 async function seedFigurines() {
   const ids = mockFigurines.map((f) => f.id);
@@ -244,6 +281,7 @@ export async function seedMock() {
   await seedVirtualDevices();
   await seedDevices(); // 依赖 virtualDevices，需在其后执行
   await seedCharacters(); // 角色需在小塑像之前创建
+  await seedCharacterTags(); // 依赖 characters + tags
   await seedFigurines();
   await seedCampaigns(); // 依赖 figurines，需在其后执行
   await seedLeads();

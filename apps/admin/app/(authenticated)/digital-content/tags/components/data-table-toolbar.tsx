@@ -12,6 +12,7 @@ import type { Table } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 
 import { searchSchema } from "../schema";
+import { TagEditor } from "./editor";
 
 type DataTableToolbarProps = {
   table: Table<Tag>;
@@ -46,7 +47,9 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
 
       <div className="-space-x-1 flex items-center">
         {/* 新增按钮 */}
-        <DataTableAddButton />
+        <TagEditor>
+          <DataTableAddButton />
+        </TagEditor>
 
         {/* 刷新按钮 */}
         <DataTableRefreshButton table={table} />

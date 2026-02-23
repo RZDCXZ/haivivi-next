@@ -1,0 +1,24 @@
+/*
+ * react-color ChromePicker 深色模式适配
+ * 该库使用内联样式且不支持主题切换，需通过 !important 覆盖
+ * 通过 .color-picker 父级类名限定作用域
+ */
+.dark .color-picker .chrome-picker {
+  background: var(--color-background) !important;
+  box-shadow: none !important;
+}
+
+.dark .color-picker .chrome-picker input {
+  background: var(--color-muted) !important;
+  color: var(--color-foreground) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+.dark .color-picker .chrome-picker label {
+  color: var(--color-muted-foreground) !important;
+}
+
+.dark .color-picker .chrome-picker svg {
+  fill: var(--color-muted-foreground) !important;
+}

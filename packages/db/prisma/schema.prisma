@@ -52,15 +52,17 @@ model PresetPrompt {
 
 /// 标签
 model Tag {
-  id        String   @id @default(cuid())
+  id         String      @id @default(cuid())
   /// 名称 （唯一）
-  name      String   @unique
+  name       String      @unique
   /// 颜色（HEX格式，如 #FF6B00）
-  color     String
+  color      String
+  /// 关联角色
+  characters Character[]
   /// 创建时间
-  createdAt DateTime @default(now())
+  createdAt  DateTime    @default(now())
   /// 更新时间
-  updatedAt DateTime @updatedAt
+  updatedAt  DateTime    @updatedAt
 }
 
 enum CharacterType {
@@ -124,6 +126,8 @@ model Character {
   animatorName    String          @db.Text
   /// 动画者头像（资源 URL，可为图片或其他类型文件）
   animatorAvatar  String          @db.Text
+  /// 标签
+  tags            Tag[]
   /// 小塑像
   figurines       Figurine[]
   /// 关联的聊天主题

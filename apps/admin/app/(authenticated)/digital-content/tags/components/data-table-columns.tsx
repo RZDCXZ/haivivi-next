@@ -64,6 +64,6 @@ export const columns = [
     id: "actions",
     header: "操作",
     meta: { width: 60 },
-    cell: () => <DataTableRowActions />,
+    cell: ({ row }) => <DataTableRowActions row={row} />,
   }),
 ] as ColumnDef<Tag>[];

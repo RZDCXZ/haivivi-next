@@ -1,5 +1,7 @@
-import { db } from "@repo/db";
+import { db, Prisma } from "@repo/db";
+import { ServiceError } from "@repo/lib/error";
 
+import { ErrCode } from "./errors";
 import type {
   CreateTagInput,
   ListTagsQuery,
@@ -54,9 +56,20 @@ export async function getTag(id: string): Promise<Tag | null> {
 
 /** 创建标签 */
 export async function createTag(data: CreateTagInput): Promise<Tag> {
-  const tag = await db.tag.create({ data });
+  try {
+    return await db.tag.create({ data });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new ServiceError(ErrCode.TAG_NAME_DUPLICATE, "标签名称已存在", {
+        name: "标签名称已存在",
+      });
+    }
 
-  return tag;
+    throw error;
+  }
 }
 
 /** 更新标签 */
@@ -64,19 +77,40 @@ export async function updateTag(
   id: string,
   data: UpdateTagInput
 ): Promise<Tag> {
-  const tag = await db.tag.update({
-    where: { id },
-    data,
-  });
+  try {
+    return await db.tag.update({
+      where: { id },
+      data,
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new ServiceError(ErrCode.TAG_NAME_DUPLICATE, "标签名称已存在", {
+        name: "标签名称已存在",
+      });
+    }
 
-  return tag;
+    throw error;
+  }
 }
 
-/** 删除标签 */
-export async function deleteTag(id: string): Promise<Tag> {
-  const tag = await db.tag.delete({
+/** 获取标签关联的角色列表 */
+export async function getTagCharacters(
+  id: string
+): Promise<{ id: string; name: string }[]> {
+  const tag = await db.tag.findUnique({
     where: { id },
+    include: {
+      characters: { select: { id: true, name: true } },
+    },
   });
 
-  return tag;
+  return tag?.characters ?? [];
+}
+
+/** 删除标签（Prisma 隐式多对多会自动清理 join table） */
+export async function deleteTag(id: string): Promise<Tag> {
+  return await db.tag.delete({ where: { id } });
 }
