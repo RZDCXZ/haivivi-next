@@ -130,6 +130,8 @@ model Character {
   tags            Tag[]
   /// 小塑像
   figurines       Figurine[]
+  /// 关联的声音
+  voices          Voice[]
   /// 关联的聊天主题
   chatTopics      ChatTopic[]
   /// 关联的专辑
@@ -140,27 +142,96 @@ model Character {
   updatedAt       DateTime        @updatedAt
 }
 
+enum VoiceStatus {
+  PENDING   // 未开始（创建时默认状态）
+  GENERATING // 生成中
+  READY     // 就绪（生成完成）
+  ERROR     // 错误
+}
+
+/// TTS 模型 
+model TtsModel {
+  id String @id @default(cuid())
+
+  name     String  // 模型名称
+  vendor   String  // 厂商，如 volcengine
+  driver   String  // 驱动，如 palr
+  parameter String @db.Text // JSON 参数字符串，如 {"cluster":"volcano_mega","voice":"S_Rs05tVpC"}
+
+  voices Voice[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 /// 声音
 model Voice {
-  id              String   @id @default(cuid())
+  id String @id @default(cuid())
+
+  /// 头像 URL
+  avatar String?
+
   /// 名称
-  name            String
-  /// 头像
-  avatar          String   @db.Text
-  /// 作者
-  voicer          String   @db.Text
-  /// 原语音
-  originalVoice   String   @db.Text
-  /// 演示文本
-  showcaseText    String   @db.Text
-  /// 外部模型 ID
-  externalModelId String   @db.Text
+  name String
+
+  /// 配音/说话人名称
+  voicer String?
+
+  /// 扩展参数 JSON 字符串（旧系统 parameter）
+  parameter String? @db.Text
+
+  /// 演示文案
+  showcase String @db.Text
+
+  /// 演示音频 URL
+  showcaseAudio String?
+
+  /// 演示音频时长（毫秒，与 platform-core 对齐）
+  showcaseAudioDurationMilliSec Int?
+
+  /// 演示音频波形采样（与 platform-core 对齐，JSON 数组）
+  showcaseAudioWaveSamples Json?
+
+  /// 声音提示词（与 platform-core 对齐，如 { "hello": "欢迎语" }）
+  voicePrompts Json?
+
+  /// 作者（业务扩展，非旧系统字段）
+  authorName      String?
+  authorAvatarUrl String?
+
+  /// 原语音/试听资源（与 platform-core 命名对齐：originalVoice）
+  originalVoice String? @db.Text
+
+  /// 外部模型 id (业务上唯一；生成中可为空)
+
+  externalModelId String? @unique
+
+  /// 关联角色
+  characterId String?
+  character   Character? @relation(fields: [characterId], references: [id])
+
   /// 是否上架
-  isPublished     Boolean  @default(false)
-  /// 创建时间
-  createdAt       DateTime @default(now())
-  /// 更新时间
-  updatedAt       DateTime @updatedAt
+  published Boolean @default(false)
+
+  /// 状态与原因
+  status        VoiceStatus @default(PENDING)
+  statusMessage String?     @db.Text
+
+  /// 排序
+  displayOrder Int @default(0)
+
+  /// 关联 TTS 模型（旧系统 ttsModel，多对一：多个 Voice 可共用同一 TtsModel）
+  ttsModelId String?
+  ttsModel   TtsModel? @relation(fields: [ttsModelId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published])
+  @@index([characterId])
+  @@index([displayOrder])
+  @@index([ttsModelId])
+  @@index([createdAt])
 }
 
 /// 聊天主题

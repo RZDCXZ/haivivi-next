@@ -164,4 +164,9 @@ export const detailNavs: Record<string, DetailNavConfig> = {
       { title: "泡泡屋", href: sitemap.memoryBubbleHouse(id) },
     ],
   },
+  voice: {
+    title: "声音详情",
+    backPath: "/digital-content/voices",
+    navs: (id) => [{ title: "基本信息", href: `/voice/${id}/info` }],
+  },
 };

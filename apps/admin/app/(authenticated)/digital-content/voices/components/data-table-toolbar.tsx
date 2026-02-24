@@ -1,0 +1,111 @@
+"use client";
+
+import type { Voice } from "@repo/services/haivivi";
+import {
+  Button,
+  DataTableMoreButton,
+  DataTableRefreshButton,
+  DataTableResetButton,
+  DataTableViewOptions,
+  SearchInput,
+  useTableFilters,
+} from "@repo/ui";
+import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
+import type { Table } from "@tanstack/react-table";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { CharacterFacetedFilter } from "@/features/character";
+import { PublishedFacetedFilter } from "@/features/common";
+import { searchSchema } from "../schema";
+import { MoreFilterSheet } from "./sheet";
+
+const fieldMap: Record<string, string> = {
+  characterId: "角色",
+  published: "是否上架",
+};
+
+// 搜索框字段已在工具栏直接展示，不在更多按钮中重复显示
+const excludedColumns = ["q"];
+
+type DataTableToolbarProps = {
+  table: Table<Voice>;
+};
+
+export function DataTableToolbar({ table }: DataTableToolbarProps) {
+  const { filters, setFilters } = useTableFilters(table, searchSchema);
+  const [searchValue, setSearchValue] = useState(filters.q ?? "");
+
+  useUpdateEffect(() => {
+    setSearchValue(filters.q ?? "");
+  }, [filters.q]);
+
+  const handleSearch = (value: string) => {
+    setFilters({ q: value || undefined });
+  };
+
+  const handleReset = () => {
+    setFilters({
+      q: undefined,
+      characterId: undefined,
+      published: undefined,
+    });
+    setSearchValue("");
+  };
+
+  return (
+    <div className="flex items-center justify-between">
+      <div className="flex flex-1 items-center gap-2">
+        <SearchInput
+          className="h-8 w-[220px] xl:w-[270px]"
+          onSearch={handleSearch}
+          onValueChange={setSearchValue}
+          placeholder="请输入名称"
+          value={searchValue}
+        />
+
+        {/* 角色筛选 - 大屏显示 */}
+        <div className="hidden 2xl:flex">
+          <CharacterFacetedFilter column={table.getColumn("characterId")} />
+        </div>
+
+        {/* 是否上架筛选 - 大屏显示 */}
+        <div className="hidden 2xl:flex">
+          <PublishedFacetedFilter column={table.getColumn("published")} />
+        </div>
+
+        {/* 更多筛选 - 仅小屏显示，2xl 以上内联筛选器已全部展示 */}
+        <div className="2xl:hidden">
+          <MoreFilterSheet table={table}>
+            <DataTableMoreButton
+              excludes={excludedColumns}
+              fieldMap={fieldMap}
+              table={table}
+            />
+          </MoreFilterSheet>
+        </div>
+
+        <DataTableResetButton onReset={handleReset} table={table} />
+      </div>
+
+      <div className="-space-x-1 flex items-center">
+        <Button
+          className="h-8 w-8"
+          onClick={() => toast.message("暂未实现")}
+          size="icon"
+          title="新增"
+          variant="ghost"
+        >
+          <PlusIcon
+            className="size-4 text-foreground/80 hover:text-foreground"
+            strokeWidth={1.5}
+          />
+        </Button>
+
+        <DataTableRefreshButton table={table} />
+        <DataTableViewOptions table={table} />
+      </div>
+    </div>
+  );
+}

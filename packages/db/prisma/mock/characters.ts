@@ -1564,3 +1564,8 @@ export const mockCharacters: CharacterSeed[] = [
       "https://static.haivivi.cn/bubblepal/character/1723600233744_5d0257d2.jpg",
   },
 ];
+
+/** 角色名 -> id，供 voices 等 mock 通过 CHARACTER_IDS["角色名"] 引用 */
+export const CHARACTER_IDS: Record<string, string> = Object.fromEntries(
+  mockCharacters.map((c) => [c.name, c.id])
+);

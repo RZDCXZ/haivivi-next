@@ -26,4 +26,5 @@ export * from "./page";
 export * from "./preset-prompt";
 export * from "./tag";
 export * from "./virtual-device";
+export * from "./voice";
 export * from "./wishlist";

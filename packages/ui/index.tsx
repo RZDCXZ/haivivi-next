@@ -19,6 +19,7 @@ export const DesignSystemProvider = ({
 // ============================================
 // 自定义组件统一导出
 // ============================================
+export * from "./components/audio-play-button";
 export * from "./components/confirm";
 export * from "./components/data-table";
 export * from "./components/date-picker";
@@ -102,6 +103,7 @@ export * from "./components/truncatable";
 export * from "./hooks/use-control";
 export * from "./hooks/use-mobile";
 export * from "./hooks/use-overflow-title";
+export * from "./hooks/use-single-audio-playing";
 
 // ============================================
 // Locale 统一导出

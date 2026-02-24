@@ -19,6 +19,7 @@ import { mockNotifications } from "./notifications";
 import { mockPodcasts } from "./podcasts";
 import { mockPresetPrompts } from "./preset-prompts";
 import { mockTags } from "./tags";
+import { mockTtsModels } from "./tts-models";
 import { mockUsers } from "./users";
 import { mockVirtualDevices } from "./virtual-devices";
 import { mockVoices } from "./voices";
@@ -79,6 +80,18 @@ async function seedTags() {
   console.log(`  ✅ 标签: ${mockTags.length} 条`);
 }
 
+/** seed TTS 模型 */
+async function seedTtsModels() {
+  const ids = mockTtsModels.map((t) => t.id);
+
+  await db.voice.deleteMany({ where: { ttsModelId: { in: ids } } });
+  await db.ttsModel.deleteMany({ where: { id: { in: ids } } });
+  await db.ttsModel.createMany({ data: mockTtsModels });
+
+  console.log(`  ✅ TTS 模型: ${mockTtsModels.length} 条`);
+}
+
+/** seed 声音 */
 /** seed 声音（Voice） */
 async function seedVoices() {
   const ids = mockVoices.map((v) => v.id);
@@ -276,11 +289,12 @@ export async function seedMock() {
   await seedWishlists();
   await seedAudioTracks();
   await seedTags();
+  await seedCharacters(); // 角色在声音和小塑像之前
+  await seedTtsModels();
   await seedVoices();
   await seedPodcasts();
   await seedVirtualDevices();
   await seedDevices(); // 依赖 virtualDevices，需在其后执行
-  await seedCharacters(); // 角色需在小塑像之前创建
   await seedCharacterTags(); // 依赖 characters + tags
   await seedFigurines();
   await seedCampaigns(); // 依赖 figurines，需在其后执行
