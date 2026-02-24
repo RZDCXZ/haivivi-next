@@ -6,7 +6,7 @@ import {
   SideTabsList,
   SideTabsNav,
   SideTabsTrigger,
-} from "@repo/ui/components/side-tabs";
+} from "@/components/side-tabs";
 
 export default function WebsiteDocsPage() {
   return (

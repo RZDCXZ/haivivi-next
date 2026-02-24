@@ -27,7 +27,6 @@ export * from "./components/date-range-picker";
 export * from "./components/editable-badge";
 export * from "./components/input";
 export * from "./components/mode-toggle";
-export * from "./components/nav-bar";
 export * from "./components/select";
 // ============================================
 // shadcn 组件统一导出
@@ -91,10 +90,11 @@ export * from "./components/shadcn/tooltip";
 // 自定义组件统一导出
 // ============================================
 
-export * from "./components/side-nav";
-export * from "./components/side-panel-dialog";
-export * from "./components/side-tabs";
 export * from "./components/truncatable";
+
+// ============================================
+// Hooks 统一导出
+// ============================================
 
 // ============================================
 // Hooks 统一导出
@@ -105,6 +105,7 @@ export * from "./hooks/use-media-query";
 export * from "./hooks/use-mobile";
 export * from "./hooks/use-overflow-title";
 export * from "./hooks/use-single-audio-playing";
+export * from "./hooks/use-update-effect";
 
 // ============================================
 // Locale 统一导出
@@ -116,7 +117,6 @@ export { zhCN as calendarLocaleZhCN } from "react-day-picker/locale";
 // Lib 统一导出
 // ============================================
 
-export * from "./lib/navigation";
 export * from "./lib/utils";
 
 // ============================================

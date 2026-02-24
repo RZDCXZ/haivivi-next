@@ -1,7 +1,7 @@
 "use client";
 
 import type { PresetPrompt } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
@@ -21,10 +21,6 @@ export function PromptsDataTable({ prompts, total }: PromptsDataTableProps) {
     <DataTable
       columns={columns}
       data={prompts}
-      defaultColumnVisibility={{
-        title: true,
-        content: true,
-      }}
       rowCount={total}
       tableFixed
       toolbarComponent={DataTableToolbar}

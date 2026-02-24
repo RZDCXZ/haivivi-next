@@ -1,7 +1,7 @@
 "use client";
 
 import type { User } from "@repo/services/auth";
-import { DataTable, useDataTableUrlSync } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableUrlSync } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";

@@ -7,7 +7,7 @@ import {
 
 import { PageHeader } from "@/components/page-header";
 import type { PageProps } from "@/types/page";
-import { DataTable } from "./components/table";
+import { FigurineDataTable } from "./components/table";
 import { searchSchema } from "./schema";
 
 export default async function FigurinesPage({ searchParams }: PageProps) {
@@ -22,7 +22,7 @@ export default async function FigurinesPage({ searchParams }: PageProps) {
   return (
     <>
       <PageHeader title="小塑像" />
-      <DataTable data={data} facets={facets} total={total} />
+      <FigurineDataTable data={data} facets={facets} total={total} />
     </>
   );
 }

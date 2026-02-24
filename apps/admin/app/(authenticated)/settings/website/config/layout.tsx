@@ -1,7 +1,8 @@
 "use client";
 
-import { SideNav, type SideNavRoute } from "@repo/ui";
 import type { ReactNode } from "react";
+
+import { SideNav, type SideNavRoute } from "@/components/side-nav";
 
 const navs: SideNavRoute[] = [
   { title: "首页", href: "/settings/website/config/home" },

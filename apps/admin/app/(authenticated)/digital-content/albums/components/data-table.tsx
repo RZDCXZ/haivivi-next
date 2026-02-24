@@ -1,7 +1,7 @@
 "use client";
 
 import type { Album, Facets } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";

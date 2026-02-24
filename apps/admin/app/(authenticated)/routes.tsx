@@ -1,4 +1,3 @@
-import type { NavRoute } from "@repo/ui";
 import {
   BotIcon,
   ChartLineIcon,
@@ -9,6 +8,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 
+import type { NavRoute } from "@/components/nav-bar";
 import { sitemap } from "@/sitemap";
 import type { RouteItem } from "@/types/route";
 

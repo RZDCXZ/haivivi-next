@@ -1,9 +1,10 @@
 "use client";
 
-import { BackButton, InterceptedWrapper, NavBar } from "@repo/ui";
+import { BackButton, InterceptedWrapper } from "@repo/ui";
 import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { NavBar } from "@/components/nav-bar";
 import { detailNavs } from "../../../routes";
 
 const config = detailNavs.voice;

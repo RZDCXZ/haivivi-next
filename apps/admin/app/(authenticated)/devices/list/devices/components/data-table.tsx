@@ -1,11 +1,26 @@
 "use client";
 
 import type { Device, Facets } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
+
+const defaultColumnVisibility = {
+  mfr: false,
+  seller: false,
+  mfrWeek: false,
+  guaranteeDays: false,
+  saleState: false,
+  stockState: false,
+  activateIp: false,
+  activateCity: false,
+  lastSeenAt: false,
+  destroyAt: false,
+  abnormalState: false,
+  imei: false,
+};
 
 type DevicesDataTableProps = {
   devices: Device[];
@@ -27,28 +42,7 @@ export function DevicesDataTable({
     <DataTable
       columns={columns}
       data={devices}
-      defaultColumnVisibility={{
-        sn: true,
-        sku: true,
-        model: true,
-        eid: true,
-        mfr: false,
-        seller: false,
-        mfrWeek: false,
-        guaranteeDays: false,
-        saleState: false,
-        stockState: false,
-        salesOrderNo: true,
-        activateIp: false,
-        activateCity: false,
-        activeAt: true,
-        state: true,
-        lastSeenAt: false,
-        destroyAt: false,
-        abnormalState: false,
-        imei: false,
-        virtualDevice: true,
-      }}
+      defaultColumnVisibility={defaultColumnVisibility}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

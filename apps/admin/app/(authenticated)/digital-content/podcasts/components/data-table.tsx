@@ -1,7 +1,7 @@
 "use client";
 
 import type { Facets, PodcastWithIncludes } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns, type PodcastRow } from "./data-table-columns";

@@ -1,0 +1,19 @@
+---
+description: Import from @repo/ui barrel export, not from internal file paths
+globs:
+  - apps/**/*.tsx
+  - apps/**/*.ts
+---
+
+# @repo/ui 导入规范
+
+始终从 `@repo/ui` 导入，不要引用内部文件路径。
+
+```tsx
+// ✅
+import { DataTable, useDataTableSearch, baseSearchSchema } from "@repo/ui";
+
+// ❌
+import { DataTable } from "@repo/ui/components/data-table";
+import { Button } from "@repo/ui/components/button";
+```

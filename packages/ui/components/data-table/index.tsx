@@ -1,3 +1,4 @@
+export { booleanish } from "@repo/lib/zod-helper";
 export { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 
 export { FilterButton as DataTableFilterButton } from "../filter";
@@ -20,7 +21,6 @@ export * from "./data-table-upload-button";
 export * from "./data-table-view-options";
 export {
   baseSearchSchema,
-  booleanish,
   formToTableFilter,
   tableFilterToForm,
 } from "./helper";

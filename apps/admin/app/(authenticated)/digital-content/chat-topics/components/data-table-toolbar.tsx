@@ -13,8 +13,8 @@ import {
   TooltipContent,
   TooltipTrigger,
   useTableFilters,
+  useUpdateEffect,
 } from "@repo/ui";
-import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 

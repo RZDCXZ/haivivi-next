@@ -1,4 +1,4 @@
-import { booleanish } from "@repo/ui/components/data-table/helper";
+import { booleanish } from "@repo/lib/zod-helper";
 import { z } from "zod";
 
 /** nullish → undefined：接受 null 输入，输出时统一转为 undefined */

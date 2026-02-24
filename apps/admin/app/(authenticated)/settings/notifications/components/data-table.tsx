@@ -1,20 +1,11 @@
 "use client";
 
 import type { Facets, Notification } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
-
-const defaultColumnVisibility = {
-  title: true,
-  createdAt: true,
-  tags: true,
-  status: true,
-  sentAt: true,
-  targetLabels: true,
-};
 
 type NotificationsDataTableProps = {
   notifications: Notification[];
@@ -36,7 +27,6 @@ export function NotificationsDataTable({
     <DataTable
       columns={columns}
       data={notifications}
-      defaultColumnVisibility={defaultColumnVisibility}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

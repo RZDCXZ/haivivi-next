@@ -1,7 +1,8 @@
 "use client";
 
-import { NavBar, type NavRoute } from "@repo/ui";
 import type { ReactNode } from "react";
+
+import { NavBar, type NavRoute } from "@/components/nav-bar";
 
 const navs: NavRoute[] = [
   { title: "营销转化漏斗", href: "/analytics/marketing/funnel" },

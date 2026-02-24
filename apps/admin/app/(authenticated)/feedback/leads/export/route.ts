@@ -1,6 +1,6 @@
 import { ymd, ymdhms } from "@repo/lib/lang";
 import { listLeads } from "@repo/services/haivivi";
-import type { DataTableHeader } from "@repo/ui/components/data-table";
+import type { DataTableHeader } from "@repo/ui";
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 

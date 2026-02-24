@@ -1,11 +1,13 @@
 "use client";
 
 import type { Tag } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
+
+const defaultColumnVisibility = { otherLanguages: false };
 
 type TagsDataTableProps = {
   tags: Tag[];
@@ -21,12 +23,7 @@ export function TagsDataTable({ tags, total }: TagsDataTableProps) {
     <DataTable
       columns={columns}
       data={tags}
-      defaultColumnVisibility={{
-        name: true,
-        color: true,
-        tagPreview: true,
-        otherLanguages: false,
-      }}
+      defaultColumnVisibility={defaultColumnVisibility}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

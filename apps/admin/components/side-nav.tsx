@@ -1,11 +1,11 @@
 "use client";
 
+import { cn } from "@repo/ui";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { buildHref, isRouteActive } from "../lib/navigation";
-import { cn } from "../lib/utils";
 
 export type SideNavRoute = {
   href?: string;

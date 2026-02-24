@@ -1,7 +1,7 @@
 "use client";
 
 import type { Lead } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
@@ -21,10 +21,6 @@ export function LeadsDataTable({ data, total }: LeadsDataTableProps) {
     <DataTable
       columns={columns}
       data={data}
-      defaultColumnVisibility={{
-        email: true,
-        createdAt: true,
-      }}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

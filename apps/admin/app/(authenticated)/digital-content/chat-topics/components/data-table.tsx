@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChatTopic, Facets } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
@@ -27,13 +27,6 @@ export function ChatTopicsDataTable({
     <DataTable
       columns={columns}
       data={data}
-      defaultColumnVisibility={{
-        name: true,
-        prompt: true,
-        characters: true,
-        description: true,
-        isPublished: true,
-      }}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

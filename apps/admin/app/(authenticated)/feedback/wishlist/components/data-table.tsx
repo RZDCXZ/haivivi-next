@@ -1,7 +1,7 @@
 "use client";
 
 import type { WishlistItem } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
@@ -22,12 +22,6 @@ export function WishlistDataTable({
     <DataTable
       columns={columns}
       data={wishlists}
-      defaultColumnVisibility={{
-        name: true,
-        animation: true,
-        createdAt: true,
-        uid: true,
-      }}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

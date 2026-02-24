@@ -1,7 +1,7 @@
 "use client";
 
 import type { DeviceGiftCard, Facets } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
@@ -27,19 +27,6 @@ export function DeviceGiftCardsDataTable({
     <DataTable
       columns={columns}
       data={deviceGiftCards}
-      defaultColumnVisibility={{
-        code: true,
-        campaignId: true,
-        mfrWeek: true,
-        expireAt: true,
-        remark: true,
-        seller: true,
-        mfr: true,
-        user: true,
-        sn: true,
-        useAt: true,
-        createdAt: true,
-      }}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

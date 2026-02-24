@@ -1,17 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-
-import { buildHref, isRouteActive } from "../lib/navigation";
-import { cn } from "../lib/utils";
 import {
+  cn,
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from "./shadcn/navigation-menu";
+} from "@repo/ui";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+
+import { buildHref, isRouteActive } from "../lib/navigation";
 
 export type NavRoute = {
   href?: string;

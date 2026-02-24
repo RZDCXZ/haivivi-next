@@ -1,9 +1,13 @@
 ---
 description: Rules for creating or editing data tables in the admin app
 globs:
+  - apps/admin/**/table.tsx
+  - apps/admin/**/columns.tsx
+  - apps/admin/**/toolbar.tsx
+  - apps/admin/**/row-actions.tsx
+  - apps/admin/**/sheet.tsx
   - apps/admin/**/data-table*.tsx
   - apps/admin/**/data-table*.ts
-  - apps/admin/**/sheet.tsx
 ---
 
 # Data Table Rules
@@ -11,60 +15,55 @@ globs:
 ## File Structure
 
 ```
-feature-name/
-├── page.tsx                          # Server Component
-├── schema.ts                         # Zod search schema
+feature/
+├── page.tsx           # Server Component
+├── schema.ts          # Zod search schema
 └── components/
-    ├── data-table.tsx                # Main table client component
-    ├── data-table-columns.tsx        # Column definitions
-    ├── data-table-toolbar.tsx        # Toolbar with search/filters
-    ├── data-table-row-actions.tsx    # Row action menu (optional)
-    └── sheet.tsx                     # Responsive filter sheet (optional)
+    ├── table.tsx       # Main table (client component)
+    ├── columns.tsx     # Column definitions
+    ├── toolbar.tsx     # Toolbar with filters
+    ├── row-actions.tsx # Row actions (optional)
+    └── sheet.tsx       # Filter sheet (optional)
 ```
 
-## page.tsx + data-table.tsx Pattern (Server-side Pagination)
+## Naming
 
-This is the **default** mode. URL changes trigger server re-fetch via `useDataTableSearch`.
+- Export `{Feature}DataTable`（如 `FigurineDataTable`、`SongDataTable`），不要导出通用的 `DataTable`——那是 `@repo/ui` 的基础组件。
+- Config 对象（如 `defaultColumnVisibility`）提取为模块级常量，禁止在 JSX 中内联。
 
-**page.tsx** — parse searchParams, fetch data in parallel:
+## Server-side Pagination（默认模式）
+
+**page.tsx**:
 
 ```tsx
 export default async function FeaturePage({ searchParams }: PageProps) {
   const { page, size, q, ...filters } = searchSchema.parse(await searchParams);
-  const [items, total, facets] = await Promise.all([
-    listItems({ page, size, filter: { q, ...filters } }),
-    countItems({ q, ...filters }),
-    groupItems("status"),
-  ]);
+  const [items, total, facets] = await Promise.all([...]);
   return <FeatureDataTable items={items} total={total} facets={facets} />;
 }
 ```
 
-**data-table.tsx**:
+**table.tsx**:
 
 ```tsx
 "use client";
 
 export function FeatureDataTable({ items, total, facets }) {
   const tableSearch = useDataTableSearch({ schema: searchSchema, facets });
-  return <DataTable columns={columns} data={items} rowCount={total} {...tableSearch} />;
+  return (
+    <DataTable
+      columns={columns}
+      data={items}
+      rowCount={total}
+      {...tableSearch}
+    />
+  );
 }
 ```
 
-### Alternative: Client-side Pagination (`useDataTableUrlSync`)
+## Client-side Pagination（`useDataTableUrlSync`）
 
-Only for small, bounded datasets (e.g. system accounts, config lists). Data is loaded once in page.tsx, filtering/sorting/pagination all happen client-side. URL sync via `replaceState` (no server re-render).
-
-**page.tsx**:
-
-```tsx
-export default async function FeaturePage() {
-  const items = await listAllItems();
-  return <FeatureDataTable items={items} />;
-}
-```
-
-**data-table.tsx**:
+仅用于小型有界数据集。数据一次加载，客户端过滤/分页，URL 通过 `replaceState` 同步。
 
 ```tsx
 "use client";
@@ -75,20 +74,7 @@ export function FeatureDataTable({ items }) {
 }
 ```
 
-**schema.ts** — define column filter types for URL parsing:
-
-```tsx
-import { baseSearchSchema, booleanish } from "@repo/ui/components/data-table";
-
-export const searchSchema = baseSearchSchema.extend({
-  roles: z.union([z.string(), z.array(z.string())]).optional(),
-  active: booleanish,
-});
-```
-
-## data-table-columns.tsx Pattern
-
-Use `createColumnHelper`. For columns with custom client-side filter logic (e.g. array fields), provide `filterFn`. Set `enableGlobalFilter` per column.
+## Columns
 
 ```tsx
 const columnHelper = createColumnHelper<FeatureRow>();
@@ -97,105 +83,21 @@ export const columns = [
   columnHelper.accessor("name", { header: "Name", enableGlobalFilter: true }),
   columnHelper.accessor("roles", {
     header: "Roles",
-    enableGlobalFilter: false,
-    filterFn: (row, _id, filterValue: string[]) => {
-      const roles = row.getValue<string[]>("roles");
-      return filterValue.some((v) => roles.includes(v));
-    },
+    filterFn: (row, _id, filterValue: string[]) =>
+      filterValue.some((v) => row.getValue<string[]>("roles").includes(v)),
   }),
 ];
 ```
 
-## data-table-toolbar.tsx — Responsive Layout
+## Toolbar — Responsive Layout
 
-Toolbar uses a responsive pattern: faceted filters are inline on large screens (`hidden 2xl:flex`), collapsed into a sheet on small screens (`2xl:hidden`).
-
-```tsx
-export function DataTableToolbar({ table }: { table: Table<T> }) {
-  return (
-    <div className="flex items-center justify-between">
-      <div className="flex flex-1 items-center gap-2">
-        <SearchInput ... />
-
-        {/* Inline filters — large screens only */}
-        <div className="hidden 2xl:flex">
-          <RoleFacetedFilter column={table.getColumn("roles")} />
-        </div>
-
-        {/* Sheet trigger — small screens only */}
-        <div className="2xl:hidden">
-          <MoreFilterSheet table={table}>
-            <DataTableMoreButton table={table} excludes={["q"]} fieldMap={fieldMap} />
-          </MoreFilterSheet>
-        </div>
-
-        <DataTableResetButton onReset={handleReset} table={table} />
-      </div>
-
-      <div className="-space-x-1 flex items-center">
-        <DataTableRefreshButton table={table} />
-        <DataTableAddButton />
-        <DataTableViewOptions table={table} />
-      </div>
-    </div>
-  );
-}
-```
-
-## sheet.tsx — Filter Sheet
-
-The sheet reads current table state (`columnFilters`, `globalFilter`) and syncs back on submit/reset. Works with both `useDataTableSearch` and `useDataTableUrlSync`.
-
-```tsx
-export function MoreFilterSheet({ table, children }: Props) {
-  const [open, setOpen] = useControl(false, controlledOpen, onOpenChange);
-
-  const columnFilters = table.getState().columnFilters;
-  const globalFilter = table.getState().globalFilter as string | undefined;
-
-  const formValues = useMemo(
-    () => ({ ...tableFilterToForm(columnFilters), q: globalFilter }),
-    [columnFilters, globalFilter]
-  );
-
-  const handleFilterSubmit = (data: Record<string, unknown>) => {
-    setTableFilters(table, formToFilter(data));
-    table.setGlobalFilter((data.q as string) || undefined);
-    setOpen(false);
-  };
-
-  const handleFilterReset = () => {
-    table.resetColumnFilters();
-    table.setGlobalFilter(undefined);
-    setOpen(false);
-  };
-
-  return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      {children && <SheetTrigger asChild>{children}</SheetTrigger>}
-      <SheetContent>
-        <SheetHeader>...</SheetHeader>
-        <Form id="filter-form" onSubmit={handleFilterSubmit} value={formValues}>
-          <FormControl label="搜索" name="q"><Input clearable /></FormControl>
-          {/* ... other filter fields */}
-        </Form>
-        <SheetFooter>
-          <Button form="filter-form" type="submit">筛选</Button>
-          <Button onClick={handleFilterReset} variant="outline">重置</Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  );
-}
-```
+Faceted filters 大屏内联（`hidden 2xl:flex`），小屏收入 sheet（`2xl:hidden`）。
 
 ## Key Rules
 
-- `page.tsx` must be a Server Component (no "use client").
-- Data fetching happens only in `page.tsx`, not in client components.
-- `defaultColumnVisibility` should be a module-level constant, not inside the component function.
-- Faceted filters with `multiple` need a matching `filterFn` in column definitions.
-- The `handleReset` in toolbar must clear both `columnFilters` and `globalFilter`.
-- Sheet form must initialize from both `columnFilters` and `globalFilter` to stay in sync.
-- Use `DataTableRefreshButton` for server data refresh; it reads `table.meta.refresh` and `table.meta.pending`.
-- Use `DataTableMoreButton` with `excludes={["q"]}` to avoid showing globalFilter as a badge.
+- `page.tsx` 必须是 Server Component，不加 `"use client"`。
+- 数据获取只在 `page.tsx`，客户端组件不 fetch。
+- `defaultColumnVisibility` 仅在需要默认隐藏某些列时才传，全 `true` 时不要传。传入时必须提取为模块级常量。
+- Faceted filter 的 `multiple` 需配合 column 的 `filterFn`。
+- Toolbar reset 必须同时清除 `columnFilters` 和 `globalFilter`。
+- Sheet form 必须从 `columnFilters` + `globalFilter` 初始化以保持同步。

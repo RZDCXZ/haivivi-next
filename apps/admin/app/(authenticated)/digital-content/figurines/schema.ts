@@ -1,4 +1,4 @@
-import { booleanish } from "@repo/ui/components/data-table/helper";
+import { booleanish } from "@repo/lib/zod-helper";
 import { z } from "zod";
 
 /**

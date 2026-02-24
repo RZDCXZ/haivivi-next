@@ -2,8 +2,7 @@
 
 import { ymdhms } from "@repo/lib/lang";
 import type { Figurine } from "@repo/services/haivivi";
-import { type ColumnDef, createColumnHelper } from "@repo/ui";
-import { MediaCell } from "@repo/ui/components/data-table";
+import { type ColumnDef, createColumnHelper, MediaCell } from "@repo/ui";
 
 import { sitemap } from "@/sitemap";
 import { RowActions } from "./row-actions";

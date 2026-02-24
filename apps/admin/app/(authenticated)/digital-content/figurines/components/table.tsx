@@ -1,10 +1,7 @@
 "use client";
 
 import type { Facets, Figurine } from "@repo/services/haivivi";
-import {
-  DataTable as BaseDataTable,
-  useDataTableSearch,
-} from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./columns";
@@ -16,25 +13,16 @@ type DataTableProps = {
   facets: Facets;
 };
 
-export function DataTable({ data, total, facets }: DataTableProps) {
+export function FigurineDataTable({ data, total, facets }: DataTableProps) {
   const tableSearch = useDataTableSearch({
     schema: searchSchema,
     facets,
   });
 
   return (
-    <BaseDataTable
+    <DataTable
       columns={columns}
       data={data}
-      defaultColumnVisibility={{
-        name: true,
-        figure: true,
-        cover: true,
-        avatar: true,
-        characterId: true,
-        createdAt: true,
-        updatedAt: true,
-      }}
       rowCount={total}
       toolbarComponent={Toolbar}
       {...tableSearch}

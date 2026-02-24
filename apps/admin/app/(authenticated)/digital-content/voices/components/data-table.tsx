@@ -1,11 +1,13 @@
 "use client";
 
 import type { Voice } from "@repo/services/haivivi";
-import { DataTable, useDataTableSearch } from "@repo/ui/components/data-table";
+import { DataTable, useDataTableSearch } from "@repo/ui";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
+
+const defaultColumnVisibility = { otherLanguages: false };
 
 type VoicesDataTableProps = {
   voices: Voice[];
@@ -39,9 +41,7 @@ export function VoicesDataTable({
     <DataTable<Voice>
       columns={columns}
       data={voices}
-      defaultColumnVisibility={{
-        otherLanguages: false,
-      }}
+      defaultColumnVisibility={defaultColumnVisibility}
       rowCount={total}
       toolbarComponent={DataTableToolbar}
       {...tableSearch}

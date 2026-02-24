@@ -1,7 +1,8 @@
 "use client";
 
-import { NavBar, type NavRoute } from "@repo/ui";
 import type { ReactNode } from "react";
+
+import { NavBar, type NavRoute } from "@/components/nav-bar";
 
 const navs: NavRoute[] = [
   { title: "设备活跃度趋势", href: "/analytics/device-activity/trend" },

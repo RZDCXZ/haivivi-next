@@ -1,4 +1,5 @@
-import { baseSearchSchema, booleanish } from "@repo/ui/components/data-table";
+import { booleanish } from "@repo/lib/zod-helper";
+import { baseSearchSchema } from "@repo/ui";
 import { z } from "zod";
 
 export const searchSchema = baseSearchSchema.extend({
