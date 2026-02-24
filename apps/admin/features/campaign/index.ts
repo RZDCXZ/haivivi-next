@@ -4,5 +4,10 @@ export {
   typeLabels,
   typeOptions,
 } from "./constants";
-export { GtmTagFacetedFilter, TypeFacetedFilter } from "./faceted-filter";
-export { GtmTagSelect, TypeSelect } from "./select";
+export {
+  CampaignFacetedFilter,
+  GtmTagFacetedFilter,
+  TypeFacetedFilter,
+} from "./faceted-filter";
+export { useCampaignFilterOptions } from "./hook";
+export { CampaignSelect, GtmTagSelect, TypeSelect } from "./select";

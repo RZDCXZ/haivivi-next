@@ -101,6 +101,7 @@ export * from "./components/truncatable";
 // ============================================
 
 export * from "./hooks/use-control";
+export * from "./hooks/use-media-query";
 export * from "./hooks/use-mobile";
 export * from "./hooks/use-overflow-title";
 export * from "./hooks/use-single-audio-playing";

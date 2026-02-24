@@ -12,6 +12,7 @@ import { mockCampaigns } from "./campaigns";
 import { mockCharacterTriggers } from "./character-triggers";
 import { mockCharacters } from "./characters";
 import { mockChatTopics } from "./chat-topics";
+import { mockDeviceGiftCards } from "./device-gift-cards";
 import { mockDevices } from "./devices";
 import { mockFeedbacks } from "./feedback";
 import { mockFigurines } from "./figurines";
@@ -36,6 +37,8 @@ async function seedUsers() {
   const wishlistIds = mockWishlists.map((w) => w.id);
   const feedbackIds = mockFeedbacks.map((f) => f.id);
 
+  // 先删关联 user 的设备礼品卡，避免删除用户时触发 FK 约束
+  await db.deviceGiftCard.deleteMany({ where: { userId: { in: ids } } });
   await db.feedback.deleteMany({ where: { id: { in: feedbackIds } } });
   await db.wishlist.deleteMany({ where: { id: { in: wishlistIds } } });
   await db.user.deleteMany({ where: { id: { in: ids } } });
@@ -131,6 +134,8 @@ async function seedVirtualDevices() {
 async function seedDevices() {
   const ids = mockDevices.map((d) => d.id);
 
+  // 先删关联 device 的设备礼品卡，避免删除设备时触发 FK 约束
+  await db.deviceGiftCard.deleteMany({ where: { deviceId: { in: ids } } });
   await db.device.deleteMany({ where: { id: { in: ids } } });
   await db.device.createMany({ data: mockDevices });
 
@@ -233,10 +238,22 @@ async function seedFigurines() {
 async function seedCampaigns() {
   const ids = mockCampaigns.map((p) => p.id);
 
+  // 先删关联 campaign 的设备礼品卡，避免删除促销时触发 FK 约束
+  await db.deviceGiftCard.deleteMany({ where: { campaignId: { in: ids } } });
   await db.campaign.deleteMany({ where: { id: { in: ids } } });
   await db.campaign.createMany({ data: mockCampaigns });
 
   console.log(`  ✅ 促销: ${mockCampaigns.length} 条`);
+}
+
+/** seed 设备礼品卡（DeviceGiftCard） */
+async function seedDeviceGiftCards() {
+  const ids = mockDeviceGiftCards.map((card) => card.id);
+
+  await db.deviceGiftCard.deleteMany({ where: { id: { in: ids } } });
+  await db.deviceGiftCard.createMany({ data: mockDeviceGiftCards });
+
+  console.log(`  ✅ 设备礼品卡: ${mockDeviceGiftCards.length} 条`);
 }
 
 /** seed 订阅邮箱 */
@@ -376,6 +393,7 @@ export async function seedMock() {
   await seedCharacterPodcasts(); // 依赖 characters + podcasts
   await seedFigurines();
   await seedCampaigns(); // 依赖 figurines，需在其后执行
+  await seedDeviceGiftCards(); // 依赖 campaigns/users/devices，需在其后执行
   await seedLeads();
   await seedAlbums(); // 依赖 characters（Character），需在 seedCharacters 之后
   await seedChatTopics(); // 依赖 characters（Character），需在 seedCharacters 之后

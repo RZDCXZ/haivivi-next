@@ -68,12 +68,8 @@ function normalizeDateRange(value: unknown): [Date, Date] | undefined {
   }
 
   const [start, end] = values;
-  if (typeof start !== "string" || typeof end !== "string") {
-    return;
-  }
-
-  const startDate = new Date(start);
-  const endDate = new Date(end);
+  const startDate = start instanceof Date ? start : new Date(String(start));
+  const endDate = end instanceof Date ? end : new Date(String(end));
 
   if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
     return;

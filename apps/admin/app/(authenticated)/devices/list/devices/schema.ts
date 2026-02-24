@@ -10,8 +10,17 @@ const activeAtSchema = z
     z
       .string()
       .transform((value) => value.split(",").filter(Boolean))
-      .pipe(z.array(z.string()).length(2)),
-    z.array(z.string()).length(2),
+      .pipe(z.array(z.string()).length(2))
+      .transform(
+        ([from, to]) => [new Date(from), new Date(to)] as [Date, Date]
+      ),
+    z
+      .array(z.string())
+      .length(2)
+      .transform(
+        ([from, to]) => [new Date(from), new Date(to)] as [Date, Date]
+      ),
+    z.tuple([z.date(), z.date()]),
   ])
   .optional();
 

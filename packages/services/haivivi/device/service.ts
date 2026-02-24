@@ -83,10 +83,13 @@ function buildWhereClause(filter: DeviceFilter): Prisma.DeviceWhereInput {
   const where: Prisma.DeviceWhereInput = {};
 
   if (filter.q) {
-    where.OR = [
-      { sn: { contains: filter.q, mode: "insensitive" as const } },
-      { salesOrderNo: { contains: filter.q, mode: "insensitive" as const } },
-    ];
+    const keyword = filter.q.trim();
+    if (keyword) {
+      where.OR = [
+        { sn: { equals: keyword, mode: "insensitive" as const } },
+        { salesOrderNo: { equals: keyword, mode: "insensitive" as const } },
+      ];
+    }
   }
 
   if (filter.sku) {

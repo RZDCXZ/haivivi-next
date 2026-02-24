@@ -29,8 +29,9 @@ model User {
   /// 水位线之后单独已读的通知 ID（水位线推进时清理）
   readNotificationIds        String[]
 
-  wishlists Wishlist[]
-  feedbacks Feedback[]
+  wishlists       Wishlist[]
+  feedbacks       Feedback[]
+  deviceGiftCards DeviceGiftCard[]
 }
 
 // ============================================
@@ -83,49 +84,49 @@ enum CharacterGender {
 
 /// 角色
 model Character {
-  id              String          @id @default(cuid())
+  id              String             @id @default(cuid())
   /// 名称
   name            String
   /// 类型
-  type            CharacterType   @default(IP)
+  type            CharacterType      @default(IP)
   /// 是否内置
-  isBuiltin       Boolean         @default(false)
+  isBuiltin       Boolean            @default(false)
   /// 是否上架
-  isPublished     Boolean         @default(false)
+  isPublished     Boolean            @default(false)
   /// 性别
-  gender          CharacterGender @default(UNKNOWN)
+  gender          CharacterGender    @default(UNKNOWN)
   /// 年龄
-  age             Int?            @default(0)
+  age             Int?               @default(0)
   /// 自定义年龄
-  customAge       String?         @db.Text
+  customAge       String?            @db.Text
   /// 介绍
-  intro           String          @db.Text
+  intro           String             @db.Text
   /// 故事
-  story           String?         @db.Text
+  story           String?            @db.Text
   /// 头像（资源 URL，可为图片或其他类型文件）
-  avatar          String          @db.Text
+  avatar          String             @db.Text
   /// 广告头像（资源 URL，可为图片或其他类型文件）
-  advertiseAvatar String?         @db.Text
+  advertiseAvatar String?            @db.Text
   /// 肖像图（资源 URL，可为图片或其他类型文件）
-  portrait        String?         @db.Text
+  portrait        String?            @db.Text
   /// 背景（资源 URL，可为图片或其他类型文件）
-  background      String?         @db.Text
+  background      String?            @db.Text
   /// 是否布局大图展示
-  isLayoutLarge   Boolean         @default(false)
+  isLayoutLarge   Boolean            @default(false)
   /// 背景颜色
-  bgColor         String?         @db.Text
+  bgColor         String?            @db.Text
   /// 搜索关键字
-  keywords        String?         @db.Text
+  keywords        String?            @db.Text
   /// 角色提示词
-  prompt          String          @db.Text
+  prompt          String             @db.Text
   /// 设计者名称
-  designerName    String          @db.Text
+  designerName    String             @db.Text
   /// 设计者头像（资源 URL，可为图片或其他类型文件）
-  designerAvatar  String          @db.Text
+  designerAvatar  String             @db.Text
   /// 动画者名称
-  animatorName    String          @db.Text
+  animatorName    String             @db.Text
   /// 动画者头像（资源 URL，可为图片或其他类型文件）
-  animatorAvatar  String          @db.Text
+  animatorAvatar  String             @db.Text
   /// 标签
   tags            Tag[]
   /// 小塑像
@@ -137,7 +138,7 @@ model Character {
   /// 关联的专辑
   albums          Album[]
   /// 其他语言
-  otherLanguages  String[]        @default([])
+  otherLanguages  String[]           @default([])
   /// 关联的播客
   podcasts        Podcast[]
   /// 关联的产品系列
@@ -145,25 +146,25 @@ model Character {
   /// 触发器
   triggers        CharacterTrigger[]
   /// 创建时间
-  createdAt       DateTime        @default(now())
+  createdAt       DateTime           @default(now())
   /// 更新时间
-  updatedAt       DateTime        @updatedAt
+  updatedAt       DateTime           @updatedAt
 }
 
 enum VoiceStatus {
-  PENDING   // 未开始（创建时默认状态）
+  PENDING // 未开始（创建时默认状态）
   GENERATING // 生成中
-  READY     // 就绪（生成完成）
-  ERROR     // 错误
+  READY // 就绪（生成完成）
+  ERROR // 错误
 }
 
 /// TTS 模型 
 model TtsModel {
   id String @id @default(cuid())
 
-  name     String  // 模型名称
-  vendor   String  // 厂商，如 volcengine
-  driver   String  // 驱动，如 palr
+  name      String // 模型名称
+  vendor    String // 厂商，如 volcengine
+  driver    String // 驱动，如 palr
   parameter String @db.Text // JSON 参数字符串，如 {"cluster":"volcano_mega","voice":"S_Rs05tVpC"}
 
   voices Voice[]
@@ -217,7 +218,7 @@ model Voice {
   characterId String?
   character   Character? @relation(fields: [characterId], references: [id])
   /// 是否上架
-  published Boolean @default(false)
+  published   Boolean    @default(false)
 
   /// 状态与原因
   status        VoiceStatus @default(PENDING)
@@ -271,27 +272,27 @@ model ChatTopic {
 
 /// 播客
 model Podcast {
-  id          String   @id @default(cuid())
+  id          String      @id @default(cuid())
   /// 标题
-  title       String   @db.Text
+  title       String      @db.Text
   /// 开始时间 (如 10:00:00)
-  startTime   DateTime @db.Time
+  startTime   DateTime    @db.Time
   /// 结束时间 (如 11:00:00)
-  endTime     DateTime @db.Time
+  endTime     DateTime    @db.Time
   /// 简介
-  description String   @db.Text
+  description String      @db.Text
   /// 封面
-  cover       String?  @db.Text
+  cover       String?     @db.Text
   /// 提示词
-  prompt      String   @db.Text
+  prompt      String      @db.Text
   /// 关联角色
   characters  Character[]
   /// 是否上架
-  isPublished Boolean  @default(false)
+  isPublished Boolean     @default(false)
   /// 创建时间
-  createdAt   DateTime @default(now())
+  createdAt   DateTime    @default(now())
   /// 更新时间
-  updatedAt   DateTime @updatedAt
+  updatedAt   DateTime    @updatedAt
 }
 
 /// 小塑像
@@ -350,7 +351,7 @@ model Album {
   /// 关联曲目（AudioTrack）ID 列表
   audioTracks String[]
   /// 是否上架
-  isPublished     Boolean  @default(false)
+  isPublished Boolean  @default(false)
   /// 创建时间
   createdAt   DateTime @default(now())
   /// 更新时间
@@ -466,7 +467,8 @@ model Campaign {
   /// 更新时间
   updatedAt  DateTime     @updatedAt
 
-  figurine Figurine? @relation(fields: [figurineId], references: [id])
+  figurine        Figurine?        @relation(fields: [figurineId], references: [id])
+  deviceGiftCards DeviceGiftCard[]
 }
 
 // ============================================
@@ -564,9 +566,9 @@ model Device {
   model           String
   /// 设备 EID
   eid             String
-  /// 制造商 ID
+  /// 制造商
   mfr             String
-  /// 销售渠道 ID
+  /// 销售渠道
   seller          String
   /// 生产批次
   mfrWeek         String
@@ -601,7 +603,8 @@ model Device {
   /// 更新时间
   updatedAt       DateTime             @updatedAt
 
-  virtualDevice VirtualDevice? @relation(fields: [virtualDeviceId], references: [id])
+  virtualDevice   VirtualDevice?   @relation(fields: [virtualDeviceId], references: [id])
+  deviceGiftCards DeviceGiftCard[]
 
   @@index([sn])
   @@index([salesOrderNo])
@@ -668,4 +671,51 @@ model CharacterTrigger {
   updatedAt   DateTime  @updatedAt
 
   @@index([characterId])
+}
+
+// ============================================
+// 兑换卡 - 设备礼品卡
+// ============================================
+
+/// 设备礼品卡
+model DeviceGiftCard {
+  id         String    @id @default(cuid())
+  /// 礼品卡 CODE
+  code       String
+  /// 促销活动 ID
+  campaignId String
+  /// 生产批次
+  mfrWeek    String
+  /// 兑换截止日期
+  expireAt   DateTime
+  /// 备注
+  remark     String?
+  /// 制造商
+  mfr        String
+  /// 销售渠道
+  seller     String
+  /// 兑换用户 ID
+  userId     String?
+  /// 兑换时间
+  useAt      DateTime?
+  /// 兑换设备 ID
+  deviceId   String?
+  /// 创建时间
+  createdAt  DateTime  @default(now())
+  /// 更新时间
+  updatedAt  DateTime  @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  user     User?    @relation(fields: [userId], references: [id])
+  device   Device?  @relation(fields: [deviceId], references: [id])
+
+  @@index([code])
+  @@index([mfrWeek])
+  @@index([remark])
+  @@index([deviceId])
+  @@index([campaignId])
+  @@index([mfr])
+  @@index([seller])
+  @@index([expireAt])
+  @@index([createdAt])
 }

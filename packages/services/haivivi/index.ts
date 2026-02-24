@@ -16,6 +16,7 @@ export * from "./campaign";
 export * from "./character";
 export * from "./chat-topic";
 export * from "./device";
+export * from "./device-gift-card";
 export { ErrCode } from "./errors";
 export * from "./facet";
 export * from "./feedback";

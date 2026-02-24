@@ -1,10 +1,10 @@
 "use client";
 
 import { Form, FormControl } from "@36node/next-form";
-import { ymd } from "@repo/lib/lang";
 import type { Device } from "@repo/services/haivivi";
 import {
   Button,
+  DateRangePicker,
   formToTableFilter,
   Input,
   Sheet,
@@ -18,8 +18,8 @@ import {
   tableFilterToForm,
   useControl,
 } from "@repo/ui";
-import { DateRangePicker } from "@repo/ui/components/date-range-picker";
 import type { Table } from "@tanstack/react-table";
+import dayjs from "dayjs";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { z } from "zod";
@@ -38,7 +38,7 @@ const multiStringSchema = z
   .transform((value) => (Array.isArray(value) ? value : [value]))
   .optional();
 
-const activeAtSchema = z.array(z.string()).length(2).optional();
+const activeAtSchema = z.tuple([z.date(), z.date()]).optional();
 
 const filterSchema = z.object({
   q: z.string().optional(),
@@ -60,58 +60,6 @@ type MoreFilterSheetProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
-type ActiveAtRangeInputProps = {
-  value?: [string, string];
-  onChange?: (value: [string, string] | undefined) => void;
-};
-
-function toPickerRange(
-  value: [string, string] | undefined
-): [Date, Date] | undefined {
-  if (!value) {
-    return;
-  }
-
-  const [start, end] = value;
-  const startDate = new Date(start);
-  const endDate = new Date(end);
-
-  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
-    return;
-  }
-
-  return [startDate, endDate];
-}
-
-function toFilterRange(
-  value: [Date, Date] | undefined
-): [string, string] | undefined {
-  if (!value) {
-    return;
-  }
-
-  const [startDate, endDate] = value;
-  const start = ymd(startDate);
-  const end = ymd(endDate);
-  if (!(start && end)) {
-    return;
-  }
-
-  return [start, end];
-}
-
-function ActiveAtRangeInput({ value, onChange }: ActiveAtRangeInputProps) {
-  const pickerRange = toPickerRange(value);
-
-  return (
-    <DateRangePicker
-      onChange={(nextRange) => onChange?.(toFilterRange(nextRange))}
-      placeholder="请选择激活时间范围"
-      value={pickerRange}
-    />
-  );
-}
-
 export function MoreFilterSheet({
   table,
   children,
@@ -129,6 +77,15 @@ export function MoreFilterSheet({
   const handleFilterSubmit = (data: z.infer<typeof filterSchema>) => {
     const formObj = formToTableFilter(table, data as Record<string, unknown>);
     formObj.q = data.q || undefined;
+
+    const activeAt = data.activeAt;
+    if (activeAt) {
+      const [start, end] = activeAt;
+      formObj.activeAt = [
+        dayjs(start).startOf("day").toISOString(),
+        dayjs(end).endOf("day").toISOString(),
+      ];
+    }
 
     for (const col of table.getAllLeafColumns()) {
       if (col.getCanFilter() && !(col.id in formObj)) {
@@ -161,14 +118,14 @@ export function MoreFilterSheet({
             schema={filterSchema}
             value={formValues}
           >
-            <FormControl label="SN或订单号" name="q">
-              <Input clearable placeholder="请输入SN或订单号" />
-            </FormControl>
             <FormControl label="SKU" name="sku">
               <Input clearable placeholder="请输入SKU" />
             </FormControl>
             <FormControl label="状态" name="state">
               <StateSelect multiple />
+            </FormControl>
+            <FormControl label="SN或订单号" name="q">
+              <Input clearable placeholder="请输入SN或订单号" />
             </FormControl>
             <FormControl label="制造商" name="mfr">
               <MfrSelect multiple />
@@ -180,7 +137,7 @@ export function MoreFilterSheet({
               <CitySelect multiple />
             </FormControl>
             <FormControl label="激活时间" name="activeAt">
-              <ActiveAtRangeInput />
+              <DateRangePicker placeholder="请选择激活时间" />
             </FormControl>
             <FormControl label="库存状态" name="stockState">
               <StockStateSelect multiple />

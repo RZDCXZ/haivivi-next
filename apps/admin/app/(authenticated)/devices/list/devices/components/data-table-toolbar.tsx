@@ -11,6 +11,7 @@ import {
   DataTableViewOptions,
   SearchInput,
   useDataTableExport,
+  useMediaQuery,
   useTableFilters,
 } from "@repo/ui";
 import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
@@ -37,8 +38,6 @@ const fieldMap: Record<string, string> = {
   saleState: "销售状态",
 };
 
-const excludedColumns = ["q"];
-
 type DataTableToolbarProps = {
   table: Table<Device>;
 };
@@ -50,6 +49,9 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
     table,
     apiEndpoint: `${sitemap.devices.listDevices()}/export`,
   });
+  const { xxl } = useMediaQuery();
+
+  const excludedColumns = xxl ? ["q", "activateCity", "state"] : ["q"];
 
   useUpdateEffect(() => {
     setSearchValue(filters.q ?? "");

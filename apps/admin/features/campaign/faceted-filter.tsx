@@ -4,6 +4,7 @@ import { DataTableFacetedFilter } from "@repo/ui";
 import type { Column } from "@tanstack/react-table";
 
 import { gtmTagOptions, typeOptions } from "./constants";
+import { useCampaignFilterOptions } from "./hook";
 
 type FacetedFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;
@@ -33,6 +34,24 @@ export function GtmTagFacetedFilter<TData, TValue>({
       column={column}
       multiple
       options={gtmTagOptions}
+      title={title}
+    />
+  );
+}
+
+export function CampaignFacetedFilter<TData, TValue>({
+  column,
+  title = "促销",
+}: FacetedFilterProps<TData, TValue>) {
+  const { data, isLoading } = useCampaignFilterOptions();
+
+  return (
+    <DataTableFacetedFilter
+      column={column}
+      loading={isLoading}
+      multiple
+      options={data ?? []}
+      searchPlaceholder="请输入促销名称"
       title={title}
     />
   );

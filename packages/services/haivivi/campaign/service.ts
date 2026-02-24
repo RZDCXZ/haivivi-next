@@ -47,6 +47,20 @@ export async function listCampaigns(
   return rows as Campaign[];
 }
 
+/** 获取全部促销（不分页） */
+export async function listAllCampaigns(
+  filter: CampaignFilter = {}
+): Promise<Campaign[]> {
+  const rows = await db.campaign.findMany({
+    where: buildWhereClause(filter),
+    include: {
+      figurine: { select: { id: true, name: true, avatar: true } },
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+  });
+  return rows as Campaign[];
+}
+
 /** 获取促销列表总数 */
 export async function countCampaigns(
   filter: CampaignFilter = {}
