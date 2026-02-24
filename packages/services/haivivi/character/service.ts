@@ -1,9 +1,12 @@
 import type { Character as PrismaCharacter } from "@repo/db";
-import { db, type Prisma } from "@repo/db";
+import { db, Prisma } from "@repo/db";
 
 import type {
   Character,
   CharacterFilter,
+  CharacterGroupField,
+  CharacterGroupResult,
+  CharacterListItem,
   CreateCharacterInput,
   ListCharactersQuery,
   UpdateCharacterInput,
@@ -40,6 +43,7 @@ export function toCharacter(row: PrismaCharacter): Character {
     isLayoutLarge: row.isLayoutLarge,
     bgColor: row.bgColor ?? null,
     keywords: row.keywords ?? null,
+    otherLanguages: row.otherLanguages ?? [],
     prompt: row.prompt,
     designerName: row.designerName,
     designerAvatar: row.designerAvatar,
@@ -53,13 +57,73 @@ export function toCharacter(row: PrismaCharacter): Character {
 /**
  * CharacterFilter → Prisma where
  *
- * q 转 name 模糊匹配。
+ * q 同时匹配 name/tags.name，支持类型和关系筛选。
  */
 function buildWhereClause(filter: CharacterFilter): Prisma.CharacterWhereInput {
-  const { q, ...rest } = filter;
+  const {
+    q,
+    type,
+    isPublished,
+    isBuiltin,
+    chatTopicIds,
+    albumIds,
+    podcastIds,
+  } = filter;
+  const keyword = q?.trim();
+
   return {
-    ...rest,
-    ...(q && { name: { contains: q, mode: "insensitive" as const } }),
+    ...(keyword && {
+      OR: [
+        { name: { contains: keyword, mode: "insensitive" as const } },
+        {
+          tags: {
+            some: {
+              name: { contains: keyword, mode: "insensitive" as const },
+            },
+          },
+        },
+      ],
+    }),
+    ...(type && {
+      type: Array.isArray(type) ? { in: type } : type,
+    }),
+    ...(isPublished !== undefined && { isPublished }),
+    ...(isBuiltin !== undefined && { isBuiltin }),
+    ...(chatTopicIds?.length && {
+      chatTopics: { some: { id: { in: chatTopicIds } } },
+    }),
+    ...(albumIds?.length && {
+      albums: { some: { id: { in: albumIds } } },
+    }),
+    ...(podcastIds?.length && {
+      podcasts: { some: { id: { in: podcastIds } } },
+    }),
+  };
+}
+
+type CharacterListRow = Prisma.CharacterGetPayload<{
+  include: {
+    tags: { select: { id: true; name: true; color: true } };
+    voices: { select: { id: true; name: true } };
+    _count: {
+      select: {
+        figurines: true;
+        chatTopics: true;
+        albums: true;
+        podcasts: true;
+        productSeries: true;
+        triggers: true;
+      };
+    };
+  };
+}>;
+
+function toCharacterListItem(row: CharacterListRow): CharacterListItem {
+  return {
+    ...toCharacter(row),
+    tags: row.tags,
+    voices: row.voices,
+    _count: row._count,
   };
 }
 
@@ -85,18 +149,32 @@ export async function listAllCharacters(): Promise<Character[]> {
  */
 export async function listCharacters(
   query: ListCharactersQuery = {}
-): Promise<Character[]> {
+): Promise<CharacterListItem[]> {
   const { page = 0, size = 10, ...filter } = query;
   const skip = page * size;
 
   const rows = await db.character.findMany({
     where: buildWhereClause(filter),
+    include: {
+      tags: { select: { id: true, name: true, color: true } },
+      voices: { select: { id: true, name: true } },
+      _count: {
+        select: {
+          figurines: true,
+          chatTopics: true,
+          albums: true,
+          podcasts: true,
+          productSeries: true,
+          triggers: true,
+        },
+      },
+    },
     orderBy: { createdAt: "desc" },
     skip,
     take: size,
   });
 
-  return rows.map(toCharacter);
+  return rows.map(toCharacterListItem);
 }
 
 /**
@@ -112,6 +190,103 @@ export async function countCharacters(
 ): Promise<number> {
   return await db.character.count({
     where: buildWhereClause(filter),
+  });
+}
+
+/** 关联表 EXISTS 条件 */
+function relationExistsCondition(
+  joinTable: string,
+  charCol: string,
+  relCol: string,
+  ids: string[]
+): Prisma.Sql {
+  return Prisma.sql`EXISTS (SELECT 1 FROM ${Prisma.raw(`"${joinTable}"`)} r WHERE r.${Prisma.raw(`"${charCol}"`)} = c."id" AND r.${Prisma.raw(`"${relCol}"`)} = ANY(${ids}))`;
+}
+
+/**
+ * 角色聚合查询（供 countFacets 使用）
+ *
+ * 采用 raw SQL，避免 Prisma groupBy 在复杂关系 where 下的兼容性问题。
+ */
+export async function groupCharacters<G extends CharacterGroupField>(
+  group: [G, ...G[]],
+  filter: CharacterFilter = {}
+): Promise<CharacterGroupResult<G>[]> {
+  const selectCols = group.map((f) => `c."${f}"`).join(", ");
+  const groupByCols = group.map((f) => `c."${f}"`).join(", ");
+
+  const conditions: Prisma.Sql[] = [];
+  const keyword = filter.q?.trim();
+  if (keyword) {
+    conditions.push(
+      Prisma.sql`(
+        c."name" ILIKE ${`%${keyword}%`}
+        OR EXISTS (
+          SELECT 1
+          FROM "_CharacterToTag" ctg
+          JOIN "Tag" t ON t."id" = ctg."B"
+          WHERE ctg."A" = c."id" AND t."name" ILIKE ${`%${keyword}%`}
+        )
+      )`
+    );
+  }
+  if (filter.type) {
+    if (Array.isArray(filter.type)) {
+      conditions.push(Prisma.sql`c."type" = ANY(${filter.type})`);
+    } else {
+      conditions.push(Prisma.sql`c."type" = ${filter.type}`);
+    }
+  }
+  if (filter.isPublished !== undefined) {
+    conditions.push(Prisma.sql`c."isPublished" = ${filter.isPublished}`);
+  }
+  if (filter.isBuiltin !== undefined) {
+    conditions.push(Prisma.sql`c."isBuiltin" = ${filter.isBuiltin}`);
+  }
+  if (filter.chatTopicIds?.length) {
+    conditions.push(
+      relationExistsCondition(
+        "_CharacterToChatTopic",
+        "A",
+        "B",
+        filter.chatTopicIds
+      )
+    );
+  }
+  if (filter.albumIds?.length) {
+    conditions.push(
+      relationExistsCondition("_AlbumToCharacter", "B", "A", filter.albumIds)
+    );
+  }
+  if (filter.podcastIds?.length) {
+    conditions.push(
+      relationExistsCondition(
+        "_CharacterToPodcast",
+        "A",
+        "B",
+        filter.podcastIds
+      )
+    );
+  }
+
+  const whereClause =
+    conditions.length > 0
+      ? Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}`
+      : Prisma.empty;
+
+  const results = await db.$queryRaw<Record<string, unknown>[]>`
+    SELECT ${Prisma.raw(selectCols)}, COUNT(*) AS count
+    FROM "Character" c
+    ${whereClause}
+    GROUP BY ${Prisma.raw(groupByCols)}
+  `;
+
+  return results.map((row) => {
+    const item: Record<string, unknown> = { count: Number(row.count) };
+    for (const field of group) {
+      item[field] = row[field];
+    }
+    return item as CharacterGroupResult<G>;
   });
 }
 

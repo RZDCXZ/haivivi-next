@@ -57,6 +57,16 @@ export async function countAlbums(filter: AlbumFilter = {}): Promise<number> {
   });
 }
 
+/** 获取全部专辑（供筛选下拉使用） */
+export async function listAllAlbums(): Promise<
+  { id: string; title: string }[]
+> {
+  return await db.album.findMany({
+    select: { id: true, title: true },
+    orderBy: { title: "asc" },
+  });
+}
+
 /** 获取单个专辑 */
 export async function getAlbum(
   id: string

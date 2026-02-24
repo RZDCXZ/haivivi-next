@@ -19,7 +19,7 @@ export function CharacterSelect<TMultiple extends boolean = false>({
   onChange,
   placeholder = "请选择角色",
   counts,
-  searchable = false,
+  searchable = true,
   ...props
 }: CharacterSelectProps<TMultiple>) {
   const { data, isLoading } = useAllCharacters();

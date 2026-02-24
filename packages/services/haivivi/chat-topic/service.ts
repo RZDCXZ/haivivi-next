@@ -67,6 +67,16 @@ export async function countChatTopics(
   });
 }
 
+/** 获取全部聊天主题（供筛选下拉使用） */
+export async function listAllChatTopics(): Promise<
+  { id: string; name: string }[]
+> {
+  return await db.chatTopic.findMany({
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
+
 /** 获取单个聊天主题 */
 export async function getChatTopic(id: string): Promise<ChatTopic | null> {
   const topic = await db.chatTopic.findUnique({

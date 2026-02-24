@@ -136,6 +136,14 @@ model Character {
   chatTopics      ChatTopic[]
   /// 关联的专辑
   albums          Album[]
+  /// 其他语言
+  otherLanguages  String[]        @default([])
+  /// 关联的播客
+  podcasts        Podcast[]
+  /// 关联的产品系列
+  productSeries   ProductSeries[]
+  /// 触发器
+  triggers        CharacterTrigger[]
   /// 创建时间
   createdAt       DateTime        @default(now())
   /// 更新时间
@@ -203,13 +211,11 @@ model Voice {
   originalVoice String? @db.Text
 
   /// 外部模型 id (业务上唯一；生成中可为空)
-
   externalModelId String? @unique
 
   /// 关联角色
   characterId String?
   character   Character? @relation(fields: [characterId], references: [id])
-
   /// 是否上架
   published Boolean @default(false)
 
@@ -278,6 +284,8 @@ model Podcast {
   cover       String?  @db.Text
   /// 提示词
   prompt      String   @db.Text
+  /// 关联角色
+  characters  Character[]
   /// 是否上架
   isPublished Boolean  @default(false)
   /// 创建时间
@@ -627,4 +635,37 @@ model VirtualDevice {
   updatedAt DateTime @updatedAt
 
   devices Device[]
+}
+
+// ============================================
+// 产品系列 & 触发器
+// ============================================
+
+/// 产品系列
+model ProductSeries {
+  id         String      @id @default(cuid())
+  /// 名称
+  name       String
+  /// 关联角色
+  characters Character[]
+  /// 创建时间
+  createdAt  DateTime    @default(now())
+  /// 更新时间
+  updatedAt  DateTime    @updatedAt
+}
+
+/// 角色触发器
+model CharacterTrigger {
+  id          String    @id @default(cuid())
+  /// 名称
+  name        String
+  /// 关联角色
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id])
+  /// 创建时间
+  createdAt   DateTime  @default(now())
+  /// 更新时间
+  updatedAt   DateTime  @updatedAt
+
+  @@index([characterId])
 }

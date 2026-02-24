@@ -71,6 +71,8 @@ export type Character = {
   bgColor: string | null;
   /** 搜索关键字 */
   keywords: string | null;
+  /** 其他语言 */
+  otherLanguages: string[];
   /** 角色提示词 */
   prompt: string;
   /** 设计者名称 */
@@ -110,8 +112,57 @@ export type UpdateCharacterInput = Partial<CreateCharacterInput>;
  * 用于 listCharacters、countCharacters 的 where。
  */
 export type CharacterFilter = {
-  /** 名称关键词，模糊匹配（不区分大小写） */
+  /** 名称/标签关键词，模糊匹配（不区分大小写） */
   q?: string;
+  /** 角色类型（支持多选） */
+  type?: CharacterType | CharacterType[];
+  /** 是否上架 */
+  isPublished?: boolean;
+  /** 是否内置 */
+  isBuiltin?: boolean;
+  /** 按聊天主题 ID 筛选（多选） */
+  chatTopicIds?: string[];
+  /** 按专辑 ID 筛选（多选） */
+  albumIds?: string[];
+  /** 按播客 ID 筛选（多选） */
+  podcastIds?: string[];
+};
+
+/** 角色标签 */
+export type CharacterTag = {
+  id: string;
+  name: string;
+  color: string;
+};
+
+/** 角色声音 */
+export type CharacterVoice = {
+  id: string;
+  name: string;
+};
+
+/** 列表项（包含关联字段与计数） */
+export type CharacterListItem = Character & {
+  tags: CharacterTag[];
+  voices: CharacterVoice[];
+  _count: {
+    figurines: number;
+    chatTopics: number;
+    albums: number;
+    podcasts: number;
+    productSeries: number;
+    triggers: number;
+  };
+};
+
+/** 角色可聚合字段 */
+export type CharacterGroupField = "type" | "isPublished";
+
+/** 角色聚合结果 */
+export type CharacterGroupResult<F extends CharacterGroupField> = {
+  [K in F]: Character[K];
+} & {
+  count: number;
 };
 
 /**

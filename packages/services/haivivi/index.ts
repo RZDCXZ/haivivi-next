@@ -23,6 +23,7 @@ export * from "./figurine";
 export * from "./lead";
 export * from "./notification";
 export * from "./page";
+export * from "./podcast";
 export * from "./preset-prompt";
 export * from "./tag";
 export * from "./virtual-device";

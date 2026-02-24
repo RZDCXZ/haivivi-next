@@ -1,12 +1,31 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui";
+import {
+  countCharacters,
+  countFacets,
+  groupCharacters,
+  listCharacters,
+} from "@repo/services/haivivi";
 
-export default function CharactersPage() {
+import { PageHeader } from "@/components/page-header";
+import { CharactersDataTable } from "./components/data-table";
+import { searchSchema } from "./schema";
+
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function CharactersPage({ searchParams }: PageProps) {
+  const { page, size, ...filter } = searchSchema.parse(await searchParams);
+
+  const [data, total, facets] = await Promise.all([
+    listCharacters({ page, size, ...filter }),
+    countCharacters(filter),
+    countFacets(filter, ["type", "isPublished"], groupCharacters),
+  ]);
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>角色列表</CardTitle>
-      </CardHeader>
-      <CardContent />
-    </Card>
+    <>
+      <PageHeader title="角色" />
+      <CharactersDataTable data={data} facets={facets} total={total} />
+    </>
   );
 }

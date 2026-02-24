@@ -7,6 +7,7 @@
 
 import type { SearchInput as DevicesSearch } from "./app/(authenticated)/devices/list/devices/schema";
 import type { SearchInput as AudioTracksSearch } from "./app/(authenticated)/digital-content/audio-tracks/schema";
+import type { SearchInput as CharactersSearch } from "./app/(authenticated)/digital-content/characters/schema";
 import type { SearchInput as ChatTopicsSearch } from "./app/(authenticated)/digital-content/chat-topics/schema";
 import type { SearchInput as PresetPromptsSearch } from "./app/(authenticated)/digital-content/preset-prompts/schema";
 import type { SearchInput as TagsSearch } from "./app/(authenticated)/digital-content/tags/schema";
@@ -79,7 +80,7 @@ export const sitemap = {
     characterFigurines: (id: string) => `/character/${id}/figurines`,
     characterInfo: (id: string) => `/character/${id}/info`,
     characterTriggers: (id: string) => `/character/${id}/triggers`,
-    characters: (search?: PageSearch) => `/digital-content/characters${toSearch(search)}`,
+    characters: (search?: CharactersSearch) => `/digital-content/characters${toSearch(search)}`,
     chatTopic: (id: string) => `/chat-topic/${id}`,
     chatTopicInfo: (id: string) => `/chat-topic/${id}/info`,
     chatTopicTriggers: (id: string) => `/chat-topic/${id}/triggers`,
@@ -91,6 +92,7 @@ export const sitemap = {
     podcasts: (search?: PageSearch) => `/digital-content/podcasts${toSearch(search)}`,
     presetPrompts: (search?: PresetPromptsSearch) => `/digital-content/preset-prompts${toSearch(search)}`,
     tags: (search?: TagsSearch) => `/digital-content/tags${toSearch(search)}`,
+    voice: (id: string) => `/voice/${id}`,
     voices: (search?: PageSearch) => `/digital-content/voices${toSearch(search)}`,
   },
 
