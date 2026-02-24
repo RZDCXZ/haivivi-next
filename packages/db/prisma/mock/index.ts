@@ -148,6 +148,7 @@ async function seedCharacters() {
 
   // 先删引用该角色的 figurine，再删角色，避免 FK 约束
   await db.figurine.deleteMany({ where: { characterId: { in: ids } } });
+  await db.characterTrigger.deleteMany({ where: { characterId: { in: ids } } });
   await db.character.deleteMany({ where: { id: { in: ids } } });
   await db.character.createMany({ data: mockCharacters });
 
