@@ -1,15 +1,14 @@
 "use client";
 
-import type { User } from "@repo/services/auth";
 import {
   DataTableAddButton,
   DataTableMoreButton,
   DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
-  SearchInput,
-  useUpdateEffect,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { User } from "@repo/services/auth";
+import { SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 

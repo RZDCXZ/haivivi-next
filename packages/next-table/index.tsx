@@ -1,7 +1,7 @@
 export { booleanish } from "@repo/lib/zod-helper";
+export { FilterButton as DataTableFilterButton } from "@repo/ui/components/filter";
 export { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 
-export { FilterButton as DataTableFilterButton } from "../filter";
 export * from "./data-table";
 export * from "./data-table-add-button";
 export * from "./data-table-column-header";

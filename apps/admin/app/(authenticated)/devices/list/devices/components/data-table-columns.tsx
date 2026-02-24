@@ -1,7 +1,8 @@
 "use client";
 
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { Device } from "@repo/services/haivivi";
-import { type ColumnDef, createColumnHelper, DetailLink } from "@repo/ui";
+import { DetailLink } from "@repo/ui";
 
 import { ResourceLink } from "@/components/resource-link";
 import { cityFullNameMap } from "@/features/city/district.data";

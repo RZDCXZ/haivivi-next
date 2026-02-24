@@ -1,13 +1,12 @@
 "use client";
 
-import type { Album } from "@repo/services/haivivi";
 import {
   type ColumnDef,
   createColumnHelper,
-  DetailLink,
   MediaCell,
-  Switch,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { Album } from "@repo/services/haivivi";
+import { DetailLink, Switch } from "@repo/ui";
 import Link from "next/link";
 
 import { DataTableRowActions } from "./data-table-row-actions";

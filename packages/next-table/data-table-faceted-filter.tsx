@@ -1,8 +1,7 @@
 import { isEmpty } from "@repo/lib/lang";
+import { FacetedFilter } from "@repo/ui/components/filter";
 import type { Column } from "@tanstack/react-table";
 import type * as React from "react";
-
-import { FacetedFilter } from "../filter";
 
 type DataTableFacetedFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;

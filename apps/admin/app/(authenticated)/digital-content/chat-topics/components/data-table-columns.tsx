@@ -1,7 +1,7 @@
 "use client";
 
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { ChatTopic } from "@repo/services/haivivi";
-import { type ColumnDef, createColumnHelper } from "@repo/ui";
 import { CpuIcon } from "lucide-react";
 import Link from "next/link";
 

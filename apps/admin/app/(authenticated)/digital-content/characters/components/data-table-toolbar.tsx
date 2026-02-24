@@ -1,19 +1,21 @@
 "use client";
 
-import type { CharacterListItem } from "@repo/services/haivivi";
 import {
   DataTableAddButton,
   DataTableMoreButton,
   DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
+  useTableFilters,
+} from "@repo/next-table";
+import type { CharacterListItem } from "@repo/services/haivivi";
+import {
   SearchInput,
   Switch,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
   useMediaQuery,
-  useTableFilters,
   useUpdateEffect,
 } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";

@@ -1,6 +1,7 @@
 "use client";
 
-import { confirm, DataTableRowActions } from "@repo/ui";
+import { DataTableRowActions } from "@repo/next-table";
+import { confirm } from "@repo/ui";
 import type { Row } from "@tanstack/react-table";
 import { toast } from "sonner";
 

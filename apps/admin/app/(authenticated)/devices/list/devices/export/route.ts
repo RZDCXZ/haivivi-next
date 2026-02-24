@@ -1,10 +1,10 @@
+import type { DataTableHeader } from "@repo/next-table";
 import {
   type DeviceSaleState,
   type DeviceState,
   type DeviceStockState,
   listDevices,
 } from "@repo/services/haivivi";
-import type { DataTableHeader } from "@repo/ui";
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 

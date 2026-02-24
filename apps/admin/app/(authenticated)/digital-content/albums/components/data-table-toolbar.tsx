@@ -1,16 +1,15 @@
 "use client";
 
-import type { Album } from "@repo/services/haivivi";
 import {
   DataTableAddButton,
   DataTableMoreButton,
   DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
-  SearchInput,
   useTableFilters,
-  useUpdateEffect,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { Album } from "@repo/services/haivivi";
+import { SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { DataTableFacetedFilter } from "@repo/ui";
+import { DataTableFacetedFilter } from "@repo/next-table";
 import type { Column } from "@tanstack/react-table";
 
 import { ACTIVE_OPTIONS, ROLE_OPTIONS } from "./constants";

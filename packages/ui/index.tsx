@@ -21,7 +21,6 @@ export const DesignSystemProvider = ({
 // ============================================
 export * from "./components/audio-play-button";
 export * from "./components/confirm";
-export * from "./components/data-table";
 export * from "./components/date-picker";
 export * from "./components/date-range-picker";
 export * from "./components/editable-badge";

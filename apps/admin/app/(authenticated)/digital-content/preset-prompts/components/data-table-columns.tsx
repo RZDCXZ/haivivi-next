@@ -1,7 +1,8 @@
 "use client";
 
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { PresetPrompt } from "@repo/services/haivivi";
-import { type ColumnDef, createColumnHelper, Truncatable } from "@repo/ui";
+import { Truncatable } from "@repo/ui";
 
 import { DataTableRowActions } from "./data-table-row-actions";
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { ymdhms } from "@repo/lib/lang";
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { Lead } from "@repo/services/haivivi";
-import { type ColumnDef, createColumnHelper } from "@repo/ui";
 
 const columnHelper = createColumnHelper<Lead>();
 

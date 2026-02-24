@@ -1,11 +1,11 @@
 "use client";
 
 import { isEmpty, isNil } from "@repo/lib/lang";
+import { FilterButton } from "@repo/ui/components/filter";
 import type { Table } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
 import { type ComponentPropsWithoutRef, useMemo } from "react";
 
-import { FilterButton } from "../filter";
 import { getColumnDisplayName } from "./utils";
 
 export type DataTableMoreButtonProps<T = unknown> =

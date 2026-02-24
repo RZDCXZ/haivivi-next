@@ -1,8 +1,9 @@
 "use client";
 
 import { ymdhms } from "@repo/lib/lang";
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { AudioTrackWithIncludes } from "@repo/services/haivivi";
-import { Badge, Checkbox, type ColumnDef, createColumnHelper } from "@repo/ui";
+import { Badge, Checkbox } from "@repo/ui";
 
 import { PublishSwitch } from "@/features/common";
 import { updateAudioTrackAction } from "../actions";

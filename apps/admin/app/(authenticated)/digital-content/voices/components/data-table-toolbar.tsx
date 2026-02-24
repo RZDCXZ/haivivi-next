@@ -1,16 +1,14 @@
 "use client";
 
-import type { Voice } from "@repo/services/haivivi";
 import {
-  Button,
   DataTableMoreButton,
   DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
-  SearchInput,
   useTableFilters,
-  useUpdateEffect,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { Voice } from "@repo/services/haivivi";
+import { Button, SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";

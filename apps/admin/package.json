@@ -19,6 +19,7 @@
     "@repo/db": "workspace:*",
     "@repo/next-config": "workspace:*",
     "@repo/services": "workspace:*",
+    "@repo/next-table": "workspace:*",
     "@repo/ui": "workspace:*",
     "@t3-oss/env-nextjs": "^0.13.8",
     "@tanstack/react-table": "^8.21.3",

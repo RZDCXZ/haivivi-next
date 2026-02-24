@@ -1,7 +1,8 @@
 "use client";
 
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { User } from "@repo/services/auth";
-import { Badge, type ColumnDef, createColumnHelper } from "@repo/ui";
+import { Badge } from "@repo/ui";
 
 import { ActiveSwitch } from "@/features/sys-account";
 import { Roles } from "@/features/sys-account/role";

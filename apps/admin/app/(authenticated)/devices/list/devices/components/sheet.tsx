@@ -1,11 +1,15 @@
 "use client";
 
 import { Form, FormControl } from "@36node/next-form";
+import {
+  formToTableFilter,
+  setTableFilters,
+  tableFilterToForm,
+} from "@repo/next-table";
 import type { Device } from "@repo/services/haivivi";
 import {
   Button,
   DateRangePicker,
-  formToTableFilter,
   Input,
   Sheet,
   SheetContent,
@@ -14,8 +18,6 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-  setTableFilters,
-  tableFilterToForm,
   useControl,
 } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";

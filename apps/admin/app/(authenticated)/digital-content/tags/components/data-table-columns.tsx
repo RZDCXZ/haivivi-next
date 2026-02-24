@@ -1,12 +1,8 @@
 "use client";
 
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { Tag } from "@repo/services/haivivi";
-import {
-  Badge,
-  type ColumnDef,
-  createColumnHelper,
-  Truncatable,
-} from "@repo/ui";
+import { Badge, Truncatable } from "@repo/ui";
 
 import { DataTableRowActions } from "./data-table-row-actions";
 

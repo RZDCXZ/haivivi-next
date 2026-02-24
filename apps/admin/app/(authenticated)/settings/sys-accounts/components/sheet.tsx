@@ -1,6 +1,7 @@
 "use client";
 
 import { Form, FormControl } from "@36node/next-form";
+import { setTableFilters, tableFilterToForm } from "@repo/next-table";
 import type { User } from "@repo/services/auth";
 import {
   Button,
@@ -12,8 +13,6 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-  setTableFilters,
-  tableFilterToForm,
   useControl,
 } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";

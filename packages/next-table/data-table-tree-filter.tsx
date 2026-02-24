@@ -1,12 +1,11 @@
 "use client";
 
-import type { Column } from "@tanstack/react-table";
-
 import {
   type SelectionType,
   TreeFilter,
   type TreeFilterProps,
-} from "../filter";
+} from "@repo/ui/components/filter";
+import type { Column } from "@tanstack/react-table";
 
 type DataTableTreeFilterProps<
   TData,

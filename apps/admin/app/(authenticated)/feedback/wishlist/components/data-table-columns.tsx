@@ -1,8 +1,9 @@
 "use client";
 
 import { ymdhms } from "@repo/lib/lang";
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { WishlistItem } from "@repo/services/haivivi";
-import { type ColumnDef, createColumnHelper, DetailLink } from "@repo/ui";
+import { DetailLink } from "@repo/ui";
 
 import { sitemap } from "@/sitemap";
 

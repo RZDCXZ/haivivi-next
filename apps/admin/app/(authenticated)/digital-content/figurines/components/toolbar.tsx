@@ -1,14 +1,11 @@
 "use client";
 
-import type { Figurine } from "@repo/services/haivivi";
 import {
   DataTableToolbar as BaseDataTableToolbar,
-  Switch,
   setTableFilters,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { Figurine } from "@repo/services/haivivi";
+import { Switch, Tooltip, TooltipContent, TooltipTrigger } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 
 import { CharacterFacetedFilter } from "@/features/character";

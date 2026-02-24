@@ -1,5 +1,5 @@
+import type { DataTableHeader } from "@repo/next-table";
 import { listCampaigns } from "@repo/services/haivivi";
-import type { DataTableHeader } from "@repo/ui";
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 

@@ -1,14 +1,14 @@
 "use client";
 
+import { Button } from "@repo/ui/components/shadcn/button";
 import {
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@repo/ui";
+} from "@repo/ui/components/shadcn/dropdown-menu";
 import { MoreHorizontalIcon } from "lucide-react";
 
 export type RowActionItem =

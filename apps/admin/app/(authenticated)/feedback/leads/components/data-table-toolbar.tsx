@@ -1,18 +1,16 @@
 "use client";
 
 import { ymd } from "@repo/lib/lang";
-import type { Lead } from "@repo/services/haivivi";
 import {
-  Button,
   DataTableExporter,
   DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
-  SearchInput,
   setTableFilters,
   useDataTableExport,
-  useUpdateEffect,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { Lead } from "@repo/services/haivivi";
+import { Button, SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import { FileOutputIcon } from "lucide-react";

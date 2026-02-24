@@ -1,13 +1,12 @@
 "use client";
 
-import type { WishlistItem } from "@repo/services/haivivi";
 import {
-  Button,
   DataTableRefreshButton,
   DataTableViewOptions,
-  SearchInput,
   setTableFilters,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { WishlistItem } from "@repo/services/haivivi";
+import { Button, SearchInput } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import { XIcon } from "lucide-react";

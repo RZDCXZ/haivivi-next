@@ -1,15 +1,14 @@
 "use client";
 
-import type { Notification } from "@repo/services/haivivi";
 import {
   DataTableMoreButton,
   DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
-  SearchInput,
   useTableFilters,
-  useUpdateEffect,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { Notification } from "@repo/services/haivivi";
+import { SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import { useState } from "react";

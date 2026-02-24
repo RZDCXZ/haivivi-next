@@ -1,13 +1,9 @@
 "use client";
 
 import { ymdhms } from "@repo/lib/lang";
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { Feedback } from "@repo/services/haivivi";
-import {
-  type ColumnDef,
-  createColumnHelper,
-  DetailLink,
-  Truncatable,
-} from "@repo/ui";
+import { DetailLink, Truncatable } from "@repo/ui";
 
 import { sitemap } from "@/sitemap";
 

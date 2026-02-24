@@ -1,6 +1,11 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage, DetailLink } from "@repo/ui";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@repo/ui/components/shadcn/avatar";
+import { DetailLink } from "@repo/ui/patterns/intercepted-route";
 import { CpuIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 

@@ -1,12 +1,6 @@
 "use client";
 
-import type { Table } from "@tanstack/react-table";
-import type { ReactNode } from "react";
-import { createContext, useCallback, useContext, useMemo } from "react";
-import type { z } from "zod";
-
-import { useControl } from "../../hooks/use-control";
-import { Button } from "../shadcn/button";
+import { Button } from "@repo/ui/components/shadcn/button";
 import {
   Sheet,
   SheetContent,
@@ -15,7 +9,13 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "../shadcn/sheet";
+} from "@repo/ui/components/shadcn/sheet";
+import { useControl } from "@repo/ui/hooks/use-control";
+import type { Table } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
+import type { z } from "zod";
+
 import { DataTableMoreButton } from "./data-table-more-button";
 import { tableFilterToForm } from "./helper";
 import { setTableFilters } from "./utils";

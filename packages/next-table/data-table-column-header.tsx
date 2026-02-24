@@ -1,3 +1,4 @@
+import { Button } from "@repo/ui/components/shadcn/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,8 +14,6 @@ import {
   ArrowUpIcon,
   EyeOffIcon,
 } from "lucide-react";
-
-import { Button } from "../shadcn/button";
 
 interface DataTableColumnHeaderProps<TData, TValue>
   extends React.HTMLAttributes<HTMLDivElement> {

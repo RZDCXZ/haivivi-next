@@ -1,18 +1,17 @@
 "use client";
 
-import {
-  DataTableAddButton,
-  DataTableRefreshButton,
-  DataTableResetButton,
-  DataTableViewOptions,
-  SearchInput,
-  useTableFilters,
-} from "@repo/ui";
+import { SearchInput } from "@repo/ui/components/input";
 import { useUpdateEffect } from "@repo/ui/hooks/use-update-effect";
 import type { Table } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import type { z } from "zod";
+
+import { DataTableAddButton } from "./data-table-add-button";
+import { DataTableRefreshButton } from "./data-table-refresh-button";
+import { DataTableResetButton } from "./data-table-reset-button";
+import { DataTableViewOptions } from "./data-table-view-options";
+import { useTableFilters } from "./use-table-filters";
 
 export type DataTableToolbarProps<TData = unknown> = {
   table: Table<TData>;

@@ -1,12 +1,12 @@
 "use client";
 
+import { createColumnHelper } from "@repo/next-table";
 import type { Voice } from "@repo/services/haivivi";
 import {
   AudioPlayButton,
   Avatar,
   AvatarFallback,
   AvatarImage,
-  createColumnHelper,
   DetailLink,
   Switch,
   Tooltip,

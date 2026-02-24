@@ -1,6 +1,6 @@
 "use client";
 
-import { DataTableTreeFilter } from "@repo/ui";
+import { DataTableTreeFilter } from "@repo/next-table";
 import type { TreeNodeData } from "@repo/ui/components/tree";
 import type { Column } from "@tanstack/react-table";
 

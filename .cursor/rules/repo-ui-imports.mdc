@@ -5,13 +5,14 @@ globs:
   - apps/**/*.ts
 ---
 
-# @repo/ui 导入规范
+# @repo/ui 和 @repo/next-table 导入规范
 
-始终从 `@repo/ui` 导入，不要引用内部文件路径。
+UI 组件从 `@repo/ui` 导入，数据表格相关从 `@repo/next-table` 导入。不要引用内部文件路径。
 
 ```tsx
 // ✅
-import { DataTable, useDataTableSearch, baseSearchSchema } from "@repo/ui";
+import { DataTable, useDataTableSearch, baseSearchSchema } from "@repo/next-table";
+import { Button, Badge, SearchInput } from "@repo/ui";
 
 // ❌
 import { DataTable } from "@repo/ui/components/data-table";

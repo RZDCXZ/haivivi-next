@@ -1,8 +1,9 @@
 "use client";
 
 import { ymd } from "@repo/lib/lang";
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { DeviceGiftCard } from "@repo/services/haivivi";
-import { type ColumnDef, createColumnHelper, DetailLink } from "@repo/ui";
+import { DetailLink } from "@repo/ui";
 
 import { formatDateTime } from "@/lib/format-date-time";
 import { sitemap } from "@/sitemap";

@@ -1,13 +1,13 @@
 "use client";
 
-import type { Tag } from "@repo/services/haivivi";
 import {
   DataTableAddButton,
   DataTableRefreshButton,
   DataTableViewOptions,
-  SearchInput,
   useTableFilters,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { Tag } from "@repo/services/haivivi";
+import { SearchInput } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 

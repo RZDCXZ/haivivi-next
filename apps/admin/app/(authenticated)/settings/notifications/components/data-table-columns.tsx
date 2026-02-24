@@ -1,14 +1,9 @@
 "use client";
 
 import { ymdhms } from "@repo/lib/lang";
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { Notification } from "@repo/services/haivivi";
-import {
-  Badge,
-  type ColumnDef,
-  createColumnHelper,
-  DetailLink,
-  Truncatable,
-} from "@repo/ui";
+import { Badge, DetailLink, Truncatable } from "@repo/ui";
 import { AlarmClockIcon } from "lucide-react";
 
 import { NotificationStatusDot } from "@/features/notification";

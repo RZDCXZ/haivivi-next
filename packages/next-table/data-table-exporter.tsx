@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@repo/ui/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -8,11 +9,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@repo/ui/components/shadcn/dialog";
+import { Progress } from "@repo/ui/components/shadcn/progress";
 import { CheckIcon, CircleCheck, Loader2 } from "lucide-react";
 import { useTheme } from "next-themes";
 
-import { Button } from "../shadcn/button";
-import { Progress } from "../shadcn/progress";
 import type { UseDataTableExportReturn } from "./use-data-table-export";
 
 export type DataTableExporterProps = UseDataTableExportReturn & {

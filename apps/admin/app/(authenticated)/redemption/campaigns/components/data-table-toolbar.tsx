@@ -1,7 +1,6 @@
 "use client";
 
 import { ymd } from "@repo/lib/lang";
-import type { Campaign } from "@repo/services/haivivi";
 import {
   DataTableAddButton,
   DataTableExportButton,
@@ -10,11 +9,11 @@ import {
   DataTableRefreshButton,
   DataTableResetButton,
   DataTableViewOptions,
-  SearchInput,
   useDataTableExport,
   useTableFilters,
-  useUpdateEffect,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { Campaign } from "@repo/services/haivivi";
+import { SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 

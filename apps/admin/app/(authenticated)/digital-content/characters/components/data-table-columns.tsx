@@ -1,12 +1,8 @@
 "use client";
 
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { CharacterListItem } from "@repo/services/haivivi";
-import {
-  Badge,
-  type ColumnDef,
-  createColumnHelper,
-  DetailLink,
-} from "@repo/ui";
+import { Badge, DetailLink } from "@repo/ui";
 import { CpuIcon } from "lucide-react";
 import Link from "next/link";
 

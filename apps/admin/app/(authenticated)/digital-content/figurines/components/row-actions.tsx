@@ -1,7 +1,7 @@
 "use client";
 
+import { DataTableRowActions } from "@repo/next-table";
 import type { Figurine } from "@repo/services/haivivi";
-import { DataTableRowActions } from "@repo/ui";
 
 import { sitemap } from "@/sitemap";
 

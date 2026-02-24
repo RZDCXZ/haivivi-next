@@ -28,7 +28,7 @@ feature/
 
 ## Naming
 
-- Export `{Feature}DataTable`（如 `FigurineDataTable`、`SongDataTable`），不要导出通用的 `DataTable`——那是 `@repo/ui` 的基础组件。
+- Export `{Feature}DataTable`（如 `FigurineDataTable`、`SongDataTable`），不要导出通用的 `DataTable`——那是 `@repo/next-table` 的基础组件。
 - Config 对象（如 `defaultColumnVisibility`）提取为模块级常量，禁止在 JSX 中内联。
 
 ## Server-side Pagination（默认模式）

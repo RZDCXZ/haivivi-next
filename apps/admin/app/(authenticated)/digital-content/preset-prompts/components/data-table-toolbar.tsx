@@ -1,14 +1,13 @@
 "use client";
 
-import type { PresetPrompt } from "@repo/services/haivivi";
 import {
   DataTableAddButton,
   DataTableRefreshButton,
   DataTableViewOptions,
-  SearchInput,
   useTableFilters,
-  useUpdateEffect,
-} from "@repo/ui";
+} from "@repo/next-table";
+import type { PresetPrompt } from "@repo/services/haivivi";
+import { SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 

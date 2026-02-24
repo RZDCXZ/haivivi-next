@@ -1,14 +1,8 @@
 "use client";
 
+import { type ColumnDef, createColumnHelper } from "@repo/next-table";
 import type { PodcastWithIncludes } from "@repo/services/haivivi";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  type ColumnDef,
-  createColumnHelper,
-  DetailLink,
-} from "@repo/ui";
+import { Avatar, AvatarFallback, AvatarImage, DetailLink } from "@repo/ui";
 
 import { PublishSwitch } from "@/features/common";
 import { sitemap } from "@/sitemap";
