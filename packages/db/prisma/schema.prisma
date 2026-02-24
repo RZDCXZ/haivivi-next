@@ -272,27 +272,29 @@ model ChatTopic {
 
 /// 播客
 model Podcast {
-  id          String      @id @default(cuid())
+  id               String      @id @default(cuid())
   /// 标题
-  title       String      @db.Text
+  title            String      @db.Text
   /// 开始时间 (如 10:00:00)
-  startTime   DateTime    @db.Time
+  startTime        DateTime    @db.Time
   /// 结束时间 (如 11:00:00)
-  endTime     DateTime    @db.Time
+  endTime          DateTime    @db.Time
   /// 简介
-  description String      @db.Text
+  description      String      @db.Text
   /// 封面
-  cover       String?     @db.Text
+  cover            String?     @db.Text
   /// 提示词
-  prompt      String      @db.Text
+  prompt           String      @db.Text
   /// 关联角色
-  characters  Character[]
+  characters       Character[]
+  /// 参与人数
+  participantCount Int         @default(0)
   /// 是否上架
-  isPublished Boolean     @default(false)
+  isPublished      Boolean     @default(false)
   /// 创建时间
-  createdAt   DateTime    @default(now())
+  createdAt        DateTime    @default(now())
   /// 更新时间
-  updatedAt   DateTime    @updatedAt
+  updatedAt        DateTime    @updatedAt
 }
 
 /// 小塑像

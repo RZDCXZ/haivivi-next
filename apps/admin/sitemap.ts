@@ -9,6 +9,7 @@ import type { SearchInput as DevicesSearch } from "./app/(authenticated)/devices
 import type { SearchInput as AudioTracksSearch } from "./app/(authenticated)/digital-content/audio-tracks/schema";
 import type { SearchInput as CharactersSearch } from "./app/(authenticated)/digital-content/characters/schema";
 import type { SearchInput as ChatTopicsSearch } from "./app/(authenticated)/digital-content/chat-topics/schema";
+import type { SearchInput as PodcastsSearch } from "./app/(authenticated)/digital-content/podcasts/schema";
 import type { SearchInput as PresetPromptsSearch } from "./app/(authenticated)/digital-content/preset-prompts/schema";
 import type { SearchInput as TagsSearch } from "./app/(authenticated)/digital-content/tags/schema";
 import type { SearchInput as LeadsSearch } from "./app/(authenticated)/feedback/leads/schema";
@@ -89,7 +90,7 @@ export const sitemap = {
     figurineEdit: (id: string) => `/figurine/${id}/edit`,
     figurines: (search?: PageSearch) => `/digital-content/figurines${toSearch(search)}`,
     podcast: (id: string) => `/podcast/${id}`,
-    podcasts: (search?: PageSearch) => `/digital-content/podcasts${toSearch(search)}`,
+    podcasts: (search?: PodcastsSearch) => `/digital-content/podcasts${toSearch(search)}`,
     presetPrompts: (search?: PresetPromptsSearch) => `/digital-content/preset-prompts${toSearch(search)}`,
     tags: (search?: TagsSearch) => `/digital-content/tags${toSearch(search)}`,
     voice: (id: string) => `/voice/${id}`,

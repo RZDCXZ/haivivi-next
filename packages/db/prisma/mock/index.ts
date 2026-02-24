@@ -113,9 +113,30 @@ async function seedVoices() {
 /** seed 播客（Podcast） */
 async function seedPodcasts() {
   const ids = mockPodcasts.map((p) => p.id);
+  const characterIds = mockCharacters.map((c) => c.id);
 
   await db.podcast.deleteMany({ where: { id: { in: ids } } });
   await db.podcast.createMany({ data: mockPodcasts });
+
+  // 多对多关联需要逐条 update + connect，createMany 不支持嵌套写入
+  for (let index = 0; index < mockPodcasts.length; index++) {
+    const podcast = mockPodcasts[index];
+    const base = index % characterIds.length;
+    const relatedCharacterIds = [
+      characterIds[base],
+      characterIds[(base + 7) % characterIds.length],
+      characterIds[(base + 13) % characterIds.length],
+    ];
+
+    await db.podcast.update({
+      where: { id: podcast.id },
+      data: {
+        characters: {
+          connect: relatedCharacterIds.map((id) => ({ id })),
+        },
+      },
+    });
+  }
 
   console.log(`  ✅ 播客: ${mockPodcasts.length} 条`);
 }
@@ -382,6 +403,7 @@ export async function seedMock() {
   await seedPresetPrompts();
   await seedUsers();
   await seedWishlists();
+  await seedCharacters(); // 角色依赖较多，优先创建
   await seedAudioTracks();
   await seedTags();
   await seedCharacters(); // 角色在声音和小塑像之前

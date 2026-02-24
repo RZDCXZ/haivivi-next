@@ -14,9 +14,9 @@ function time(hour: number, minute = 0): Date {
 }
 
 /** Mock 数据要求 id 必填，确保固定 ID 幂等 */
-type PodcastSeed = Prisma.PodcastCreateInput & { id: string };
+type PodcastSeed = Prisma.PodcastUncheckedCreateInput & { id: string };
 
-export const mockPodcasts: PodcastSeed[] = [
+const rawPodcasts: Omit<PodcastSeed, "participantCount">[] = [
   {
     id: "mock_podcast_01",
     title: "早安故事会",
@@ -568,3 +568,11 @@ export const mockPodcasts: PodcastSeed[] = [
     isPublished: true,
   },
 ];
+
+export const mockPodcasts: PodcastSeed[] = rawPodcasts.map(
+  (podcast, index) => ({
+    ...podcast,
+    // 参与人数使用稳定分布，保证每次 seed 结果一致
+    participantCount: (index % 25) + 1,
+  })
+);
