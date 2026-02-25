@@ -1,6 +1,4 @@
 @import "@repo/ui/styles/globals.css";
 
-/* 扫描 admin 应用的源文件，确保任意值类（如 w-[70px]）能被编译 */
 @source "../**/*.{ts,tsx}";
-/* 扫描 next-form 包的源文件，确保其 Tailwind 类（如 gap-5、space-y-2）被编译 */
-@source "../../../packages/next-form/src/**/*.{ts,tsx}";
+@source "../../../packages/**/*.{ts,tsx}";
