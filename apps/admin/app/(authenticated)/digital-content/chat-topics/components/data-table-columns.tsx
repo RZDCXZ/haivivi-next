@@ -51,7 +51,7 @@ export const columns = [
       return (
         <Link
           className="text-blue-500"
-          href={`/digital-content/characters?chatTopicId=${row.original.id}`}
+          href={`/digital-content/characters?chatTopicIds=${row.original.id}`}
         >
           {characters.length}
         </Link>

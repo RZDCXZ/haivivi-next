@@ -52,7 +52,7 @@ export const columns = [
       return (
         <Link
           className="text-blue-500"
-          href={`/digital-content/characters?albumId=${row.original.id}`}
+          href={`/digital-content/characters?albumIds=${row.original.id}`}
         >
           {characters.length}
         </Link>

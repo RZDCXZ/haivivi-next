@@ -44,7 +44,7 @@ export const columns = [
       return (
         <a
           className="text-primary underline-offset-4 hover:underline"
-          href={`/digital-content/characters?podcastId=${row.original.id}`}
+          href={`/digital-content/characters?podcastIds=${row.original.id}`}
           title={names}
         >
           {characters.length}
