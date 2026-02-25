@@ -33,7 +33,7 @@ export const columns = [
         return;
       }
       return (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex gap-1">
           {tags.map((tag) => (
             <Badge className="rounded-md" key={tag} variant="secondary">
               {tag}

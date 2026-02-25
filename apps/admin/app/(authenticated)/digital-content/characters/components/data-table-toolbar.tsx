@@ -8,7 +8,6 @@ import {
   DataTableViewOptions,
   useTableFilters,
 } from "@repo/next-table";
-import type { CharacterListItem } from "@repo/services/haivivi";
 import {
   SearchInput,
   Switch,
@@ -24,6 +23,7 @@ import { useState } from "react";
 import { CharacterTypeFacetedFilter } from "@/features/character";
 import { PublishedFacetedFilter } from "@/features/common";
 import { searchSchema } from "../schema";
+import type { CharacterListItem } from "../types";
 import { MoreFilterSheet } from "./sheet";
 
 const fieldMap: Record<string, string> = {

@@ -12,7 +12,6 @@ import {
   useDataTableExport,
   useTableFilters,
 } from "@repo/next-table";
-import type { Campaign } from "@repo/services/haivivi";
 import { SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
@@ -20,6 +19,7 @@ import { useState } from "react";
 import { GtmTagFacetedFilter, TypeFacetedFilter } from "@/features/campaign";
 import { CAMPAIGNS_PATH } from "../constants";
 import { searchSchema } from "../schema";
+import type { CampaignListItem } from "../types";
 import { MoreFilterSheet } from "./sheet";
 
 const fieldMap: Record<string, string> = {
@@ -30,7 +30,7 @@ const fieldMap: Record<string, string> = {
 const excludedColumns = ["q"];
 
 type DataTableToolbarProps = {
-  table: Table<Campaign>;
+  table: Table<CampaignListItem>;
 };
 
 export function DataTableToolbar({ table }: DataTableToolbarProps) {

@@ -1,4 +1,4 @@
-import { db } from "@repo/db";
+import { db, type Prisma } from "@repo/db";
 
 import type {
   CreatePresetPromptInput,
@@ -9,73 +9,68 @@ import type {
 } from "./types";
 
 /**
- * PresetPrompt 服务函数
+ * 预设提示词服务
  *
- * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
+ * CRUD 与分页列表，仅做数据访问，入参校验由上层（Actions）负责。
  */
 
-const buildWhereClause = ({ q, ...rest }: PresetPromptFilter) => ({
-  ...rest,
-  ...(q && {
-    title: { contains: q, mode: "insensitive" as const },
-  }),
-});
+function buildWhereClause(
+  filter: PresetPromptFilter
+): Prisma.PresetPromptWhereInput {
+  const { q, ...rest } = filter;
+  return {
+    ...rest,
+    ...(q && {
+      title: { contains: q, mode: "insensitive" as const },
+    }),
+  };
+}
 
-/** 获取预设提示词列表 */
-export async function listPresetPrompts(
+/** 分页查询预设提示词列表 */
+export function listPresetPrompts(
   query: ListPresetPromptsQuery = {}
 ): Promise<PresetPrompt[]> {
   const { page = 0, size = 10, ...filter } = query;
   const skip = page * size;
 
-  const prompts = await db.presetPrompt.findMany({
+  return db.presetPrompt.findMany({
     where: buildWhereClause(filter),
     orderBy: { createdAt: "desc" },
     skip,
     take: size,
   });
-
-  return prompts;
 }
 
-/** 获取预设提示词列表总数 */
-export async function countPresetPrompts(
+/** 统计预设提示词总数 */
+export function countPresetPrompts(
   filter: PresetPromptFilter = {}
 ): Promise<number> {
-  return await db.presetPrompt.count({
+  return db.presetPrompt.count({
     where: buildWhereClause(filter),
   });
 }
 
-/** 获取单个预设提示词 */
-export async function getPresetPrompt(
-  id: string
-): Promise<PresetPrompt | null> {
-  const prompt = await db.presetPrompt.findUnique({
-    where: { id },
-  });
-
-  return prompt;
+/** 按 ID 查询单个预设提示词 */
+export function getPresetPrompt(id: string): Promise<PresetPrompt | null> {
+  return db.presetPrompt.findUnique({ where: { id } });
 }
 
 /** 创建预设提示词 */
-export async function createPresetPrompt(
+export function createPresetPrompt(
   data: CreatePresetPromptInput
 ): Promise<PresetPrompt> {
-  const prompt = await db.presetPrompt.create({ data });
-
-  return prompt;
+  return db.presetPrompt.create({ data });
 }
 
 /** 更新预设提示词 */
-export async function updatePresetPrompt(
+export function updatePresetPrompt(
   id: string,
   data: UpdatePresetPromptInput
 ): Promise<PresetPrompt> {
-  return await db.presetPrompt.update({ where: { id }, data });
+  return db.presetPrompt.update({ where: { id }, data });
 }
 
 /** 删除预设提示词 */
-export async function deletePresetPrompt(id: string): Promise<PresetPrompt> {
-  return await db.presetPrompt.delete({ where: { id } });
+export function deletePresetPrompt(id: string): Promise<PresetPrompt> {
+  return db.presetPrompt.delete({ where: { id } });
 }

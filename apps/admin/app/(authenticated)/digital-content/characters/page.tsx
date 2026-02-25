@@ -13,11 +13,23 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+const listOptions = {
+  include: { tags: true, voices: true },
+  count: {
+    figurines: true,
+    chatTopics: true,
+    albums: true,
+    podcasts: true,
+    productSeries: true,
+    triggers: true,
+  },
+} as const;
+
 export default async function CharactersPage({ searchParams }: PageProps) {
   const { page, size, ...filter } = searchSchema.parse(await searchParams);
 
   const [data, total, facets] = await Promise.all([
-    listCharacters({ page, size, ...filter }),
+    listCharacters({ page, size, ...filter }, listOptions),
     countCharacters(filter),
     countFacets(filter, ["type", "isPublished"], groupCharacters),
   ]);

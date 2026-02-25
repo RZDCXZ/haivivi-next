@@ -21,11 +21,11 @@ type DataTableToolbarProps = {
 export function DataTableToolbar({ table }: DataTableToolbarProps) {
   const { filters, setFilters } = useTableFilters(table, searchSchema);
   // 本地搜索输入状态
-  const [searchValue, setSearchValue] = useState(filters.q);
+  const [searchValue, setSearchValue] = useState(filters.q ?? "");
 
   // 同步过滤器到搜索框（跳过首次渲染，避免多渲染一次）
   useUpdateEffect(() => {
-    setSearchValue(filters.q);
+    setSearchValue(filters.q ?? "");
   }, [filters.q]);
 
   // 处理搜索 — 通过表格的列过滤器机制，自动触发加载遮罩

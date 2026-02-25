@@ -5,7 +5,7 @@ import {
   DataTableViewOptions,
   setTableFilters,
 } from "@repo/next-table";
-import type { WishlistItem } from "@repo/services/haivivi";
+import type { Wishlist } from "@repo/services/haivivi";
 import { Button, SearchInput } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import dayjs from "dayjs";
@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DateRangeTableFilter } from "@/components/data-table-filter";
 
 type DataTableToolbarProps = {
-  table: Table<WishlistItem>;
+  table: Table<Wishlist>;
 };
 
 export function DataTableToolbar({ table }: DataTableToolbarProps) {
@@ -33,7 +33,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
     [filters]
   );
 
-  const [searchValue, setSearchValue] = useState(currentSearch);
+  const [searchValue, setSearchValue] = useState(currentSearch ?? "");
 
   const createdAt = useMemo(() => {
     if (!(currentCreatedAt?.[0] && currentCreatedAt?.[1])) {
@@ -48,7 +48,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
   }, [currentCreatedAt]);
 
   useEffect(() => {
-    setSearchValue(currentSearch);
+    setSearchValue(currentSearch ?? "");
   }, [currentSearch]);
 
   // 处理搜索

@@ -1,21 +1,26 @@
+import type { Lead } from "@repo/db";
+
 import type { Query } from "../../types";
 
 /* -------------------------------------------------------------------------------------------------
- * Lead 订阅邮箱
+ * Lead 订阅邮箱 - Prisma re-exports
  * -----------------------------------------------------------------------------------------------*/
 
-/** 订阅邮箱 */
-export type Lead = {
-  id: string;
-  email: string; // 邮箱地址
-  createdAt: Date; // 订阅时间
-};
+export type { Lead };
 
-/** 订阅邮箱筛选条件 */
+/**
+ * 列表/统计筛选条件
+ */
 export type LeadFilter = {
-  q?: string; // 邮箱模糊搜索
-  createdAt?: [string, string]; // [startDate, endDate] ISO string
+  /** 邮箱模糊搜索 */
+  q?: string;
+  /** [startDate, endDate] ISO string */
+  createdAt?: [string, string];
 };
 
-/** 订阅邮箱列表查询参数 */
+/**
+ * 列表查询参数
+ *
+ * 分页（Query） + LeadFilter。
+ */
 export type ListLeadsQuery = Query<LeadFilter>;

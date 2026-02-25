@@ -42,6 +42,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ava",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330033258_81377c79.jpg",
+    createdAt: new Date("2025-02-10"),
   },
   {
     id: "mock_character_02",
@@ -71,6 +72,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ava",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330033258_81377c79.jpg",
+    createdAt: new Date("2025-02-05"),
   },
   {
     id: "mock_character_03",
@@ -103,6 +105,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "第七印象文化传媒（深圳）有限公司",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/char/695f186d4268c1c656070596/a/a/1767840867348_8b5070e0.jpeg",
+    createdAt: new Date("2025-01-28"),
   },
   {
     id: "mock_character_04",
@@ -134,6 +137,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ava",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330033258_81377c79.jpg",
+    createdAt: new Date("2025-01-18"),
   },
   {
     id: "mock_character_05",
@@ -163,6 +167,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "梁小溪",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/char/695372531ada8923d85ab2db/a/a/1767090772311_807386e3.png",
+    createdAt: new Date("2025-01-06"),
   },
   {
     id: "mock_character_06",
@@ -195,6 +200,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ultrapark",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/char/694379551ada8923d857e8cb/a/a/1766998775325_c612e3d9.png",
+    createdAt: new Date("2024-12-28"),
   },
   {
     id: "mock_character_07",
@@ -225,6 +231,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ava",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330033258_81377c79.jpg",
+    createdAt: new Date("2024-12-14"),
   },
   {
     id: "mock_character_08",
@@ -256,6 +263,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chake",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330030298_b580da28.jpg",
+    createdAt: new Date("2024-12-03"),
   },
   {
     id: "mock_character_09",
@@ -287,6 +295,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chake",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330030298_b580da28.jpg",
+    createdAt: new Date("2024-11-26"),
   },
   {
     id: "mock_character_10",
@@ -318,6 +327,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "枣孖",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/char/69291e132c7970b3648b3181/a/a/1764816740503_2b8f79bb.png",
+    createdAt: new Date("2024-11-13"),
   },
   {
     id: "mock_character_11",
@@ -348,6 +358,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Gao",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/char/69086404f4fe454ebb637078/d/a/1762158110453_6ba12deb.jpeg",
+    createdAt: new Date("2024-10-28"),
   },
   {
     id: "mock_character_12",
@@ -379,6 +390,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "AA",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753329737831_ae89b86e.png",
+    createdAt: new Date("2024-10-18"),
   },
   {
     id: "mock_character_13",
@@ -410,6 +422,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "AA",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753329753327_27ed67b5.png",
+    createdAt: new Date("2024-10-03"),
   },
   {
     id: "mock_character_14",
@@ -441,6 +454,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "QQ",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330031650_9745b29c.jpg",
+    createdAt: new Date("2024-09-25"),
   },
   {
     id: "mock_character_15",
@@ -472,6 +486,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "QQ",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330036562_12c19646.jpg",
+    createdAt: new Date("2024-09-13"),
   },
   {
     id: "mock_character_16",
@@ -505,6 +520,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ultrapark",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/char/6880790a69767b0001adf5e1/a/a/1766998291323_c2b50970.png",
+    createdAt: new Date("2024-08-30"),
   },
   {
     id: "mock_character_17",
@@ -538,6 +554,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ultrapark",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/char/688076b906c89832be3e3bc4/a/a/1766998606142_ea3213b7.png",
+    createdAt: new Date("2024-08-19"),
   },
   {
     id: "mock_character_18",
@@ -570,6 +587,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Natalie",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/resources/1753330030298_b580da28.jpg",
+    createdAt: new Date("2024-08-10"),
   },
   {
     id: "mock_character_19",
@@ -601,6 +619,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Lecoco",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/portal/character/1750737296414_55d02f52.jpeg",
+    createdAt: new Date("2024-07-28"),
   },
   {
     id: "mock_character_20",
@@ -632,6 +651,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "nazaza",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1745809757682_4e704dd0.jpeg",
+    createdAt: new Date("2024-07-13"),
   },
   {
     id: "mock_character_21",
@@ -663,6 +683,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "nazaza",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1745464653996_a3085bf7.jpeg",
+    createdAt: new Date("2024-07-03"),
   },
   {
     id: "mock_character_22",
@@ -694,6 +715,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "nazaza",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1745464365581_cf3d34fb.jpeg",
+    createdAt: new Date("2024-06-17"),
   },
   {
     id: "mock_character_23",
@@ -725,6 +747,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "nazaza",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1745461351619_d4d785d9.jpeg",
+    createdAt: new Date("2024-06-05"),
   },
   {
     id: "mock_character_24",
@@ -756,6 +779,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "nazaza",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1745407685960_2e43b674.jpeg",
+    createdAt: new Date("2024-05-28"),
   },
   {
     id: "mock_character_25",
@@ -787,6 +811,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "nazaza",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1745407244498_708f503f.jpeg",
+    createdAt: new Date("2024-05-14"),
   },
   {
     id: "mock_character_26",
@@ -818,6 +843,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chuan",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1743572332090_47998794.jpg",
+    createdAt: new Date("2024-05-03"),
   },
   {
     id: "mock_character_27",
@@ -849,6 +875,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ben",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1743572008085_07fc4b73.jpg",
+    createdAt: new Date("2024-04-20"),
   },
   {
     id: "mock_character_28",
@@ -880,6 +907,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "第七印象文化传媒（深圳）有限公司",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1744103390771_803e9a4a.jpeg",
+    createdAt: new Date("2024-04-11"),
   },
   {
     id: "mock_character_29",
@@ -911,6 +939,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Rex",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1740037415764_9185dafb.jpeg",
+    createdAt: new Date("2024-03-27"),
   },
   {
     id: "mock_character_30",
@@ -942,6 +971,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Rex",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1739786275146_ddd4f18c.jpeg",
+    createdAt: new Date("2024-03-17"),
   },
   {
     id: "mock_character_31",
@@ -973,6 +1003,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chuan",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1737008975302_5355dcec.png",
+    createdAt: new Date("2024-03-05"),
   },
   {
     id: "mock_character_32",
@@ -1004,6 +1035,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chuan",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1737008769073_592f6d6f.png",
+    createdAt: new Date("2024-02-20"),
   },
   {
     id: "mock_character_33",
@@ -1035,6 +1067,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Nine",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1736235095733_9d028116.jpeg",
+    createdAt: new Date("2024-02-04"),
   },
   {
     id: "mock_character_34",
@@ -1066,6 +1099,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Nine",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1736237068435_86e75949.jpeg",
+    createdAt: new Date("2024-01-27"),
   },
   {
     id: "mock_character_35",
@@ -1097,6 +1131,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chuan",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1732525892754_dc2f24af.jpg",
+    createdAt: new Date("2024-01-16"),
   },
   {
     id: "mock_character_36",
@@ -1128,6 +1163,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ztron",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1731258236602_6c7beed7.jpg",
+    createdAt: new Date("2024-01-03"),
   },
   {
     id: "mock_character_37",
@@ -1159,6 +1195,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chuan",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1730777070837_0fe7aa35.jpg",
+    createdAt: new Date("2023-12-19"),
   },
   {
     id: "mock_character_38",
@@ -1190,6 +1227,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "pupu",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1730702679457_d229deb5.jpg",
+    createdAt: new Date("2023-12-10"),
   },
   {
     id: "mock_character_39",
@@ -1221,6 +1259,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "bubu",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1730344016316_d32896fe.jpeg",
+    createdAt: new Date("2023-11-28"),
   },
   {
     id: "mock_character_40",
@@ -1252,6 +1291,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "bubu",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1730168858191_1ab0ef86.jpg",
+    createdAt: new Date("2023-11-18"),
   },
   {
     id: "mock_character_41",
@@ -1283,6 +1323,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "bubu",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1730077877939_66a3a209.jpg",
+    createdAt: new Date("2023-11-04"),
   },
   {
     id: "mock_character_42",
@@ -1314,6 +1355,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "bubu",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1729062000992_dcaa5626.jpg",
+    createdAt: new Date("2023-10-19"),
   },
   {
     id: "mock_character_43",
@@ -1345,6 +1387,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "bubu",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1728891881179_fde021d6.jpg",
+    createdAt: new Date("2023-10-08"),
   },
   {
     id: "mock_character_44",
@@ -1376,6 +1419,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chuan",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1728721607257_7ecbc1c2.jpg",
+    createdAt: new Date("2023-09-30"),
   },
   {
     id: "mock_character_45",
@@ -1407,6 +1451,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ben",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1727680642130_f2c5f5c7.jpeg",
+    createdAt: new Date("2023-09-17"),
   },
   {
     id: "mock_character_46",
@@ -1438,6 +1483,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Ben",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1727680045559_6f788bf6.jpeg",
+    createdAt: new Date("2023-09-02"),
   },
   {
     id: "mock_character_47",
@@ -1469,6 +1515,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "bubu",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1727147966408_56fd1c1a.jpg",
+    createdAt: new Date("2023-08-21"),
   },
   {
     id: "mock_character_48",
@@ -1500,6 +1547,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "bubu",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1727147655869_84bbd317.jpg",
+    createdAt: new Date("2023-08-12"),
   },
   {
     id: "mock_character_49",
@@ -1531,6 +1579,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chuan",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1723620929371_4e67430c.jpg",
+    createdAt: new Date("2023-07-29"),
   },
   {
     id: "mock_character_50",
@@ -1562,6 +1611,7 @@ export const mockCharacters: CharacterSeed[] = [
     animatorName: "Chuan",
     animatorAvatar:
       "https://static.haivivi.cn/bubblepal/character/1723600233744_5d0257d2.jpg",
+    createdAt: new Date("2023-07-19"),
   },
 ];
 

@@ -1,0 +1,112 @@
+---
+description: Service layer conventions - dynamic include/count, type design, raw SQL column mapping
+globs: packages/services/**/*.ts
+alwaysApply: false
+---
+
+# Service Layer Conventions
+
+## 动态 Include / Count 模式
+
+服务函数通过 `options` 参数支持按需加载关联和计数，返回类型根据泛型自动推断。
+
+### 类型定义（types.ts）
+
+```typescript
+// 1. 实体类型从 @repo/db 导入并 re-export
+import type { Character } from "@repo/db";
+export type { Character };
+
+// 2. Include / Count 定义可选关联
+export type CharacterInclude = {
+  tags?: boolean;
+  voices?: boolean;
+};
+
+export type CharacterCount = {
+  figurines?: boolean;
+  chatTopics?: boolean;
+};
+
+// 3. Relations 映射各关联的实际类型
+export type CharacterRelations = {
+  tags: Tag[];
+  voices: Voice[];
+};
+
+// 4. 条件推断：根据 Include/Count 自动确定返回类型
+type PickRelations<I extends CharacterInclude | undefined> =
+  I extends CharacterInclude
+    ? { [K in keyof CharacterRelations as I[K & keyof I] extends true ? K : never]: CharacterRelations[K] }
+    : unknown;
+
+export type CharacterReturn<
+  I extends CharacterInclude | undefined = undefined,
+  C extends CharacterCount | undefined = undefined,
+> = Character & PickRelations<I> & PickCounts<C>;
+
+// 5. Options 类型（list 和 get 共用）
+export type CharactersOptions<I, C> = {
+  include?: I;
+  count?: C;
+};
+```
+
+### 函数签名（service.ts）
+
+```typescript
+// list: 第一个参数 Query，第二个参数 Options
+export async function listCharacters<
+  I extends CharacterInclude | undefined = undefined,
+  C extends CharacterCount | undefined = undefined,
+>(
+  query: ListCharactersQuery = {},
+  options: CharactersOptions<I, C> = {} as CharactersOptions<I, C>,
+): Promise<CharacterReturn<I, C>[]> { ... }
+
+// get: 同样支持 options
+export async function getCharacter<I, C>(
+  id: string,
+  options: CharactersOptions<I, C> = {} as CharactersOptions<I, C>,
+): Promise<CharacterReturn<I, C> | null> { ... }
+```
+
+### 调用方式
+
+```typescript
+// 页面级类型定义（apps/admin/.../types.ts）
+export type CharacterListItem = CharacterReturn<
+  { tags: true; voices: true },
+  { figurines: true; chatTopics: true }
+>;
+
+// 调用时传入固定 options
+const listOptions = {
+  include: { tags: true, voices: true },
+  count: { figurines: true, chatTopics: true },
+} as const;
+
+const data = await listCharacters({ page, size, ...filter }, listOptions);
+```
+
+## Prisma Schema 与 Raw SQL
+
+Schema 使用 `@map("snake_case")` 映射列名，Prisma 客户端自动处理映射，但 raw SQL 必须使用数据库列名：
+
+```typescript
+// ❌ Prisma 字段名（raw SQL 中无效）
+Prisma.sql`c."isPublished" = ${value}`
+
+// ✅ 数据库列名
+Prisma.sql`c."is_published" = ${value}`
+```
+
+用 `columnMap` + `AS` 别名保持返回结果使用 Prisma 字段名：
+
+```typescript
+const columnMap: Record<string, string> = {
+  isPublished: "is_published",
+};
+const toCol = (f: string) => columnMap[f] ?? f;
+const selectCols = group.map((f) => `c."${toCol(f)}" AS "${f}"`).join(", ");
+```

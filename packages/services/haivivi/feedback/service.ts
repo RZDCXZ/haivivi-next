@@ -1,26 +1,26 @@
-import { db } from "@repo/db";
+import { db, type Prisma } from "@repo/db";
 
 import type {
-  Feedback,
   FeedbackFilter,
   FeedbackInclude,
-  FeedbackWithIncludes,
+  FeedbackReturn,
+  FeedbacksOptions,
   ListFeedbackQuery,
 } from "./types";
 
 /**
- * Feedback（不良信息反馈）服务函数
+ * 不良信息反馈服务
  *
- * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
+ * 仅做数据访问，入参校验由上层（Actions）负责。
  */
 
-const buildWhereClause = ({ search, createdAt, ...rest }: FeedbackFilter) => {
+function buildWhereClause(filter: FeedbackFilter): Prisma.FeedbackWhereInput {
+  const { search, createdAt } = filter;
   const createdAtRange = createdAt
     ? { gte: new Date(createdAt[0]), lte: new Date(createdAt[1]) }
     : undefined;
 
   return {
-    ...rest,
     ...(search && {
       OR: [
         { content: { contains: search, mode: "insensitive" as const } },
@@ -31,43 +31,76 @@ const buildWhereClause = ({ search, createdAt, ...rest }: FeedbackFilter) => {
       createdAt: createdAtRange,
     }),
   };
-};
+}
 
-/** 获取不良信息反馈列表 */
+const includeKeys = ["user"] as const;
+
+function buildInclude(
+  include?: FeedbackInclude
+): Prisma.FeedbackInclude | undefined {
+  const prismaInclude: Prisma.FeedbackInclude = {};
+  let hasAny = false;
+
+  if (include) {
+    for (const key of includeKeys) {
+      if (include[key]) {
+        prismaInclude[key] = true;
+        hasAny = true;
+      }
+    }
+  }
+
+  return hasAny ? prismaInclude : undefined;
+}
+
+/**
+ * 分页查询反馈列表
+ *
+ * @param query - 分页 + 筛选条件
+ * @param options - 可选，include 关联
+ */
 export async function listFeedbacks<
   I extends FeedbackInclude | undefined = undefined,
 >(
-  query: ListFeedbackQuery<I> = {} as ListFeedbackQuery<I>
-): Promise<FeedbackWithIncludes<I>[]> {
-  const { page = 0, size = 10, include, ...filter } = query;
+  query: ListFeedbackQuery = {},
+  options: FeedbacksOptions<I> = {} as FeedbacksOptions<I>
+): Promise<FeedbackReturn<I>[]> {
+  const { page = 0, size = 10, ...filter } = query;
   const skip = page * size;
 
-  // 使用 Prisma 的 include 功能直接查询关联数据
-  const items = await db.feedback.findMany({
-    where: buildWhereClause(filter as FeedbackFilter),
+  const rows = await db.feedback.findMany({
+    where: buildWhereClause(filter),
+    include: buildInclude(options.include),
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
     take: size,
-    include: include?.user ? { user: true } : undefined,
   });
 
-  return items as FeedbackWithIncludes<I>[];
+  return rows as FeedbackReturn<I>[];
 }
 
-/** 获取不良信息反馈列表总数 */
-export async function countFeedbacks(
-  filter: FeedbackFilter = {}
-): Promise<number> {
-  return await db.feedback.count({
+/**
+ * 统计反馈总数
+ */
+export function countFeedbacks(filter: FeedbackFilter = {}): Promise<number> {
+  return db.feedback.count({
     where: buildWhereClause(filter),
   });
 }
 
-/** 获取单条不良信息反馈 */
-export async function getFeedback(id: string): Promise<Feedback | null> {
-  const item = await db.feedback.findUnique({
+/**
+ * 按 ID 查询单条反馈
+ */
+export async function getFeedback<
+  I extends FeedbackInclude | undefined = undefined,
+>(
+  id: string,
+  options: FeedbacksOptions<I> = {} as FeedbacksOptions<I>
+): Promise<FeedbackReturn<I> | null> {
+  const row = await db.feedback.findUnique({
     where: { id },
+    include: buildInclude(options.include),
   });
 
-  return item ? { ...item, email: item.email ?? undefined } : null;
+  return (row as FeedbackReturn<I>) ?? null;
 }

@@ -1,0 +1,66 @@
+---
+description: Prisma schema conventions - comment style, ordering, grouping
+globs: packages/db/prisma/schema.prisma
+alwaysApply: false
+---
+
+# Prisma Schema Conventions
+
+## 注释风格
+
+每个字段的注释使用 `///` 写在同一行末尾，一行一个注释，不要写多行注释块。
+
+```prisma
+// ✅ GOOD
+name  String /// 名称
+cover String @db.Text /// 封面图
+
+// ❌ BAD — 多行注释
+/// 名称
+name String
+```
+
+## 排序规则
+
+### model / enum 按名称字母排序
+
+所有 `model` 和 `enum` 定义按名称 A-Z 排列。相关的 enum 紧跟在使用它的 model 之后。
+
+### enum 内部按值名称字母排序
+
+```prisma
+enum CharacterGender {
+  FEMALE  /// 女
+  MALE    /// 男
+  UNKNOWN /// 未知
+}
+```
+
+### model 内部字段排序
+
+字段按以下固定顺序排列：
+
+1. `id` 字段
+2. 普通字段 — 按名称字母排序（`createdAt` / `updatedAt` 始终放在最后）
+3. 关联关系字段（`@relation`、隐式多对多）
+4. 索引（`@@index`、`@@unique`）
+
+各组之间用一个空行分隔。
+
+```prisma
+model CharacterTrigger {
+  id          String   @id @default(cuid())
+  characterId String   @map("character_id") /// 关联角色 ID
+  name        String /// 名称
+  createdAt   DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt   DateTime @updatedAt @map("updated_at") /// 更新时间
+
+  character Character @relation(fields: [characterId], references: [id])
+
+  @@index([characterId])
+}
+```
+
+## 字段对齐
+
+同一 model 内，字段名、类型、属性使用空格对齐，保持可读性。

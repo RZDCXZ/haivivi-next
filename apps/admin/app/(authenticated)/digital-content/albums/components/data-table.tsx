@@ -1,14 +1,15 @@
 "use client";
 
 import { DataTable, useDataTableSearch } from "@repo/next-table";
-import type { Album, Facets } from "@repo/services/haivivi";
+import type { Facets } from "@repo/services/haivivi";
 
 import { searchSchema } from "../schema";
+import type { AlbumListItem } from "../types";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
 
 type AlbumsDataTableProps = {
-  data: Album[];
+  data: AlbumListItem[];
   total: number;
   facets: Facets;
 };

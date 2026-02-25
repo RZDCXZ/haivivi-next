@@ -6,7 +6,6 @@ import {
   setTableFilters,
   tableFilterToForm,
 } from "@repo/next-table";
-import type { ChatTopic } from "@repo/services/haivivi";
 import {
   Button,
   Input,
@@ -26,6 +25,7 @@ import { z } from "zod";
 
 import { CharacterSelect } from "@/features/character";
 import { PublishedSelect } from "@/features/common";
+import type { ChatTopicListItem } from "../types";
 
 const filterSchema = z.object({
   q: z.string().optional(),
@@ -34,7 +34,7 @@ const filterSchema = z.object({
 });
 
 type MoreFilterSheetProps = {
-  table: Table<ChatTopic>;
+  table: Table<ChatTopicListItem>;
   children?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;

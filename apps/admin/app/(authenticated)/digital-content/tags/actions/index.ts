@@ -1,6 +1,6 @@
 "use server";
 
-import { createTag, deleteTag, getTagCharacters } from "@repo/services/haivivi";
+import { createTag, deleteTag, getTag } from "@repo/services/haivivi";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 
@@ -18,9 +18,10 @@ export const createTagAction = createAction(async (data: TagInput) => {
   return result;
 });
 
-export const getTagCharactersAction = createAction(
-  async (id: string) => await getTagCharacters(id)
-);
+export const getTagCharactersAction = createAction(async (id: string) => {
+  const tag = await getTag(id, { include: { characters: true } });
+  return tag?.characters ?? [];
+});
 
 export const deleteTagAction = createAction(async (id: string) => {
   const result = await deleteTag(id);

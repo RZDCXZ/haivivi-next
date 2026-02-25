@@ -6,48 +6,66 @@ import type {
   AudioTrackGroupField,
   AudioTrackGroupResult,
   AudioTrackInclude,
-  AudioTrackWithIncludes,
+  AudioTrackReturn,
+  AudioTracksOptions,
   CreateAudioTrackInput,
   ListAudioTracksQuery,
   UpdateAudioTrackInput,
 } from "./types";
 
 /**
- * AudioTrack 服务函数
+ * 曲库服务
+ *
+ * CRUD 与分页列表，仅做数据访问，入参校验由上层（Actions）负责。
  */
 
-const buildWhereClause = ({ q, tags, isPublished }: AudioTrackFilter) => ({
-  ...(q && {
-    OR: [
-      { title: { contains: q, mode: "insensitive" as const } },
-      { artist: { contains: q, mode: "insensitive" as const } },
-    ],
-  }),
-  ...(tags &&
-    tags.length > 0 && {
-      tags: { hasSome: tags },
+function buildWhereClause(
+  filter: AudioTrackFilter
+): Prisma.AudioTrackWhereInput {
+  const { q, tags, isPublished } = filter;
+  return {
+    ...(q && {
+      OR: [
+        { title: { contains: q, mode: "insensitive" as const } },
+        { artist: { contains: q, mode: "insensitive" as const } },
+      ],
     }),
-  ...(isPublished !== undefined && { isPublished }),
-});
+    ...(tags &&
+      tags.length > 0 && {
+        tags: { hasSome: tags },
+      }),
+    ...(isPublished !== undefined && { isPublished }),
+  };
+}
 
-/** 获取曲库列表 */
+/**
+ * 分页查询曲目列表
+ *
+ * AudioTrack 无 Prisma 关联。albums 通过 Album.audioTracks (String[])
+ * 反向手动查询实现。
+ *
+ * @param query - 分页（page, size）与筛选条件，默认 page=0, size=10
+ * @param options - 可选，include 关联（albums 为虚拟 include）
+ * @returns 当前页的曲目列表
+ */
 export async function listAudioTracks<
   I extends AudioTrackInclude | undefined = undefined,
 >(
-  query: ListAudioTracksQuery<I> = {} as ListAudioTracksQuery<I>
-): Promise<AudioTrackWithIncludes<I>[]> {
-  const { page = 0, size = 10, include, ...filter } = query;
+  query: ListAudioTracksQuery = {},
+  options: AudioTracksOptions<I> = {} as AudioTracksOptions<I>
+): Promise<AudioTrackReturn<I>[]> {
+  const { page = 0, size = 10, ...filter } = query;
   const skip = page * size;
 
   const tracks = await db.audioTrack.findMany({
-    where: buildWhereClause(filter as AudioTrackFilter),
+    where: buildWhereClause(filter),
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
     take: size,
   });
 
-  if (!include?.albums) {
-    return tracks as AudioTrackWithIncludes<I>[];
+  if (!options.include?.albums) {
+    return tracks as AudioTrackReturn<I>[];
   }
 
   const trackIds = tracks.map((t) => t.id);
@@ -58,10 +76,15 @@ export async function listAudioTracks<
   return tracks.map((track) => ({
     ...track,
     albums: albums.filter((a) => a.audioTracks.includes(track.id)),
-  })) as AudioTrackWithIncludes<I>[];
+  })) as unknown as AudioTrackReturn<I>[];
 }
 
-/** 获取曲库列表总数 */
+/**
+ * 统计曲目总数
+ *
+ * @param filter - 筛选条件（不含 page/size）
+ * @returns 总记录数
+ */
 export async function countAudioTracks(
   filter: AudioTrackFilter = {}
 ): Promise<number> {
@@ -73,6 +96,12 @@ export async function countAudioTracks(
 /**
  * 曲库聚合查询（tags 需 UNNEST，用 raw SQL）
  */
+const columnMap: Record<string, string> = {
+  isPublished: "is_published",
+};
+
+const toCol = (f: string) => columnMap[f] ?? f;
+
 export async function groupAudioTracks<G extends AudioTrackGroupField>(
   group: [G, ...G[]],
   filter: AudioTrackFilter = {}
@@ -80,7 +109,7 @@ export async function groupAudioTracks<G extends AudioTrackGroupField>(
   const hasTags = group.includes("tags" as G);
 
   const selectCols = group
-    .map((f) => (f === "tags" ? 'tag AS "tags"' : `"${f}"`))
+    .map((f) => (f === "tags" ? 'tag AS "tags"' : `"${toCol(f)}" AS "${f}"`))
     .join(", ");
 
   const from = hasTags
@@ -97,7 +126,7 @@ export async function groupAudioTracks<G extends AudioTrackGroupField>(
     conditions.push(Prisma.sql`tags && ${filter.tags}`);
   }
   if (filter.isPublished !== undefined) {
-    conditions.push(Prisma.sql`"isPublished" = ${filter.isPublished}`);
+    conditions.push(Prisma.sql`"is_published" = ${filter.isPublished}`);
   }
   const whereClause =
     conditions.length > 0
@@ -105,7 +134,7 @@ export async function groupAudioTracks<G extends AudioTrackGroupField>(
       : Prisma.empty;
 
   const groupByCols = group
-    .map((f) => (f === "tags" ? "tag" : `"${f}"`))
+    .map((f) => (f === "tags" ? "tag" : `"${toCol(f)}"`))
     .join(", ");
 
   const results = await db.$queryRaw<Record<string, unknown>[]>`
@@ -124,34 +153,48 @@ export async function groupAudioTracks<G extends AudioTrackGroupField>(
   });
 }
 
-/** 获取单个曲目 */
+/**
+ * 按 ID 查询单个曲目
+ *
+ * @param id - 曲目主键
+ * @returns 曲目，不存在时为 null
+ */
 export async function getAudioTrack(id: string): Promise<AudioTrack | null> {
-  return await db.audioTrack.findUnique({
-    where: { id },
-  });
+  return await db.audioTrack.findUnique({ where: { id } });
 }
 
-/** 创建曲目 */
-export async function createAudioTrack(
+/**
+ * 创建曲目
+ *
+ * @param data - 创建所需字段
+ * @returns 创建后的完整记录
+ */
+export function createAudioTrack(
   data: CreateAudioTrackInput
 ): Promise<AudioTrack> {
-  return await db.audioTrack.create({ data });
+  return db.audioTrack.create({ data });
 }
 
-/** 更新曲目 */
-export async function updateAudioTrack(
+/**
+ * 更新曲目
+ *
+ * @param id - 曲目主键
+ * @param data - 待更新字段（部分即可）
+ * @returns 更新后的完整记录
+ */
+export function updateAudioTrack(
   id: string,
   data: UpdateAudioTrackInput
 ): Promise<AudioTrack> {
-  return await db.audioTrack.update({
-    where: { id },
-    data,
-  });
+  return db.audioTrack.update({ where: { id }, data });
 }
 
-/** 删除曲目 */
-export async function deleteAudioTrack(id: string): Promise<AudioTrack> {
-  return await db.audioTrack.delete({
-    where: { id },
-  });
+/**
+ * 删除曲目
+ *
+ * @param id - 曲目主键
+ * @returns 被删除前的记录
+ */
+export function deleteAudioTrack(id: string): Promise<AudioTrack> {
+  return db.audioTrack.delete({ where: { id } });
 }

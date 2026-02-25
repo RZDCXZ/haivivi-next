@@ -1,10 +1,11 @@
 "use client";
 
 import { DataTable, useDataTableSearch } from "@repo/next-table";
-import type { AudioTrackWithIncludes, Facets } from "@repo/services/haivivi";
+import type { Facets } from "@repo/services/haivivi";
 
 import { searchSchema } from "../schema";
-import { type AudioTrackRow, columns } from "./data-table-columns";
+import type { AudioTrackListItem } from "../types";
+import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
 
 const defaultColumnVisibility = {
@@ -18,7 +19,7 @@ const defaultColumnVisibility = {
 };
 
 type AudioTracksDataTableProps = {
-  tracks: AudioTrackWithIncludes<{ albums: true }>[];
+  tracks: AudioTrackListItem[];
   total: number;
   facets: Facets<"tags" | "isPublished">;
 };
@@ -34,7 +35,7 @@ export function AudioTracksDataTable({
   });
 
   return (
-    <DataTable<AudioTrackRow>
+    <DataTable<AudioTrackListItem>
       columns={columns}
       data={tracks}
       defaultColumnVisibility={defaultColumnVisibility}

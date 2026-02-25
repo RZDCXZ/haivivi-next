@@ -23,6 +23,7 @@
     "bump-ui": "npx shadcn@latest add --all --overwrite -c packages/ui",
     "clean": "git clean -xdf node_modules",
     "db:push": "DB_SEED_MOCK=true pnpm --filter @repo/db push",
+    "db:push:force": "DB_SEED_MOCK=true pnpm --filter @repo/db push:force",
     "db:push:deploy": "pnpm --filter @repo/db push:deploy",
     "db:migrate": "DB_SEED_MOCK=true pnpm --filter @repo/db migrate:dev",
     "db:migrate:deploy": "pnpm --filter @repo/db migrate:deploy",

@@ -1,36 +1,61 @@
-import type { User } from "../../auth/types";
+import type { Feedback, User } from "@repo/db";
+
 import type { Query } from "../../types";
 
 /* -------------------------------------------------------------------------------------------------
- * feedback 不良信息反馈
+ * Feedback 不良信息反馈 - Prisma re-exports
  * -----------------------------------------------------------------------------------------------*/
 
-export type Feedback = {
-  id: string;
-  content: string; // 反馈内容
-  userId: string; // 用户 ID
-  phone: string; // 手机号
-  email?: string; // 邮箱
-  createdAt: Date;
-  updatedAt: Date;
+export type { Feedback };
+
+/**
+ * 列表/统计筛选条件
+ */
+export type FeedbackFilter = {
+  /** 搜索关键词（内容/手机号） */
+  search?: string;
+  /** [startDate, endDate] ISO string */
+  createdAt?: [string, string];
 };
 
-/** Feedback 可包含的关联 */
+/* -------------------------------------------------------------------------------------------------
+ * Feedback 不良信息反馈 - 动态 Include
+ * -----------------------------------------------------------------------------------------------*/
+
+/** 反馈可包含的关联 */
 export type FeedbackInclude = {
   user?: boolean;
 };
 
-/** 根据 include 参数推断 Feedback 返回类型 */
-export type FeedbackWithIncludes<
-  I extends FeedbackInclude | undefined = undefined,
-> = I extends { user: true } ? Feedback & { user: User } : Feedback;
-
-export type FeedbackFilter = {
-  search?: string; // 搜索关键词
-  createdAt?: [string, string]; // [startDate, endDate] ISO string
+/** 反馈关联实体映射 */
+export type FeedbackRelations = {
+  user: User;
 };
 
-/** 不良信息反馈列表查询参数 */
-export type ListFeedbackQuery<
+/** 根据 FeedbackInclude 提取关联字段 */
+type PickRelations<I extends FeedbackInclude | undefined> =
+  I extends FeedbackInclude
+    ? {
+        [K in keyof FeedbackRelations as I[K & keyof I] extends true
+          ? K
+          : never]: FeedbackRelations[K];
+      }
+    : unknown;
+
+/** 根据 include 推断反馈返回类型 */
+export type FeedbackReturn<I extends FeedbackInclude | undefined = undefined> =
+  Feedback & PickRelations<I>;
+
+/** listFeedbacks / getFeedback 共用的 options */
+export type FeedbacksOptions<
   I extends FeedbackInclude | undefined = undefined,
-> = Query<FeedbackFilter> & { include?: I };
+> = {
+  include?: I;
+};
+
+/**
+ * 列表查询参数
+ *
+ * 分页（Query） + FeedbackFilter。
+ */
+export type ListFeedbackQuery = Query<FeedbackFilter>;

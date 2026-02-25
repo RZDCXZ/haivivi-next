@@ -1,61 +1,96 @@
+import type { Album, Character } from "@repo/db";
+
 import type { Query } from "../../types";
-import type { Character } from "../character/types";
 
 /* -------------------------------------------------------------------------------------------------
- * Album 专辑
+ * Album 专辑 - Prisma re-exports
  * -----------------------------------------------------------------------------------------------*/
 
-/** 专辑（与 schema Album 一致） */
-export type Album = {
-  id: string;
-  /** 专辑标题 */
-  title: string;
-  /** 专辑描述，可选 */
-  description: string | null;
-  /** 封面图 URL */
-  cover: string;
-  /** 适合年龄，如 "3-6岁"，可选 */
-  suitableAge: string | null;
-  /** 关联曲目（AudioTrack）ID 列表 */
-  audioTracks: string[];
+export type { Album };
+
+/**
+ * 创建专辑入参
+ *
+ * 不含 id、createdAt、updatedAt。
+ */
+export type CreateAlbumInput = Omit<Album, "id" | "createdAt" | "updatedAt">;
+
+/**
+ * 更新专辑入参
+ *
+ * 字段均可选。
+ */
+export type UpdateAlbumInput = Partial<CreateAlbumInput>;
+
+/**
+ * 列表/统计筛选条件
+ *
+ * 用于 listAlbums、countAlbums 的 where。
+ */
+export type AlbumFilter = {
+  /** 按标题模糊搜索 */
+  q?: string;
   /** 是否上架 */
-  isPublished: boolean;
-  /** 关联角色（Character）ID 列表 */
-  characters: string[];
-  /** 创建时间 */
-  createdAt: Date;
-  /** 更新时间 */
-  updatedAt: Date;
+  isPublished?: boolean;
+  /** 关联角色 ID（支持单个或数组） */
+  characters?: string | string[];
 };
 
-/** Album 可包含的关联 */
+/* -------------------------------------------------------------------------------------------------
+ * Album 专辑 - 动态 Include
+ * -----------------------------------------------------------------------------------------------*/
+
+/** 专辑可包含的关联 */
 export type AlbumInclude = {
   characters?: boolean;
 };
 
-/** 根据 include 参数推断返回类型 */
-export type AlbumWithIncludes<I extends AlbumInclude | undefined = undefined> =
-  I extends { characters: true }
-    ? Omit<Album, "characters"> & { characters: Character[] }
-    : Album;
-
-/** 专辑筛选条件 */
-export type AlbumFilter = {
-  q?: string; // 按标题模糊搜索
-  isPublished?: boolean; // 是否上架
-  characters?: string | string[]; // 关联角色（Character）ID
+/** 专辑关联实体映射 */
+export type AlbumRelations = {
+  characters: Character[];
 };
+
+/** 根据 AlbumInclude 提取关联字段 */
+type PickRelations<I extends AlbumInclude | undefined> = I extends AlbumInclude
+  ? {
+      [K in keyof AlbumRelations as I[K & keyof I] extends true
+        ? K
+        : never]: AlbumRelations[K];
+    }
+  : unknown;
+
+/** 根据 include 推断专辑返回类型 */
+export type AlbumReturn<I extends AlbumInclude | undefined = undefined> =
+  Album & PickRelations<I>;
+
+/** listAlbums / getAlbum 共用的 options */
+export type AlbumsOptions<I extends AlbumInclude | undefined = undefined> = {
+  include?: I;
+};
+
+/* -------------------------------------------------------------------------------------------------
+ * Album 专辑 - 聚合
+ * -----------------------------------------------------------------------------------------------*/
 
 /** 专辑可聚合字段 */
 export type AlbumGroupField = "isPublished" | "characters";
 
-/** 专辑聚合结果（characters 经 JOIN 展开后为单个 character ID，而非原始 AlbumCharacter[]） */
+/** 聚合字段值类型映射（characters 经 JOIN 展开后为单个 character ID） */
+type AlbumGroupFieldType = {
+  isPublished: boolean;
+  characters: string;
+};
+
+/** 专辑聚合结果 */
 export type AlbumGroupResult<F extends AlbumGroupField> = {
-  [K in F]: K extends "characters" ? string : Album[K];
+  [K in F]: AlbumGroupFieldType[K];
 } & {
   count: number;
 };
 
-/** 专辑列表查询参数 */
-export type ListAlbumsQuery<I extends AlbumInclude | undefined = undefined> =
-  Query<AlbumFilter> & { include?: I };
+/**
+ * 列表查询参数
+ *
+ * 分页（Query） + AlbumFilter。
+ */
+export type ListAlbumsQuery = Query<AlbumFilter>;

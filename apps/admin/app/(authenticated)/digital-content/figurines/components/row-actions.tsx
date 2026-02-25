@@ -1,12 +1,12 @@
 "use client";
 
 import { DataTableRowActions } from "@repo/next-table";
-import type { Figurine } from "@repo/services/haivivi";
 
 import { sitemap } from "@/sitemap";
+import type { FigurineListItem } from "../types";
 
 type RowActionsProps = {
-  figurine: Figurine;
+  figurine: FigurineListItem;
 };
 
 export function RowActions({ figurine }: RowActionsProps) {

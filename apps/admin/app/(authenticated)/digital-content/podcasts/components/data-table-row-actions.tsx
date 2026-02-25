@@ -6,10 +6,10 @@ import type { Row } from "@tanstack/react-table";
 import { toast } from "sonner";
 
 import { deletePodcastAction, getPodcastCharactersAction } from "../actions";
-import type { PodcastRow } from "./data-table-columns";
+import type { PodcastListItem } from "../types";
 
 type PodcastRowActionsProps = {
-  row: Row<PodcastRow>;
+  row: Row<PodcastListItem>;
 };
 
 export function PodcastRowActions({ row }: PodcastRowActionsProps) {

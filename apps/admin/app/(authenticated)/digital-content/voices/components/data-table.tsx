@@ -1,16 +1,16 @@
 "use client";
 
 import { DataTable, useDataTableSearch } from "@repo/next-table";
-import type { Voice } from "@repo/services/haivivi";
 
 import { searchSchema } from "../schema";
+import type { VoiceListItem } from "../types";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
 
 const defaultColumnVisibility = { otherLanguages: false };
 
 type VoicesDataTableProps = {
-  voices: Voice[];
+  voices: VoiceListItem[];
   total: number;
   facets: {
     published: Record<string, number>;
@@ -38,7 +38,7 @@ export function VoicesDataTable({
   });
 
   return (
-    <DataTable<Voice>
+    <DataTable<VoiceListItem>
       columns={columns}
       data={voices}
       defaultColumnVisibility={defaultColumnVisibility}

@@ -2,17 +2,14 @@
 
 import { ymdhms } from "@repo/lib/lang";
 import { type ColumnDef, createColumnHelper } from "@repo/next-table";
-import type { AudioTrackWithIncludes } from "@repo/services/haivivi";
 import { Badge, Checkbox } from "@repo/ui";
 
 import { PublishSwitch } from "@/features/common";
 import { updateAudioTrackAction } from "../actions";
+import type { AudioTrackListItem } from "../types";
 import { AudioTrackRowActions } from "./data-table-row-actions";
 
-/** 曲目行数据，包含关联的 albums */
-export type AudioTrackRow = AudioTrackWithIncludes<{ albums: true }>;
-
-const columnHelper = createColumnHelper<AudioTrackRow>();
+const columnHelper = createColumnHelper<AudioTrackListItem>();
 
 export const columns = [
   columnHelper.display({
@@ -118,4 +115,4 @@ export const columns = [
     meta: { width: 60 },
     cell: ({ row }) => <AudioTrackRowActions row={row} />,
   }),
-] as ColumnDef<AudioTrackRow>[];
+] as ColumnDef<AudioTrackListItem>[];

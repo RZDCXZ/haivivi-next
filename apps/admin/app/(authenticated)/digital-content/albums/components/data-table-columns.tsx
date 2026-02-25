@@ -5,13 +5,13 @@ import {
   createColumnHelper,
   MediaCell,
 } from "@repo/next-table";
-import type { Album } from "@repo/services/haivivi";
 import { DetailLink, Switch } from "@repo/ui";
 import Link from "next/link";
 
+import type { AlbumListItem } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
 
-const columnHelper = createColumnHelper<Album>();
+const columnHelper = createColumnHelper<AlbumListItem>();
 
 export const columns = [
   columnHelper.accessor("title", {
@@ -71,4 +71,4 @@ export const columns = [
     meta: { width: 60 },
     cell: ({ row }) => <DataTableRowActions row={row} />,
   }),
-] as ColumnDef<Album>[];
+] as ColumnDef<AlbumListItem>[];

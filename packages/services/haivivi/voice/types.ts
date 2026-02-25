@@ -1,94 +1,80 @@
+import type { Character, TtsModel, Voice } from "@repo/db";
+import { VoiceStatus } from "@repo/db";
+
 import type { Query } from "../../types";
 
 /* -------------------------------------------------------------------------------------------------
- * Voice 声音
+ * Voice 声音 - Prisma re-exports
  * -----------------------------------------------------------------------------------------------*/
 
-export type VoiceStatus = "PENDING" | "GENERATING" | "READY" | "ERROR";
+export type { Voice, TtsModel };
+export { VoiceStatus };
 
-/** 关联角色（列表/详情中带出） */
-export type VoiceCharacter = {
-  id: string;
-  name: string;
-  isPublished: boolean;
-};
+/**
+ * 创建声音入参
+ *
+ * 不含 id、createdAt、updatedAt。
+ */
+export type CreateVoiceInput = Omit<Voice, "id" | "createdAt" | "updatedAt">;
 
-/** TTS 模型（Voice.ttsModelId 引用，列表/详情中带出 ttsModel） */
-export type TtsModel = {
-  id: string;
-  name: string;
-  vendor: string;
-  driver: string;
-  parameter: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-/** 声音提示词（与 platform-core VoicePrompts 对齐） */
-export type VoicePrompts = {
-  hello?: string;
-};
-
-/** 声音 */
-export type Voice = {
-  id: string;
-  avatar: string | null;
-  name: string;
-  voicer: string | null;
-  parameter: string | null;
-  showcase: string;
-  showcaseAudio: string | null;
-  showcaseAudioDurationMilliSec: number | null;
-  showcaseAudioWaveSamples: number[] | null;
-  voicePrompts: VoicePrompts | null;
-  authorName: string | null;
-  authorAvatarUrl: string | null;
-  originalVoice: string | null;
-  externalModelId: string | null;
-  characterId: string | null;
-  character?: VoiceCharacter | null;
-  published: boolean;
-  status: VoiceStatus;
-  statusMessage: string | null;
-  displayOrder: number;
-  ttsModelId: string | null;
-  ttsModel?: TtsModel | null;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-/** 创建声音输入 */
-export type CreateVoiceInput = {
-  name: string;
-  showcase: string;
-  avatar?: string | null;
-  voicer?: string | null;
-  parameter?: string | null;
-  showcaseAudio?: string | null;
-  showcaseAudioDurationMilliSec?: number | null;
-  showcaseAudioWaveSamples?: number[] | null;
-  voicePrompts?: VoicePrompts | null;
-  authorName?: string | null;
-  authorAvatarUrl?: string | null;
-  originalVoice?: string | null;
-  externalModelId?: string | null;
-  characterId?: string | null;
-  ttsModelId?: string | null;
-  published?: boolean;
-  status?: VoiceStatus;
-  statusMessage?: string | null;
-  displayOrder?: number;
-};
-
-/** 更新声音输入 */
+/**
+ * 更新声音入参
+ *
+ * 字段均可选。
+ */
 export type UpdateVoiceInput = Partial<CreateVoiceInput>;
 
-/** 声音筛选条件 */
+/**
+ * 列表/统计筛选条件
+ *
+ * 用于 listVoices、countVoices 的 where。
+ */
 export type VoiceFilter = {
+  /** 名称关键词，模糊匹配（不区分大小写） */
   q?: string;
+  /** 是否上架 */
   published?: boolean;
+  /** 按角色 ID 筛选，支持单个或数组 */
   characterId?: string | string[];
 };
 
-/** 声音列表查询参数 */
+/* -------------------------------------------------------------------------------------------------
+ * Voice 声音 - 动态 Include
+ * -----------------------------------------------------------------------------------------------*/
+
+/** 声音可包含的关联 */
+export type VoiceInclude = {
+  character?: boolean;
+  ttsModel?: boolean;
+};
+
+/** 声音关联实体映射 */
+export type VoiceRelations = {
+  character: Character | null;
+  ttsModel: TtsModel | null;
+};
+
+/** 根据 VoiceInclude 提取关联字段 */
+type PickRelations<I extends VoiceInclude | undefined> = I extends VoiceInclude
+  ? {
+      [K in keyof VoiceRelations as I[K & keyof I] extends true
+        ? K
+        : never]: VoiceRelations[K];
+    }
+  : unknown;
+
+/** 根据 include 推断声音返回类型 */
+export type VoiceReturn<I extends VoiceInclude | undefined = undefined> =
+  Voice & PickRelations<I>;
+
+/** listVoices / getVoice 共用的 options */
+export type VoicesOptions<I extends VoiceInclude | undefined = undefined> = {
+  include?: I;
+};
+
+/**
+ * 列表查询参数
+ *
+ * 分页（Query） + VoiceFilter。
+ */
 export type ListVoicesQuery = Query<VoiceFilter>;

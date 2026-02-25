@@ -1,7 +1,6 @@
 "use client";
 
 import { createColumnHelper } from "@repo/next-table";
-import type { Voice } from "@repo/services/haivivi";
 import {
   AudioPlayButton,
   Avatar,
@@ -21,14 +20,15 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { togglePublishedAction } from "../actions";
+import type { VoiceListItem } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
 
-const columnHelper = createColumnHelper<Voice>();
+const columnHelper = createColumnHelper<VoiceListItem>();
 
 const SAMPLE_KEY_PREFIX = "sample-";
 const DEMO_KEY_PREFIX = "demo-";
 
-function AuthorCell({ voice }: { voice: Voice }) {
+function AuthorCell({ voice }: { voice: VoiceListItem }) {
   const fallback = useMemo(() => {
     const text = voice.authorName?.trim() || "?";
     return text.slice(0, 1).toUpperCase();
@@ -50,7 +50,7 @@ function AuthorCell({ voice }: { voice: Voice }) {
   );
 }
 
-function SampleCell({ voice }: { voice: Voice }) {
+function SampleCell({ voice }: { voice: VoiceListItem }) {
   const audioKey = useMemo(() => `${SAMPLE_KEY_PREFIX}${voice.id}`, [voice.id]);
   return (
     <AudioPlayButton
@@ -71,7 +71,7 @@ function SampleCell({ voice }: { voice: Voice }) {
   );
 }
 
-function DemoTextCell({ voice }: { voice: Voice }) {
+function DemoTextCell({ voice }: { voice: VoiceListItem }) {
   const audioKey = useMemo(() => `${DEMO_KEY_PREFIX}${voice.id}`, [voice.id]);
   return (
     <div className="flex items-center gap-2">
@@ -100,7 +100,7 @@ function DemoTextCell({ voice }: { voice: Voice }) {
   );
 }
 
-function ExternalModelCell({ voice }: { voice: Voice }) {
+function ExternalModelCell({ voice }: { voice: VoiceListItem }) {
   if (voice.status === "PENDING") {
     return <span className="text-muted-foreground/60">未开始</span>;
   }
@@ -130,7 +130,7 @@ function ExternalModelCell({ voice }: { voice: Voice }) {
   return <span className="truncate">{voice.externalModelId || "--"}</span>;
 }
 
-function RoleCell({ voice }: { voice: Voice }) {
+function RoleCell({ voice }: { voice: VoiceListItem }) {
   const character = voice.character;
   const name = character?.name ?? null;
   if (!(name && character)) {
@@ -151,7 +151,7 @@ function RoleCell({ voice }: { voice: Voice }) {
   );
 }
 
-function PublishedSwitchCell({ voice }: { voice: Voice }) {
+function PublishedSwitchCell({ voice }: { voice: VoiceListItem }) {
   const router = useRouter();
   const [value, setValue] = useState(voice.published);
   const [pending, setPending] = useState(false);
@@ -263,4 +263,4 @@ export const columns = [
     meta: { width: 60 },
     cell: ({ row }) => <DataTableRowActions row={row} />,
   }),
-] as ColumnDef<Voice>[];
+] as ColumnDef<VoiceListItem>[];

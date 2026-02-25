@@ -13,11 +13,15 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+const listOptions = {
+  include: { characters: true },
+} as const;
+
 export default async function AlbumsPage({ searchParams }: PageProps) {
   const { page, size, ...filter } = searchSchema.parse(await searchParams);
 
   const [data, total, facets] = await Promise.all([
-    listAlbums({ page, size, ...filter }),
+    listAlbums({ page, size, ...filter }, listOptions),
     countAlbums(filter),
     countFacets(filter, ["isPublished", "characters"], groupAlbums),
   ]);

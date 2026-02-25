@@ -17,707 +17,417 @@ model Page {
   name String
 }
 
-// ============================================
-// 用户相关
-// ============================================
+model Album {
+  id          String   @id @default(cuid())
+  audioTracks String[] @map("audio_tracks") /// 关联曲目 ID 列表
+  cover       String   @db.Text /// 封面图
+  description String?  @db.Text /// 描述
+  isPublished Boolean  @default(false) @map("is_published") /// 是否上架
+  suitableAge String?  @map("suitable_age") @db.Text /// 适合年龄
+  title       String /// 标题
+  createdAt   DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt   DateTime @updatedAt @map("updated_at") /// 更新时间
 
-model User {
-  id                         String    @id
-  name                       String
-  /// 已读水位线：sentAt <= 此值的已发送通知均视为已读
-  lastReadNotificationSentAt DateTime?
-  /// 水位线之后单独已读的通知 ID（水位线推进时清理）
-  readNotificationIds        String[]
-
-  wishlists       Wishlist[]
-  feedbacks       Feedback[]
-  deviceGiftCards DeviceGiftCard[]
-}
-
-// ============================================
-// 数字内容相关
-// ============================================
-
-/// 预设提示词
-model PresetPrompt {
-  id        String   @id @default(cuid())
-  /// 标题
-  title     String
-  /// 内容
-  content   String   @db.Text
-  /// 创建时间
-  createdAt DateTime @default(now())
-  /// 更新时间
-  updatedAt DateTime @updatedAt
-}
-
-/// 标签
-model Tag {
-  id         String      @id @default(cuid())
-  /// 名称 （唯一）
-  name       String      @unique
-  /// 颜色（HEX格式，如 #FF6B00）
-  color      String
-  /// 关联角色
   characters Character[]
-  /// 创建时间
-  createdAt  DateTime    @default(now())
-  /// 更新时间
-  updatedAt  DateTime    @updatedAt
 }
 
-enum CharacterType {
-  /// 经典 IP
-  IP
-  /// 自定义
-  CUSTOM
+model AudioTrack {
+  id          String   @id @default(cuid())
+  artist      String /// 作者
+  isPublished Boolean  @default(false) @map("is_published") /// 是否上架
+  tags        String[] /// 标签
+  title       String /// 标题
+  createdAt   DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt   DateTime @updatedAt @map("updated_at") /// 更新时间
+}
+
+model Campaign {
+  id         String       @id @default(cuid())
+  figurineId String?      @map("figurine_id") /// 关联小塑像 ID
+  gtmTag     GtmTag?      @map("gtm_tag") /// GTM 标签
+  name       String /// 名称
+  quantity   Int /// 数量
+  type       CampaignType /// 类型
+  createdAt  DateTime     @default(now()) @map("created_at") /// 创建时间
+  updatedAt  DateTime     @updatedAt @map("updated_at") /// 更新时间
+
+  deviceGiftCards DeviceGiftCard[]
+  figurine        Figurine?        @relation(fields: [figurineId], references: [id])
+}
+
+enum CampaignType {
+  FIGURINE /// 小塑像
+  MEMBERSHIP_DURATION /// 会员时长
+}
+
+model Character {
+  id              String          @id @default(cuid())
+  advertiseAvatar String?         @map("advertise_avatar") @db.Text /// 广告头像
+  age             Int?            @default(0) /// 年龄
+  animatorAvatar  String          @map("animator_avatar") @db.Text /// 动画者头像
+  animatorName    String          @map("animator_name") @db.Text /// 动画者名称
+  avatar          String          @db.Text /// 头像
+  background      String?         @db.Text /// 背景
+  bgColor         String?         @map("bg_color") @db.Text /// 背景颜色
+  customAge       String?         @map("custom_age") @db.Text /// 自定义年龄
+  designerAvatar  String          @map("designer_avatar") @db.Text /// 设计者头像
+  designerName    String          @map("designer_name") @db.Text /// 设计者名称
+  gender          CharacterGender @default(UNKNOWN) /// 性别
+  intro           String          @db.Text /// 介绍
+  isBuiltin       Boolean         @default(false) @map("is_builtin") /// 是否内置
+  isLayoutLarge   Boolean         @default(false) @map("is_layout_large") /// 是否布局大图展示
+  isPublished     Boolean         @default(false) @map("is_published") /// 是否上架
+  keywords        String?         @db.Text /// 搜索关键字
+  name            String /// 名称
+  otherLanguages  String[]        @default([]) @map("other_languages") /// 其他语言
+  portrait        String?         @db.Text /// 肖像图
+  prompt          String          @db.Text /// 角色提示词
+  story           String?         @db.Text /// 故事
+  type            CharacterType   @default(IP) /// 类型
+  createdAt       DateTime        @default(now()) @map("created_at") /// 创建时间
+  updatedAt       DateTime        @updatedAt @map("updated_at") /// 更新时间
+
+  albums        Album[]
+  chatTopics    ChatTopic[]
+  figurines     Figurine[]
+  podcasts      Podcast[]
+  productSeries ProductSeries[]
+  tags          Tag[]
+  triggers      CharacterTrigger[]
+  voices        Voice[]
 }
 
 enum CharacterGender {
-  /// 男
-  MALE
-  /// 女
-  FEMALE
-  /// 未知
-  UNKNOWN
+  FEMALE /// 女
+  MALE /// 男
+  UNKNOWN /// 未知
 }
 
-/// 角色
-model Character {
-  id              String             @id @default(cuid())
-  /// 名称
-  name            String
-  /// 类型
-  type            CharacterType      @default(IP)
-  /// 是否内置
-  isBuiltin       Boolean            @default(false)
-  /// 是否上架
-  isPublished     Boolean            @default(false)
-  /// 性别
-  gender          CharacterGender    @default(UNKNOWN)
-  /// 年龄
-  age             Int?               @default(0)
-  /// 自定义年龄
-  customAge       String?            @db.Text
-  /// 介绍
-  intro           String             @db.Text
-  /// 故事
-  story           String?            @db.Text
-  /// 头像（资源 URL，可为图片或其他类型文件）
-  avatar          String             @db.Text
-  /// 广告头像（资源 URL，可为图片或其他类型文件）
-  advertiseAvatar String?            @db.Text
-  /// 肖像图（资源 URL，可为图片或其他类型文件）
-  portrait        String?            @db.Text
-  /// 背景（资源 URL，可为图片或其他类型文件）
-  background      String?            @db.Text
-  /// 是否布局大图展示
-  isLayoutLarge   Boolean            @default(false)
-  /// 背景颜色
-  bgColor         String?            @db.Text
-  /// 搜索关键字
-  keywords        String?            @db.Text
-  /// 角色提示词
-  prompt          String             @db.Text
-  /// 设计者名称
-  designerName    String             @db.Text
-  /// 设计者头像（资源 URL，可为图片或其他类型文件）
-  designerAvatar  String             @db.Text
-  /// 动画者名称
-  animatorName    String             @db.Text
-  /// 动画者头像（资源 URL，可为图片或其他类型文件）
-  animatorAvatar  String             @db.Text
-  /// 标签
-  tags            Tag[]
-  /// 小塑像
-  figurines       Figurine[]
-  /// 关联的声音
-  voices          Voice[]
-  /// 关联的聊天主题
-  chatTopics      ChatTopic[]
-  /// 关联的专辑
-  albums          Album[]
-  /// 其他语言
-  otherLanguages  String[]           @default([])
-  /// 关联的播客
-  podcasts        Podcast[]
-  /// 关联的产品系列
-  productSeries   ProductSeries[]
-  /// 触发器
-  triggers        CharacterTrigger[]
-  /// 创建时间
-  createdAt       DateTime           @default(now())
-  /// 更新时间
-  updatedAt       DateTime           @updatedAt
-}
+model CharacterTrigger {
+  id          String   @id @default(cuid())
+  characterId String   @map("character_id") /// 关联角色 ID
+  name        String /// 名称
+  createdAt   DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt   DateTime @updatedAt @map("updated_at") /// 更新时间
 
-enum VoiceStatus {
-  PENDING // 未开始（创建时默认状态）
-  GENERATING // 生成中
-  READY // 就绪（生成完成）
-  ERROR // 错误
-}
+  character Character @relation(fields: [characterId], references: [id])
 
-/// TTS 模型 
-model TtsModel {
-  id String @id @default(cuid())
-
-  name      String // 模型名称
-  vendor    String // 厂商，如 volcengine
-  driver    String // 驱动，如 palr
-  parameter String @db.Text // JSON 参数字符串，如 {"cluster":"volcano_mega","voice":"S_Rs05tVpC"}
-
-  voices Voice[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-/// 声音
-model Voice {
-  id String @id @default(cuid())
-
-  /// 头像 URL
-  avatar String?
-
-  /// 名称
-  name String
-
-  /// 配音/说话人名称
-  voicer String?
-
-  /// 扩展参数 JSON 字符串（旧系统 parameter）
-  parameter String? @db.Text
-
-  /// 演示文案
-  showcase String @db.Text
-
-  /// 演示音频 URL
-  showcaseAudio String?
-
-  /// 演示音频时长（毫秒，与 platform-core 对齐）
-  showcaseAudioDurationMilliSec Int?
-
-  /// 演示音频波形采样（与 platform-core 对齐，JSON 数组）
-  showcaseAudioWaveSamples Json?
-
-  /// 声音提示词（与 platform-core 对齐，如 { "hello": "欢迎语" }）
-  voicePrompts Json?
-
-  /// 作者（业务扩展，非旧系统字段）
-  authorName      String?
-  authorAvatarUrl String?
-
-  /// 原语音/试听资源（与 platform-core 命名对齐：originalVoice）
-  originalVoice String? @db.Text
-
-  /// 外部模型 id (业务上唯一；生成中可为空)
-  externalModelId String? @unique
-
-  /// 关联角色
-  characterId String?
-  character   Character? @relation(fields: [characterId], references: [id])
-  /// 是否上架
-  published   Boolean    @default(false)
-
-  /// 状态与原因
-  status        VoiceStatus @default(PENDING)
-  statusMessage String?     @db.Text
-
-  /// 排序
-  displayOrder Int @default(0)
-
-  /// 关联 TTS 模型（旧系统 ttsModel，多对一：多个 Voice 可共用同一 TtsModel）
-  ttsModelId String?
-  ttsModel   TtsModel? @relation(fields: [ttsModelId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([published])
   @@index([characterId])
-  @@index([displayOrder])
-  @@index([ttsModelId])
-  @@index([createdAt])
 }
 
-/// 聊天主题
+enum CharacterType {
+  CUSTOM /// 自定义
+  IP /// 经典 IP
+}
+
 model ChatTopic {
   id              String   @id @default(cuid())
-  /// 主题名称
-  name            String // 主题名称
-  /// 切换语
-  switchPrompt    String?  @db.Text
-  /// 是否内置
-  isBuiltin       Boolean  @default(false)
-  /// 是否上架
-  isPublished     Boolean  @default(false)
-  /// 介绍
-  description     String?  @db.Text
-  /// 头像
-  avatar          String   @db.Text
-  /// 广告头像
-  advertiseAvatar String?  @db.Text
-  /// 封面图
-  cover           String?  @db.Text
-  /// 主题颜色
-  themeColor      String?  @db.Text
-  /// 提示词
-  prompt          String   @db.Text
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  advertiseAvatar String?  @map("advertise_avatar") @db.Text /// 广告头像
+  avatar          String   @db.Text /// 头像
+  cover           String?  @db.Text /// 封面图
+  description     String?  @db.Text /// 介绍
+  isBuiltin       Boolean  @default(false) @map("is_builtin") /// 是否内置
+  isPublished     Boolean  @default(false) @map("is_published") /// 是否上架
+  name            String /// 主题名称
+  prompt          String   @db.Text /// 提示词
+  switchPrompt    String?  @map("switch_prompt") @db.Text /// 切换语
+  themeColor      String?  @map("theme_color") @db.Text /// 主题颜色
+  createdAt       DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt       DateTime @updatedAt @map("updated_at") /// 更新时间
 
-  characters Character[] // 关联角色（Character）
+  characters Character[]
 }
 
-/// 播客
-model Podcast {
-  id               String      @id @default(cuid())
-  /// 标题
-  title            String      @db.Text
-  /// 开始时间 (如 10:00:00)
-  startTime        DateTime    @db.Time
-  /// 结束时间 (如 11:00:00)
-  endTime          DateTime    @db.Time
-  /// 简介
-  description      String      @db.Text
-  /// 封面
-  cover            String?     @db.Text
-  /// 提示词
-  prompt           String      @db.Text
-  /// 关联角色
-  characters       Character[]
-  /// 参与人数
-  participantCount Int         @default(0)
-  /// 是否上架
-  isPublished      Boolean     @default(false)
-  /// 创建时间
-  createdAt        DateTime    @default(now())
-  /// 更新时间
-  updatedAt        DateTime    @updatedAt
-}
-
-/// 小塑像
-model Figurine {
-  id          String     @id @default(cuid())
-  /// 名称
-  name        String
-  /// 角色 ID
-  characterId String
-  /// 角色
-  character   Character  @relation(fields: [characterId], references: [id])
-  /// 是否内置
-  isBuiltin   Boolean    @default(false)
-  /// 形象
-  figure      String?
-  /// 封面
-  cover       String?
-  /// 头像
-  avatar      String?
-  /// 促销
-  campaigns   Campaign[]
-  /// 创建时间
-  createdAt   DateTime   @default(now())
-  /// 更新时间
-  updatedAt   DateTime   @updatedAt
-}
-
-/// 曲库（音轨）
-model AudioTrack {
-  id          String   @id @default(cuid())
-  /// 标题
-  title       String
-  /// 作者
-  artist      String
-  /// 标签
-  tags        String[]
-  /// 是否上架
-  isPublished Boolean  @default(false)
-  /// 创建时间
-  createdAt   DateTime @default(now())
-  /// 更新时间
-  updatedAt   DateTime @updatedAt
-}
-
-/// 专辑
-model Album {
-  id          String   @id @default(cuid())
-  /// 标题
-  title       String
-  /// 描述
-  description String?  @db.Text
-  /// 封面图
-  cover       String   @db.Text
-  /// 适合年龄
-  suitableAge String?  @db.Text
-  /// 关联曲目（AudioTrack）ID 列表
-  audioTracks String[]
-  /// 是否上架
-  isPublished Boolean  @default(false)
-  /// 创建时间
-  createdAt   DateTime @default(now())
-  /// 更新时间
-  updatedAt   DateTime @updatedAt
-
-  characters Character[] // 关联角色（Character）
-}
-
-// ============================================
-// 用户反馈相关
-// ============================================
-
-/// 心愿单
-model Wishlist {
-  id        String   @id @default(cuid())
-  /// 角色名
-  name      String
-  /// 原型
-  animation String   @db.Text
-  /// 用户 ID
-  userId    String
-  /// 创建时间
-  createdAt DateTime @default(now())
-  /// 更新时间
-  updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id])
-}
-
-/// 订阅邮箱
-model Lead {
-  id        String   @id @default(cuid())
-  email     String // 邮箱地址
-  createdAt DateTime @default(now()) // 订阅时间
-}
-
-// ============================================
-// 通知相关
-// ============================================
-
-/// 通知类型
-enum NotificationType {
-  /// 系统通知
-  SYSTEM
-  /// 活动通知
-  ACTIVITY
-  /// 更新通知
-  UPDATE
-}
-
-/// 通知
-model Notification {
-  id           String           @id @default(cuid())
-  /// 标题
-  title        String
-  /// 内容
-  content      String           @db.Text
-  /// 类型
-  type         NotificationType @default(SYSTEM)
-  /// 标签
-  tags         String[]
-  /// 收件范围标签（空数组表示全体成员）
-  targetLabels String[]
-  /// 链接类型
-  linkType     String?
-  /// 链接跳转 URL
-  linkUrl      String?          @db.Text
-  /// 发送时间（null=草稿，未来=待发送，过去=已发送）
-  sentAt       DateTime?
-  /// 创建时间
-  createdAt    DateTime         @default(now())
-  /// 更新时间
-  updatedAt    DateTime         @updatedAt
-}
-
-// ============================================
-// 兑换卡相关
-// ============================================
-
-/// 促销类型
-enum CampaignType {
-  /// 会员时长
-  MEMBERSHIP_DURATION
-  /// 小塑像
-  FIGURINE
-}
-
-/// GTM 标签
-enum GtmTag {
-  /// 普通
-  ORDINARY
-  /// 创始人
-  FOUNDER
-  /// 先锋
-  PIONEER
-}
-
-/// 促销
-model Campaign {
-  id         String       @id @default(cuid())
-  /// 名称
-  name       String
-  /// 类型
-  type       CampaignType
-  /// 关联小塑像 ID
-  figurineId String?
-  /// 数量
-  quantity   Int
-  /// GTM 标签
-  gtmTag     GtmTag?
-  /// 创建时间
-  createdAt  DateTime     @default(now())
-  /// 更新时间
-  updatedAt  DateTime     @updatedAt
-
-  figurine        Figurine?        @relation(fields: [figurineId], references: [id])
-  deviceGiftCards DeviceGiftCard[]
-}
-
-// ============================================
-// 用户反馈 - 不良信息反馈
-// ============================================
-
-model Feedback {
-  id      String @id @default(cuid())
-  content String @db.Text
-
-  userId String // 用户 ID
-
-  phone     String // 手机号
-  email     String? // 邮箱，非必填
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id])
-}
-
-// ============================================
-// 设备管理 - 设备
-// ============================================
-
-/// 设备状态
-enum DeviceState {
-  /// 关机中
-  SHUTTING_DOWN
-  /// 休眠中
-  SLEEPING
-  /// 重置中
-  RESETTING
-  /// 就绪
-  READY
-  /// 录音
-  RECORDING
-  /// 等待回复
-  WATTING_RESPONSE
-  /// 播放语音
-  PLAYING_AUDIO
-  /// 通话
-  IN_CALL
-}
-
-/// 异常状态
-enum DeviceAbnormalState {
-  /// 无异常
-  NO_ABNORMAL
-  /// 已退款但未收到
-  REFUNDED_NO_RECEIVED
-  /// 仅退款
-  REFUND_ONLY
-  /// 发货异常
-  ABNORMAL_SHIPPING
-  /// 待发货
-  PENDING_SHIPMENT
-  /// 销毁后仍在使用
-  IN_USE_AFTER_DESTRUCTION
-  /// 在库激活
-  ACTIVED_BEFORE_SHIPPING
-  /// 销毁后被激活
-  ACTIVED_AFTER_DESTRUCTION
-}
-
-/// 销售状态
-enum DeviceSaleState {
-  /// 可销售
-  WAITING
-  /// 已售出
-  SHIPPED
-  /// 已退款
-  RETURNED
-  /// 已销毁
-  DESTROYED
-  /// 未指定
-  UNSPECIFIED
-}
-
-/// 库存状态
-enum DeviceStockState {
-  /// 出库
-  STOCK_OUT
-  /// 入库
-  IN_STOCK
-}
-
-/// 设备
 model Device {
   id              String               @id @default(cuid())
-  /// SN
-  sn              String
-  /// SKU
-  sku             String
-  /// 设备型号
-  model           String
-  /// 设备 EID
-  eid             String
-  /// 制造商
-  mfr             String
-  /// 销售渠道
-  seller          String
-  /// 生产批次
-  mfrWeek         String
-  /// 保修期（天）
-  guaranteeDays   Int
-  /// 销售状态
-  saleState       DeviceSaleState
-  /// 库存状态
-  stockState      DeviceStockState
-  /// 订单号 
-  salesOrderNo    String
-  /// 激活 IP
-  activateIp      String?
-  /// 激活城市 
-  activateCity    String?
-  /// 激活时间
-  activeAt        DateTime?
-  /// 设备状态
-  state           DeviceState
-  /// 上次链接时间
-  lastSeenAt      DateTime?
-  /// 销毁时间
-  destroyAt       DateTime?
-  /// 异常状态
-  abnormalState   DeviceAbnormalState?
-  /// IMEI
-  imei            String
-  /// 关联记忆体 ID
-  virtualDeviceId String?
-  /// 创建时间
-  createdAt       DateTime             @default(now())
-  /// 更新时间
-  updatedAt       DateTime             @updatedAt
+  abnormalState   DeviceAbnormalState?  @map("abnormal_state") /// 异常状态
+  activateCity    String?              @map("activate_city") /// 激活城市
+  activateIp      String?              @map("activate_ip") /// 激活 IP
+  activeAt        DateTime?            @map("active_at") /// 激活时间
+  destroyAt       DateTime?            @map("destroy_at") /// 销毁时间
+  eid             String /// 设备 EID
+  guaranteeDays   Int                  @map("guarantee_days") /// 保修期（天）
+  imei            String /// IMEI
+  lastSeenAt      DateTime?            @map("last_seen_at") /// 上次连接时间
+  mfr             String /// 制造商
+  mfrWeek         String               @map("mfr_week") /// 生产批次
+  model           String /// 设备型号
+  saleState       DeviceSaleState      @map("sale_state") /// 销售状态
+  salesOrderNo    String               @map("sales_order_no") /// 订单号
+  seller          String /// 销售渠道
+  sku             String /// SKU
+  sn              String /// SN
+  state           DeviceState /// 设备状态
+  stockState      DeviceStockState     @map("stock_state") /// 库存状态
+  virtualDeviceId String?              @map("virtual_device_id") /// 关联记忆体 ID
+  createdAt       DateTime             @default(now()) @map("created_at") /// 创建时间
+  updatedAt       DateTime             @updatedAt @map("updated_at") /// 更新时间
 
-  virtualDevice   VirtualDevice?   @relation(fields: [virtualDeviceId], references: [id])
   deviceGiftCards DeviceGiftCard[]
+  virtualDevice   VirtualDevice?   @relation(fields: [virtualDeviceId], references: [id])
 
-  @@index([sn])
-  @@index([salesOrderNo])
-  @@index([sku])
-  @@index([state])
-  @@index([mfr])
-  @@index([seller])
   @@index([activateCity])
   @@index([activeAt])
-  @@index([stockState])
   @@index([imei])
+  @@index([mfr])
   @@index([saleState])
+  @@index([salesOrderNo])
+  @@index([seller])
+  @@index([sku])
+  @@index([sn])
+  @@index([state])
+  @@index([stockState])
 }
 
-// ============================================
-// 记忆体相关 
-// ============================================
+enum DeviceAbnormalState {
+  ABNORMAL_SHIPPING /// 发货异常
+  ACTIVED_AFTER_DESTRUCTION /// 销毁后被激活
+  ACTIVED_BEFORE_SHIPPING /// 在库激活
+  IN_USE_AFTER_DESTRUCTION /// 销毁后仍在使用
+  NO_ABNORMAL /// 无异常
+  PENDING_SHIPMENT /// 待发货
+  REFUND_ONLY /// 仅退款
+  REFUNDED_NO_RECEIVED /// 已退款但未收到
+}
 
-/// 记忆体
+model DeviceGiftCard {
+  id         String    @id @default(cuid())
+  campaignId String    @map("campaign_id") /// 促销活动 ID
+  code       String /// 礼品卡 CODE
+  deviceId   String?   @map("device_id") /// 兑换设备 ID
+  expireAt   DateTime  @map("expire_at") /// 兑换截止日期
+  mfr        String /// 制造商
+  mfrWeek    String    @map("mfr_week") /// 生产批次
+  remark     String? /// 备注
+  seller     String /// 销售渠道
+  useAt      DateTime? @map("use_at") /// 兑换时间
+  userId     String?   @map("user_id") /// 兑换用户 ID
+  createdAt  DateTime  @default(now()) @map("created_at") /// 创建时间
+  updatedAt  DateTime  @updatedAt @map("updated_at") /// 更新时间
+
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  device   Device?  @relation(fields: [deviceId], references: [id])
+  user     User?    @relation(fields: [userId], references: [id])
+
+  @@index([campaignId])
+  @@index([code])
+  @@index([createdAt])
+  @@index([deviceId])
+  @@index([expireAt])
+  @@index([mfr])
+  @@index([mfrWeek])
+  @@index([remark])
+  @@index([seller])
+}
+
+enum DeviceSaleState {
+  DESTROYED /// 已销毁
+  RETURNED /// 已退款
+  SHIPPED /// 已售出
+  UNSPECIFIED /// 未指定
+  WAITING /// 可销售
+}
+
+enum DeviceState {
+  IN_CALL /// 通话
+  PLAYING_AUDIO /// 播放语音
+  READY /// 就绪
+  RECORDING /// 录音
+  RESETTING /// 重置中
+  SHUTTING_DOWN /// 关机中
+  SLEEPING /// 休眠中
+  WATTING_RESPONSE /// 等待回复
+}
+
+enum DeviceStockState {
+  IN_STOCK /// 入库
+  STOCK_OUT /// 出库
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  content   String   @db.Text /// 内容
+  email     String? /// 邮箱
+  phone     String /// 手机号
+  userId    String   @map("user_id") /// 用户 ID
+  createdAt DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt DateTime @updatedAt @map("updated_at") /// 更新时间
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Figurine {
+  id          String   @id @default(cuid())
+  avatar      String? /// 头像
+  characterId String   @map("character_id") /// 角色 ID
+  cover       String? /// 封面
+  figure      String? /// 形象
+  isBuiltin   Boolean  @default(false) @map("is_builtin") /// 是否内置
+  name        String /// 名称
+  createdAt   DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt   DateTime @updatedAt @map("updated_at") /// 更新时间
+
+  campaigns Campaign[]
+  character Character  @relation(fields: [characterId], references: [id])
+}
+
+enum GtmTag {
+  FOUNDER /// 创始人
+  ORDINARY /// 普通
+  PIONEER /// 先锋
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  email     String /// 邮箱地址
+  createdAt DateTime @default(now()) @map("created_at") /// 订阅时间
+}
+
+model Notification {
+  id           String           @id @default(cuid())
+  content      String           @db.Text /// 内容
+  linkType     String?          @map("link_type") /// 链接类型
+  linkUrl      String?          @map("link_url") @db.Text /// 链接跳转 URL
+  sentAt       DateTime?        @map("sent_at") /// 发送时间（null=草稿，未来=待发送，过去=已发送）
+  tags         String[] /// 标签
+  targetLabels String[]         @map("target_labels") /// 收件范围标签（空数组表示全体成员）
+  title        String /// 标题
+  type         NotificationType @default(SYSTEM) /// 类型
+  createdAt    DateTime         @default(now()) @map("created_at") /// 创建时间
+  updatedAt    DateTime         @updatedAt @map("updated_at") /// 更新时间
+}
+
+enum NotificationType {
+  ACTIVITY /// 活动通知
+  SYSTEM /// 系统通知
+  UPDATE /// 更新通知
+}
+
+model Podcast {
+  id               String   @id @default(cuid())
+  cover            String?  @db.Text /// 封面
+  description      String   @db.Text /// 简介
+  endTime          DateTime @map("end_time") @db.Time /// 结束时间
+  isPublished      Boolean  @default(false) @map("is_published") /// 是否上架
+  participantCount Int      @default(0) @map("participant_count") /// 参与人数
+  prompt           String   @db.Text /// 提示词
+  startTime        DateTime @map("start_time") @db.Time /// 开始时间
+  title            String   @db.Text /// 标题
+  createdAt        DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt        DateTime @updatedAt @map("updated_at") /// 更新时间
+
+  characters Character[]
+}
+
+model PresetPrompt {
+  id        String   @id @default(cuid())
+  content   String   @db.Text /// 内容
+  title     String /// 标题
+  createdAt DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt DateTime @updatedAt @map("updated_at") /// 更新时间
+}
+
+model ProductSeries {
+  id        String   @id @default(cuid())
+  name      String /// 名称
+  createdAt DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt DateTime @updatedAt @map("updated_at") /// 更新时间
+
+  characters Character[]
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  color     String /// 颜色（HEX格式，如 #FF6B00）
+  name      String   @unique /// 名称
+  createdAt DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt DateTime @updatedAt @map("updated_at") /// 更新时间
+
+  characters Character[]
+}
+
+model TtsModel {
+  id        String   @id @default(cuid())
+  driver    String /// 驱动，如 palr
+  name      String /// 模型名称
+  parameter String   @db.Text /// JSON 参数字符串
+  vendor    String /// 厂商，如 volcengine
+  createdAt DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt DateTime @updatedAt @map("updated_at") /// 更新时间
+
+  voices Voice[]
+}
+
+model User {
+  id                         String    @id
+  lastReadNotificationSentAt DateTime? @map("last_read_notification_sent_at") /// 已读水位线：sentAt <= 此值的已发送通知均视为已读
+  name                       String
+  readNotificationIds        String[]  @map("read_notification_ids") /// 水位线之后单独已读的通知 ID（水位线推进时清理）
+
+  deviceGiftCards DeviceGiftCard[]
+  feedbacks       Feedback[]
+  wishlists       Wishlist[]
+}
+
 model VirtualDevice {
   id        String   @id @default(cuid())
-  /// 记忆体名
-  name      String
-  /// 关联孩童 ID
-  child     Json?
-  /// 头像
-  avatar    String?
-  /// 创建时间
-  createdAt DateTime @default(now())
-  /// 更新时间
-  updatedAt DateTime @updatedAt
+  avatar    String? /// 头像
+  child     Json? /// 关联孩童 ID
+  name      String /// 记忆体名
+  createdAt DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt DateTime @updatedAt @map("updated_at") /// 更新时间
 
   devices Device[]
 }
 
-// ============================================
-// 产品系列 & 触发器
-// ============================================
+model Voice {
+  id                            String      @id @default(cuid())
+  authorAvatarUrl               String?     @map("author_avatar_url") /// 作者头像 URL
+  authorName                    String?     @map("author_name") /// 作者名称
+  avatar                        String? /// 头像 URL
+  characterId                   String?     @map("character_id") /// 关联角色 ID
+  displayOrder                  Int         @default(0) @map("display_order") /// 排序
+  externalModelId               String?     @unique @map("external_model_id") /// 外部模型 ID（业务唯一）
+  name                          String /// 名称
+  originalVoice                 String?     @map("original_voice") @db.Text /// 原语音/试听资源
+  parameter                     String?     @db.Text /// 扩展参数 JSON 字符串
+  published                     Boolean     @default(false) /// 是否上架
+  showcase                      String      @db.Text /// 演示文案
+  showcaseAudio                 String?     @map("showcase_audio") /// 演示音频 URL
+  showcaseAudioDurationMilliSec Int?        @map("showcase_audio_duration_milli_sec") /// 演示音频时长（毫秒）
+  showcaseAudioWaveSamples      Json?       @map("showcase_audio_wave_samples") /// 演示音频波形采样
+  status                        VoiceStatus @default(PENDING) /// 状态
+  statusMessage                 String?     @map("status_message") @db.Text /// 状态信息
+  ttsModelId                    String?     @map("tts_model_id") /// 关联 TTS 模型 ID
+  voicer                        String? /// 配音/说话人名称
+  voicePrompts                  Json?       @map("voice_prompts") /// 声音提示词
+  createdAt                     DateTime    @default(now()) @map("created_at") /// 创建时间
+  updatedAt                     DateTime    @updatedAt @map("updated_at") /// 更新时间
 
-/// 产品系列
-model ProductSeries {
-  id         String      @id @default(cuid())
-  /// 名称
-  name       String
-  /// 关联角色
-  characters Character[]
-  /// 创建时间
-  createdAt  DateTime    @default(now())
-  /// 更新时间
-  updatedAt  DateTime    @updatedAt
-}
-
-/// 角色触发器
-model CharacterTrigger {
-  id          String    @id @default(cuid())
-  /// 名称
-  name        String
-  /// 关联角色
-  characterId String
-  character   Character @relation(fields: [characterId], references: [id])
-  /// 创建时间
-  createdAt   DateTime  @default(now())
-  /// 更新时间
-  updatedAt   DateTime  @updatedAt
+  character Character? @relation(fields: [characterId], references: [id])
+  ttsModel  TtsModel?  @relation(fields: [ttsModelId], references: [id], onDelete: Cascade)
 
   @@index([characterId])
+  @@index([createdAt])
+  @@index([displayOrder])
+  @@index([published])
+  @@index([ttsModelId])
 }
 
-// ============================================
-// 兑换卡 - 设备礼品卡
-// ============================================
+enum VoiceStatus {
+  ERROR /// 错误
+  GENERATING /// 生成中
+  PENDING /// 未开始（创建时默认状态）
+  READY /// 就绪（生成完成）
+}
 
-/// 设备礼品卡
-model DeviceGiftCard {
-  id         String    @id @default(cuid())
-  /// 礼品卡 CODE
-  code       String
-  /// 促销活动 ID
-  campaignId String
-  /// 生产批次
-  mfrWeek    String
-  /// 兑换截止日期
-  expireAt   DateTime
-  /// 备注
-  remark     String?
-  /// 制造商
-  mfr        String
-  /// 销售渠道
-  seller     String
-  /// 兑换用户 ID
-  userId     String?
-  /// 兑换时间
-  useAt      DateTime?
-  /// 兑换设备 ID
-  deviceId   String?
-  /// 创建时间
-  createdAt  DateTime  @default(now())
-  /// 更新时间
-  updatedAt  DateTime  @updatedAt
+model Wishlist {
+  id        String   @id @default(cuid())
+  animation String   @db.Text /// 原型
+  name      String /// 角色名
+  userId    String   @map("user_id") /// 用户 ID
+  createdAt DateTime @default(now()) @map("created_at") /// 创建时间
+  updatedAt DateTime @updatedAt @map("updated_at") /// 更新时间
 
-  campaign Campaign @relation(fields: [campaignId], references: [id])
-  user     User?    @relation(fields: [userId], references: [id])
-  device   Device?  @relation(fields: [deviceId], references: [id])
-
-  @@index([code])
-  @@index([mfrWeek])
-  @@index([remark])
-  @@index([deviceId])
-  @@index([campaignId])
-  @@index([mfr])
-  @@index([seller])
-  @@index([expireAt])
-  @@index([createdAt])
+  user User @relation(fields: [userId], references: [id])
 }

@@ -4,12 +4,12 @@ import {
   DataTableToolbar as BaseDataTableToolbar,
   setTableFilters,
 } from "@repo/next-table";
-import type { Figurine } from "@repo/services/haivivi";
 import { Switch, Tooltip, TooltipContent, TooltipTrigger } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 
 import { CharacterFacetedFilter } from "@/features/character";
 import { searchSchema } from "../schema";
+import type { FigurineListItem } from "../types";
 
 // const fieldMap: Record<string, string> = {
 //   q: "名称",
@@ -52,7 +52,7 @@ import { searchSchema } from "../schema";
 // }
 
 type ToolbarProps = {
-  table: Table<Figurine>;
+  table: Table<FigurineListItem>;
 };
 
 export function Toolbar({ table }: ToolbarProps) {

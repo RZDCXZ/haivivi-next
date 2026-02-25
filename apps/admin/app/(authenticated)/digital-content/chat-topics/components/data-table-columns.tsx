@@ -1,7 +1,6 @@
 "use client";
 
 import { type ColumnDef, createColumnHelper } from "@repo/next-table";
-import type { ChatTopic } from "@repo/services/haivivi";
 import { CpuIcon } from "lucide-react";
 import Link from "next/link";
 
@@ -9,9 +8,10 @@ import { ResourceLink } from "@/components/resource-link";
 import { PublishSwitch } from "@/features/common";
 import { sitemap } from "@/sitemap";
 import { updateChatTopicAction } from "../actions";
+import type { ChatTopicListItem } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
 
-const columnHelper = createColumnHelper<ChatTopic>();
+const columnHelper = createColumnHelper<ChatTopicListItem>();
 
 export const columns = [
   columnHelper.accessor("name", {
@@ -84,4 +84,4 @@ export const columns = [
     meta: { width: 60 },
     cell: ({ row }) => <DataTableRowActions row={row} />,
   }),
-] as ColumnDef<ChatTopic>[];
+] as ColumnDef<ChatTopicListItem>[];

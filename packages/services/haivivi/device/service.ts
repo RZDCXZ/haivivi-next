@@ -1,9 +1,9 @@
-import type {
-  Prisma,
-  Device as PrismaDevice,
-  VirtualDevice as PrismaVirtualDevice,
+import {
+  db,
+  type Prisma,
+  type Device as PrismaDevice,
+  type VirtualDevice as PrismaVirtualDevice,
 } from "@repo/db";
-import { db } from "@repo/db";
 
 import type { VirtualDevice, VirtualDeviceChild } from "../virtual-device";
 import type {
@@ -12,17 +12,21 @@ import type {
   DeviceFilter,
   DeviceGroupField,
   DeviceGroupResult,
+  DeviceInclude,
+  DevicesOptions,
   ListDevicesQuery,
   UpdateDeviceInput,
 } from "./types";
 
 /**
- * Device 服务函数
+ * 设备服务
  *
- * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
+ * CRUD 与分页列表。Device 手写类型需要 toDevice() 转换。
  */
 
-type DeviceRow = PrismaDevice & { virtualDevice?: PrismaVirtualDevice | null };
+type DeviceRow = PrismaDevice & {
+  virtualDevice?: PrismaVirtualDevice | null;
+};
 
 function toVirtualDeviceChild(
   value: Prisma.JsonValue | null | undefined
@@ -30,13 +34,11 @@ function toVirtualDeviceChild(
   if (!value) {
     return;
   }
-
   return value as unknown as VirtualDeviceChild;
 }
 
 function toVirtualDevice(row: PrismaVirtualDevice): VirtualDevice {
   const child = toVirtualDeviceChild(row.child);
-
   return {
     id: row.id,
     name: row.name,
@@ -47,7 +49,7 @@ function toVirtualDevice(row: PrismaVirtualDevice): VirtualDevice {
   };
 }
 
-/** Prisma 行数据 -> 服务层 Device（将 schema 可空字段转换为可选字段） */
+/** Prisma 行数据 -> 服务层 Device */
 export function toDevice(row: DeviceRow): Device {
   return {
     id: row.id,
@@ -78,7 +80,15 @@ export function toDevice(row: DeviceRow): Device {
   };
 }
 
-/** DeviceFilter -> Prisma where */
+function buildInclude(
+  include?: DeviceInclude
+): Prisma.DeviceInclude | undefined {
+  if (include?.virtualDevice) {
+    return { virtualDevice: true };
+  }
+  return;
+}
+
 function buildWhereClause(filter: DeviceFilter): Prisma.DeviceWhereInput {
   const where: Prisma.DeviceWhereInput = {};
 
@@ -87,7 +97,12 @@ function buildWhereClause(filter: DeviceFilter): Prisma.DeviceWhereInput {
     if (keyword) {
       where.OR = [
         { sn: { equals: keyword, mode: "insensitive" as const } },
-        { salesOrderNo: { equals: keyword, mode: "insensitive" as const } },
+        {
+          salesOrderNo: {
+            equals: keyword,
+            mode: "insensitive" as const,
+          },
+        },
       ];
     }
   }
@@ -95,43 +110,33 @@ function buildWhereClause(filter: DeviceFilter): Prisma.DeviceWhereInput {
   if (filter.sku) {
     where.sku = filter.sku;
   }
-
   if (filter.state?.length) {
     where.state = { in: filter.state };
   }
-
   if (filter.sn) {
     where.sn = filter.sn;
   }
-
   if (filter.mfr?.length) {
     where.mfr = { in: filter.mfr };
   }
-
   if (filter.seller?.length) {
     where.seller = { in: filter.seller };
   }
-
   if (filter.activateCity?.length) {
     where.activateCity = { in: filter.activateCity };
   }
-
   if (filter.activeAt?.length === 2) {
     where.activeAt = { gte: filter.activeAt[0], lte: filter.activeAt[1] };
   }
-
   if (filter.salesOrderNo) {
     where.salesOrderNo = filter.salesOrderNo;
   }
-
   if (filter.stockState?.length) {
     where.stockState = { in: filter.stockState };
   }
-
   if (filter.imei) {
     where.imei = filter.imei;
   }
-
   if (filter.saleState?.length) {
     where.saleState = { in: filter.saleState };
   }
@@ -139,16 +144,22 @@ function buildWhereClause(filter: DeviceFilter): Prisma.DeviceWhereInput {
   return where;
 }
 
-/** 获取设备列表 */
+/**
+ * 分页查询设备列表
+ *
+ * @param query - 分页 + 筛选条件
+ * @param options - 可选，include 关联（virtualDevice）
+ */
 export async function listDevices(
-  query: ListDevicesQuery = {}
+  query: ListDevicesQuery = {},
+  options: DevicesOptions = {}
 ): Promise<Device[]> {
   const { page = 0, size = 10, ...filter } = query;
   const skip = page * size;
 
   const rows = await db.device.findMany({
     where: buildWhereClause(filter),
-    include: { virtualDevice: true },
+    include: buildInclude(options.include),
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
     take: size,
@@ -157,18 +168,26 @@ export async function listDevices(
   return rows.map(toDevice);
 }
 
-/** 获取设备列表总数 */
-export async function countDevices(filter: DeviceFilter = {}): Promise<number> {
-  return await db.device.count({
+/** 统计设备总数 */
+export function countDevices(filter: DeviceFilter = {}): Promise<number> {
+  return db.device.count({
     where: buildWhereClause(filter),
   });
 }
 
-/** 获取单个设备 */
-export async function getDevice(id: string): Promise<Device | null> {
+/**
+ * 按 ID 查询单个设备
+ *
+ * @param id - 设备主键
+ * @param options - 可选，include 关联
+ */
+export async function getDevice(
+  id: string,
+  options: DevicesOptions = {}
+): Promise<Device | null> {
   const row = await db.device.findUnique({
     where: { id },
-    include: { virtualDevice: true },
+    include: buildInclude(options.include),
   });
 
   return row ? toDevice(row) : null;
@@ -182,11 +201,7 @@ export async function createDevice(data: CreateDeviceInput): Promise<Device> {
     data: {
       ...rest,
       ...(virtualDeviceId
-        ? {
-            virtualDevice: {
-              connect: { id: virtualDeviceId },
-            },
-          }
+        ? { virtualDevice: { connect: { id: virtualDeviceId } } }
         : {}),
     },
     include: { virtualDevice: true },
@@ -207,11 +222,7 @@ export async function updateDevice(
     data: {
       ...rest,
       ...(virtualDeviceId
-        ? {
-            virtualDevice: {
-              connect: { id: virtualDeviceId },
-            },
-          }
+        ? { virtualDevice: { connect: { id: virtualDeviceId } } }
         : {}),
     },
     include: { virtualDevice: true },
@@ -237,11 +248,7 @@ export async function groupDevices<G extends DeviceGroupField>(
 ): Promise<DeviceGroupResult<G>[]> {
   const by = group as DeviceGroupField[];
   const where = buildWhereClause(filter);
-  const rows = await db.device.groupBy({
-    by,
-    where,
-    _count: true,
-  });
+  const rows = await db.device.groupBy({ by, where, _count: true });
 
   return rows.map((row) => {
     const item: Record<string, unknown> = { count: row._count };

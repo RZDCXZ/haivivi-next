@@ -2,12 +2,12 @@
 
 import { ymdhms } from "@repo/lib/lang";
 import { type ColumnDef, createColumnHelper } from "@repo/next-table";
-import type { WishlistItem } from "@repo/services/haivivi";
+import type { Wishlist } from "@repo/services/haivivi";
 import { DetailLink } from "@repo/ui";
 
 import { sitemap } from "@/sitemap";
 
-const columnHelper = createColumnHelper<WishlistItem>();
+const columnHelper = createColumnHelper<Wishlist>();
 
 export const columns = [
   columnHelper.accessor("name", {
@@ -33,4 +33,4 @@ export const columns = [
     meta: { width: 80 },
     enableHiding: true,
   }),
-] as ColumnDef<WishlistItem>[];
+] as ColumnDef<Wishlist>[];

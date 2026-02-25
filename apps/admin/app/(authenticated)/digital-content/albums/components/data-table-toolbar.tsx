@@ -8,7 +8,6 @@ import {
   DataTableViewOptions,
   useTableFilters,
 } from "@repo/next-table";
-import type { Album } from "@repo/services/haivivi";
 import { SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
@@ -16,6 +15,7 @@ import { useState } from "react";
 import { CharacterFacetedFilter } from "@/features/character";
 import { PublishedFacetedFilter } from "@/features/common";
 import { searchSchema } from "../schema";
+import type { AlbumListItem } from "../types";
 import { MoreFilterSheet } from "./sheet";
 
 const fieldMap: Record<string, string> = {
@@ -23,11 +23,10 @@ const fieldMap: Record<string, string> = {
   isPublished: "是否上架",
 };
 
-// 搜索框字段已在工具栏直接展示，不在更多按钮中重复显示
 const excludedColumns = ["q"];
 
 type DataTableToolbarProps = {
-  table: Table<Album>;
+  table: Table<AlbumListItem>;
 };
 
 export function DataTableToolbar({ table }: DataTableToolbarProps) {

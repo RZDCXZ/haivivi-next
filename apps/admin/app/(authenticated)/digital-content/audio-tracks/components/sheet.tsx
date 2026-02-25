@@ -25,7 +25,7 @@ import { useMemo } from "react";
 import { z } from "zod";
 
 import { PublishedSelect } from "@/features/common";
-import type { AudioTrackRow } from "./data-table-columns";
+import type { AudioTrackListItem } from "../types";
 
 const filterSchema = z.object({
   q: z.string().optional(),
@@ -34,7 +34,7 @@ const filterSchema = z.object({
 });
 
 type MoreFilterSheetProps = {
-  table: Table<AudioTrackRow>;
+  table: Table<AudioTrackListItem>;
   children?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;

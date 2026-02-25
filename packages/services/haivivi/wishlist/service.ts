@@ -1,20 +1,26 @@
-import { db } from "@repo/db";
+import { db, type Prisma } from "@repo/db";
 
-import type { ListWishlistQuery, WishlistFilter, WishlistItem } from "./types";
+import type {
+  ListWishlistQuery,
+  WishlistFilter,
+  WishlistInclude,
+  WishlistReturn,
+  WishlistsOptions,
+} from "./types";
 
 /**
- * Wishlist（心愿单）服务函数
+ * 心愿单服务
  *
- * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
+ * 仅做数据访问，入参校验由上层（Actions）负责。
  */
 
-const buildWhereClause = ({ search, createdAt, ...rest }: WishlistFilter) => {
+function buildWhereClause(filter: WishlistFilter): Prisma.WishlistWhereInput {
+  const { search, createdAt } = filter;
   const createdAtRange = createdAt
     ? { gte: new Date(createdAt[0]), lte: new Date(createdAt[1]) }
     : undefined;
 
   return {
-    ...rest,
     ...(search && {
       OR: [
         { name: { contains: search, mode: "insensitive" as const } },
@@ -25,40 +31,76 @@ const buildWhereClause = ({ search, createdAt, ...rest }: WishlistFilter) => {
       createdAt: createdAtRange,
     }),
   };
-};
+}
 
-/** 获取心愿单列表 */
-export async function listWishlists(
-  query: ListWishlistQuery = {}
-): Promise<WishlistItem[]> {
+const includeKeys = ["user"] as const;
+
+function buildInclude(
+  include?: WishlistInclude
+): Prisma.WishlistInclude | undefined {
+  const prismaInclude: Prisma.WishlistInclude = {};
+  let hasAny = false;
+
+  if (include) {
+    for (const key of includeKeys) {
+      if (include[key]) {
+        prismaInclude[key] = true;
+        hasAny = true;
+      }
+    }
+  }
+
+  return hasAny ? prismaInclude : undefined;
+}
+
+/**
+ * 分页查询心愿单列表
+ *
+ * @param query - 分页 + 筛选条件
+ * @param options - 可选，include 关联
+ */
+export async function listWishlists<
+  I extends WishlistInclude | undefined = undefined,
+>(
+  query: ListWishlistQuery = {},
+  options: WishlistsOptions<I> = {} as WishlistsOptions<I>
+): Promise<WishlistReturn<I>[]> {
   const { page = 0, size = 10, ...filter } = query;
   const skip = page * size;
 
-  const items = await db.wishlist.findMany({
+  const rows = await db.wishlist.findMany({
     where: buildWhereClause(filter),
-    include: { user: true },
+    include: buildInclude(options.include),
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
     take: size,
   });
 
-  return items;
+  return rows as WishlistReturn<I>[];
 }
 
-/** 获取心愿单列表总数 */
-export async function countWishlists(
-  filter: WishlistFilter = {}
-): Promise<number> {
-  return await db.wishlist.count({
+/**
+ * 统计心愿单总数
+ */
+export function countWishlists(filter: WishlistFilter = {}): Promise<number> {
+  return db.wishlist.count({
     where: buildWhereClause(filter),
   });
 }
 
-/** 获取单条心愿单 */
-export async function getWishlist(id: string): Promise<WishlistItem | null> {
-  const item = await db.wishlist.findUnique({
+/**
+ * 按 ID 查询单条心愿单
+ */
+export async function getWishlist<
+  I extends WishlistInclude | undefined = undefined,
+>(
+  id: string,
+  options: WishlistsOptions<I> = {} as WishlistsOptions<I>
+): Promise<WishlistReturn<I> | null> {
+  const row = await db.wishlist.findUnique({
     where: { id },
+    include: buildInclude(options.include),
   });
 
-  return item;
+  return (row as WishlistReturn<I>) ?? null;
 }

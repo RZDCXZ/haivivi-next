@@ -1,14 +1,15 @@
 "use client";
 
 import { DataTable, useDataTableSearch } from "@repo/next-table";
-import type { Facets, Figurine } from "@repo/services/haivivi";
+import type { Facets } from "@repo/services/haivivi";
 
 import { searchSchema } from "../schema";
+import type { FigurineListItem } from "../types";
 import { columns } from "./columns";
 import { Toolbar } from "./toolbar";
 
 type DataTableProps = {
-  data: Figurine[];
+  data: FigurineListItem[];
   total: number;
   facets: Facets;
 };

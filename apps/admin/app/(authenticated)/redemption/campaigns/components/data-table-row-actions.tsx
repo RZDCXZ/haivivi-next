@@ -1,6 +1,5 @@
 "use client";
 
-import type { Campaign } from "@repo/services/haivivi";
 import {
   Button,
   DropdownMenu,
@@ -13,8 +12,10 @@ import {
 import type { Row } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
 
+import type { CampaignListItem } from "../types";
+
 type DataTableRowActionsProps = {
-  row: Row<Campaign>;
+  row: Row<CampaignListItem>;
 };
 
 export function DataTableRowActions({ row: _row }: DataTableRowActionsProps) {

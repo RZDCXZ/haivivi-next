@@ -50,6 +50,9 @@
       },
       "performance": {
         "noBarrelFile": "off"
+      },
+      "style": {
+        "noExportedImports": "off"
       }
     }
   }

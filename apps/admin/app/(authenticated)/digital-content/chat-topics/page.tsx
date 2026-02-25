@@ -16,8 +16,12 @@ type PageProps = {
 export default async function ChatTopicsPage({ searchParams }: PageProps) {
   const { page, size, ...filter } = searchSchema.parse(await searchParams);
 
+  const listOptions = {
+    include: { characters: true },
+  } as const;
+
   const [data, total, facets] = await Promise.all([
-    listChatTopics({ page, size, ...filter }),
+    listChatTopics({ page, size, ...filter }, listOptions),
     countChatTopics(filter),
     countFacets(filter, ["isPublished", "characters"], groupChatTopics),
   ]);

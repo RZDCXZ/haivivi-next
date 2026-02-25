@@ -105,11 +105,10 @@ export async function POST(request: Request) {
       gtmTag: query?.gtmTag as string | string[] | undefined,
     };
 
-    const campaigns = await listCampaigns({
-      ...filter,
-      page: 0,
-      size: 10_000,
-    });
+    const campaigns = await listCampaigns(
+      { ...filter, page: 0, size: 10_000 },
+      { include: { figurine: true } }
+    );
 
     const dataColumns = extractDataColumns(header);
 

@@ -1,14 +1,15 @@
 "use client";
 
 import { DataTable, useDataTableSearch } from "@repo/next-table";
-import type { Campaign, Facets } from "@repo/services/haivivi";
+import type { Facets } from "@repo/services/haivivi";
 
 import { searchSchema } from "../schema";
+import type { CampaignListItem } from "../types";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
 
 type CampaignsDataTableProps = {
-  campaigns: Campaign[];
+  campaigns: CampaignListItem[];
   total: number;
   facets: Facets;
 };

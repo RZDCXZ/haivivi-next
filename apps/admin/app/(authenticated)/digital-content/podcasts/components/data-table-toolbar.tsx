@@ -15,7 +15,7 @@ import { useState } from "react";
 import { CharacterFacetedFilter } from "@/features/character";
 import { PublishedFacetedFilter } from "@/features/common";
 import { searchSchema } from "../schema";
-import type { PodcastRow } from "./data-table-columns";
+import type { PodcastListItem } from "../types";
 import { MoreFilterSheet } from "./sheet";
 
 const fieldMap: Record<string, string> = {
@@ -26,7 +26,7 @@ const fieldMap: Record<string, string> = {
 const excludedColumns = ["q"];
 
 type DataTableToolbarProps = {
-  table: Table<PodcastRow>;
+  table: Table<PodcastListItem>;
 };
 
 export function DataTableToolbar({ table }: DataTableToolbarProps) {

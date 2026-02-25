@@ -6,7 +6,6 @@ import {
   setTableFilters,
   tableFilterToForm,
 } from "@repo/next-table";
-import type { Voice } from "@repo/services/haivivi";
 import {
   Button,
   Input,
@@ -26,8 +25,8 @@ import { z } from "zod";
 
 import { CharacterSelect } from "@/features/character";
 import { PublishedSelect } from "@/features/common";
+import type { VoiceListItem } from "../types";
 
-// 与表格列 ID 一致，便于 tableFilterToForm 回填与 formToTableFilter 提交
 const filterSchema = z.object({
   q: z.string().optional(),
   characterId: z.union([z.string(), z.array(z.string())]).optional(),
@@ -35,7 +34,7 @@ const filterSchema = z.object({
 });
 
 type MoreFilterSheetProps = {
-  table: Table<Voice>;
+  table: Table<VoiceListItem>;
   children?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;

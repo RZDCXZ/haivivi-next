@@ -1,6 +1,5 @@
 "use client";
 
-import type { Album } from "@repo/services/haivivi";
 import {
   Button,
   DropdownMenu,
@@ -13,8 +12,10 @@ import {
 import type { Row } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
 
+import type { AlbumListItem } from "../types";
+
 type DataTableRowActionsProps = {
-  row: Row<Album>;
+  row: Row<AlbumListItem>;
 };
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {

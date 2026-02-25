@@ -1,76 +1,117 @@
-import { type CampaignType, db, type GtmTag } from "@repo/db";
+import { type CampaignType, db, type GtmTag, type Prisma } from "@repo/db";
 
 import type {
-  Campaign,
   CampaignFilter,
   CampaignGroupField,
   CampaignGroupResult,
+  CampaignInclude,
+  CampaignReturn,
+  CampaignsOptions,
   ListCampaignsQuery,
 } from "./types";
 
 /**
- * Campaign 服务函数
+ * 促销服务
  *
- * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
+ * CRUD 与分页列表，仅做数据访问，入参校验由上层（Actions）负责。
  */
 
-const buildWhereClause = ({ q, type, gtmTag }: CampaignFilter) => ({
-  ...(q && {
-    name: { contains: q, mode: "insensitive" as const },
-  }),
-  ...(type &&
-    (Array.isArray(type)
-      ? { type: { in: type as CampaignType[] } }
-      : { type: type as CampaignType })),
-  ...(gtmTag &&
-    (Array.isArray(gtmTag)
-      ? { gtmTag: { in: gtmTag as GtmTag[] } }
-      : { gtmTag: gtmTag as GtmTag })),
-});
+function buildWhereClause(filter: CampaignFilter): Prisma.CampaignWhereInput {
+  const { q, type, gtmTag } = filter;
+  return {
+    ...(q && {
+      name: { contains: q, mode: "insensitive" as const },
+    }),
+    ...(type &&
+      (Array.isArray(type)
+        ? { type: { in: type as CampaignType[] } }
+        : { type: type as CampaignType })),
+    ...(gtmTag &&
+      (Array.isArray(gtmTag)
+        ? { gtmTag: { in: gtmTag as GtmTag[] } }
+        : { gtmTag: gtmTag as GtmTag })),
+  };
+}
 
-/** 获取促销列表 */
-export async function listCampaigns(
-  query: ListCampaignsQuery = {}
-): Promise<Campaign[]> {
+const includeKeys = ["figurine"] as const;
+
+function buildInclude(
+  include?: CampaignInclude
+): Prisma.CampaignInclude | undefined {
+  const prismaInclude: Prisma.CampaignInclude = {};
+  let hasAny = false;
+
+  if (include) {
+    for (const key of includeKeys) {
+      if (include[key]) {
+        prismaInclude[key] = true;
+        hasAny = true;
+      }
+    }
+  }
+
+  return hasAny ? prismaInclude : undefined;
+}
+
+/**
+ * 分页查询促销列表
+ *
+ * @param query - 分页 + 筛选条件
+ * @param options - 可选，include 关联
+ */
+export async function listCampaigns<
+  I extends CampaignInclude | undefined = undefined,
+>(
+  query: ListCampaignsQuery = {},
+  options: CampaignsOptions<I> = {} as CampaignsOptions<I>
+): Promise<CampaignReturn<I>[]> {
   const { page = 0, size = 10, ...filter } = query;
   const skip = page * size;
 
   const rows = await db.campaign.findMany({
     where: buildWhereClause(filter),
-    include: {
-      figurine: { select: { id: true, name: true, avatar: true } },
-    },
+    include: buildInclude(options.include),
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
     take: size,
   });
-  return rows as Campaign[];
+
+  return rows as CampaignReturn<I>[];
 }
 
-/** 获取全部促销（不分页） */
-export async function listAllCampaigns(
-  filter: CampaignFilter = {}
-): Promise<Campaign[]> {
+/**
+ * 获取全部促销（不分页）
+ *
+ * @param filter - 筛选条件
+ * @param options - 可选，include 关联
+ */
+export async function listAllCampaigns<
+  I extends CampaignInclude | undefined = undefined,
+>(
+  filter: CampaignFilter = {},
+  options: CampaignsOptions<I> = {} as CampaignsOptions<I>
+): Promise<CampaignReturn<I>[]> {
   const rows = await db.campaign.findMany({
     where: buildWhereClause(filter),
-    include: {
-      figurine: { select: { id: true, name: true, avatar: true } },
-    },
+    include: buildInclude(options.include),
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
   });
-  return rows as Campaign[];
+
+  return rows as CampaignReturn<I>[];
 }
 
-/** 获取促销列表总数 */
-export async function countCampaigns(
-  filter: CampaignFilter = {}
-): Promise<number> {
-  return await db.campaign.count({
+/**
+ * 统计促销总数
+ */
+export function countCampaigns(filter: CampaignFilter = {}): Promise<number> {
+  return db.campaign.count({
     where: buildWhereClause(filter),
   });
 }
 
-/** 促销聚合查询（供 countFacets 使用） */
+/**
+ * 促销聚合查询（供 countFacets 使用）
+ */
 export async function groupCampaigns<G extends CampaignGroupField>(
   group: [G, ...G[]],
   filter: CampaignFilter = {}

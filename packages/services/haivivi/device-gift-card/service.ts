@@ -1,6 +1,5 @@
 import { db, type Prisma, type User as PrismaUser } from "@repo/db";
 
-import type { Campaign } from "../campaign";
 import { toDevice as toRelatedDevice } from "../device";
 import type {
   CreateDeviceGiftCardInput,
@@ -13,9 +12,10 @@ import type {
 } from "./types";
 
 /**
- * DeviceGiftCard 服务函数
+ * 设备礼品卡服务
  *
- * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
+ * CRUD 与分页列表。DeviceGiftCard 使用固定的 nested include
+ * （campaign → figurine, user select, device），通过 toDeviceGiftCard() 转换。
  */
 
 const deviceGiftCardInclude = {
@@ -39,10 +39,7 @@ type DeviceGiftCardRow = Prisma.DeviceGiftCardGetPayload<{
 function toUser(
   row: Pick<PrismaUser, "id" | "name">
 ): NonNullable<DeviceGiftCard["user"]> {
-  return {
-    id: row.id,
-    name: row.name,
-  };
+  return { id: row.id, name: row.name };
 }
 
 /** Prisma 行数据 -> 服务层 DeviceGiftCard */
@@ -59,14 +56,13 @@ export function toDeviceGiftCard(row: DeviceGiftCardRow): DeviceGiftCard {
     seller: row.seller,
     useAt: row.useAt,
     ...(device ? { device } : {}),
-    campaign: row.campaign as Campaign,
+    campaign: row.campaign as DeviceGiftCard["campaign"],
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     ...(row.user ? { user: toUser(row.user) } : {}),
   };
 }
 
-/** DeviceGiftCardFilter -> Prisma where */
 function buildWhereClause(
   filter: DeviceGiftCardFilter
 ): Prisma.DeviceGiftCardWhereInput {
@@ -81,51 +77,44 @@ function buildWhereClause(
       ];
     }
   }
-
   if (filter.code) {
     where.code = filter.code;
   }
-
   if (filter.mfrWeek) {
     where.mfrWeek = filter.mfrWeek;
   }
-
   if (filter.remark) {
-    where.remark = { contains: filter.remark, mode: "insensitive" as const };
-  }
-
-  if (filter.sn) {
-    where.device = {
-      is: {
-        sn: filter.sn,
-      },
+    where.remark = {
+      contains: filter.remark,
+      mode: "insensitive" as const,
     };
   }
-
+  if (filter.sn) {
+    where.device = { is: { sn: filter.sn } };
+  }
   if (filter.campaignId?.length) {
     where.campaignId = { in: filter.campaignId };
   }
-
   if (filter.mfr?.length) {
     where.mfr = { in: filter.mfr };
   }
-
   if (filter.seller?.length) {
     where.seller = { in: filter.seller };
   }
-
   if (filter.expireAt?.length === 2) {
     where.expireAt = { gte: filter.expireAt[0], lte: filter.expireAt[1] };
   }
-
   if (filter.createdAt?.length === 2) {
-    where.createdAt = { gte: filter.createdAt[0], lte: filter.createdAt[1] };
+    where.createdAt = {
+      gte: filter.createdAt[0],
+      lte: filter.createdAt[1],
+    };
   }
 
   return where;
 }
 
-/** 获取设备礼品卡列表 */
+/** 分页查询设备礼品卡列表 */
 export async function listDeviceGiftCards(
   query: ListDeviceGiftCardsQuery = {}
 ): Promise<DeviceGiftCard[]> {
@@ -143,16 +132,16 @@ export async function listDeviceGiftCards(
   return rows.map(toDeviceGiftCard);
 }
 
-/** 获取设备礼品卡列表总数 */
-export async function countDeviceGiftCards(
+/** 统计设备礼品卡总数 */
+export function countDeviceGiftCards(
   filter: DeviceGiftCardFilter = {}
 ): Promise<number> {
-  return await db.deviceGiftCard.count({
+  return db.deviceGiftCard.count({
     where: buildWhereClause(filter),
   });
 }
 
-/** 获取单个设备礼品卡 */
+/** 按 ID 查询单个设备礼品卡 */
 export async function getDeviceGiftCard(
   id: string
 ): Promise<DeviceGiftCard | null> {
@@ -173,23 +162,9 @@ export async function createDeviceGiftCard(
   const row = await db.deviceGiftCard.create({
     data: {
       ...rest,
-      campaign: {
-        connect: { id: campaignId },
-      },
-      ...(userId
-        ? {
-            user: {
-              connect: { id: userId },
-            },
-          }
-        : {}),
-      ...(deviceId
-        ? {
-            device: {
-              connect: { id: deviceId },
-            },
-          }
-        : {}),
+      campaign: { connect: { id: campaignId } },
+      ...(userId ? { user: { connect: { id: userId } } } : {}),
+      ...(deviceId ? { device: { connect: { id: deviceId } } } : {}),
     },
     include: deviceGiftCardInclude,
   });
@@ -208,27 +183,9 @@ export async function updateDeviceGiftCard(
     where: { id },
     data: {
       ...rest,
-      ...(campaignId
-        ? {
-            campaign: {
-              connect: { id: campaignId },
-            },
-          }
-        : {}),
-      ...(userId
-        ? {
-            user: {
-              connect: { id: userId },
-            },
-          }
-        : {}),
-      ...(deviceId
-        ? {
-            device: {
-              connect: { id: deviceId },
-            },
-          }
-        : {}),
+      ...(campaignId ? { campaign: { connect: { id: campaignId } } } : {}),
+      ...(userId ? { user: { connect: { id: userId } } } : {}),
+      ...(deviceId ? { device: { connect: { id: deviceId } } } : {}),
     },
     include: deviceGiftCardInclude,
   });
@@ -256,11 +213,7 @@ export async function groupDeviceGiftCards<G extends DeviceGiftCardGroupField>(
   const by = group as DeviceGiftCardGroupField[];
   const where = buildWhereClause(filter);
 
-  const rows = await db.deviceGiftCard.groupBy({
-    by,
-    where,
-    _count: true,
-  });
+  const rows = await db.deviceGiftCard.groupBy({ by, where, _count: true });
 
   return rows.map((row) => {
     const item: Record<string, unknown> = { count: row._count };

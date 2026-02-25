@@ -1,46 +1,21 @@
+import type { Campaign, Character, Figurine } from "@repo/db";
+
 import type { Query } from "../../types";
-import type { Character } from "../character";
 
 /* -------------------------------------------------------------------------------------------------
- * Figurine 小塑像
+ * Figurine 小塑像 - Prisma re-exports
  * -----------------------------------------------------------------------------------------------*/
 
-/**
- * 小塑像实体
- *
- * 服务层手写类型，与 DB 解耦；DB 结果需经 toFigurine 转换。查询时可通过 includeCharacter 携带关联角色数据。
- */
-export type Figurine = {
-  /** 主键 */
-  id: string;
-  /** 名称 */
-  name: string;
-  /** 所属角色 ID */
-  characterId: string;
-  /** 关联角色（仅当查询时传入 includeCharacter: true 时有值） */
-  character?: Character | null;
-  /** 是否内置 */
-  isBuiltin: boolean;
-  /** 形象资源 URL（如 Rive 动效或图片），可空 */
-  figure: string | null;
-  /** 封面图 URL，可空 */
-  cover: string | null;
-  /** 头像 URL，可空 */
-  avatar: string | null;
-  /** 创建时间 */
-  createdAt: Date;
-  /** 更新时间 */
-  updatedAt: Date;
-};
+export type { Figurine };
 
 /**
  * 创建小塑像入参
  *
- * 不含 id、createdAt、updatedAt、character。
+ * 不含 id、createdAt、updatedAt。
  */
 export type CreateFigurineInput = Omit<
   Figurine,
-  "id" | "createdAt" | "updatedAt" | "character"
+  "id" | "createdAt" | "updatedAt"
 >;
 
 /**
@@ -64,26 +39,78 @@ export type FigurineFilter = {
   characterId?: string | string[];
 };
 
+/* -------------------------------------------------------------------------------------------------
+ * Figurine 小塑像 - 动态 Include / Count
+ * -----------------------------------------------------------------------------------------------*/
+
+/** 小塑像可包含的关联 */
+export type FigurineInclude = {
+  character?: boolean;
+  campaigns?: boolean;
+};
+
+/** 小塑像可计数的关联 */
+export type FigurineCount = {
+  campaigns?: boolean;
+};
+
+/** 小塑像关联实体映射 */
+export type FigurineRelations = {
+  character: Character;
+  campaigns: Campaign[];
+};
+
+/** 根据 FigurineInclude 提取关联字段 */
+type PickRelations<I extends FigurineInclude | undefined> =
+  I extends FigurineInclude
+    ? {
+        [K in keyof FigurineRelations as I[K & keyof I] extends true
+          ? K
+          : never]: FigurineRelations[K];
+      }
+    : unknown;
+
+/** 根据 FigurineCount 提取计数字段 */
+type PickCounts<C extends FigurineCount | undefined> = C extends FigurineCount
+  ? {
+      _count: {
+        [K in keyof C as C[K] extends true ? K : never]: number;
+      };
+    }
+  : unknown;
+
+/** 根据 include 和 count 推断小塑像返回类型 */
+export type FigurineReturn<
+  I extends FigurineInclude | undefined = undefined,
+  C extends FigurineCount | undefined = undefined,
+> = Figurine & PickRelations<I> & PickCounts<C>;
+
+/** listFigurines / getFigurine 共用的 options */
+export type FigurinesOptions<
+  I extends FigurineInclude | undefined = undefined,
+  C extends FigurineCount | undefined = undefined,
+> = {
+  include?: I;
+  count?: C;
+};
+
+/* -------------------------------------------------------------------------------------------------
+ * Figurine 小塑像 - 聚合
+ * -----------------------------------------------------------------------------------------------*/
+
+/** 小塑像可聚合字段 */
+export type FigurineGroupField = "characterId" | "isBuiltin";
+
+/** 小塑像聚合结果 */
+export type FigurineGroupResult<F extends FigurineGroupField> = {
+  [K in F]: Figurine[K];
+} & {
+  count: number;
+};
+
 /**
  * 列表查询参数
  *
  * 分页（Query） + FigurineFilter。
  */
 export type ListFigurinesQuery = Query<FigurineFilter>;
-
-/**
- * 列表/单条查询可选
- *
- * 是否关联角色（includeCharacter）。
- */
-export type FigurineIncludeOptions = { includeCharacter?: boolean };
-
-/** 小塑像可分组字段（供 countFacets 使用，与 Prisma groupBy 标量字段一致） */
-export type FigurineGroupField = "characterId" | "isBuiltin";
-
-/** 小塑像聚合结果（按 group 的字段动态生成，分组值类型与模型字段一致） */
-export type FigurineGroupResult<F extends FigurineGroupField> = {
-  [K in F]: string | number | boolean | Date | null;
-} & {
-  count: number;
-};

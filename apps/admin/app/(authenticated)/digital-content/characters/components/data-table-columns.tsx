@@ -1,7 +1,6 @@
 "use client";
 
 import { type ColumnDef, createColumnHelper } from "@repo/next-table";
-import type { CharacterListItem } from "@repo/services/haivivi";
 import { Badge, DetailLink } from "@repo/ui";
 import { CpuIcon } from "lucide-react";
 import Link from "next/link";
@@ -11,6 +10,7 @@ import { characterTypeLabels } from "@/features/character";
 import { PublishSwitch } from "@/features/common";
 import { sitemap } from "@/sitemap";
 import { updateCharacterAction } from "../actions";
+import type { CharacterListItem } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
 
 const columnHelper = createColumnHelper<CharacterListItem>();

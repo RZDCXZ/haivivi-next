@@ -13,11 +13,15 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+const listOptions = {
+  include: { characters: true },
+} as const;
+
 export default async function PodcastsPage({ searchParams }: PageProps) {
   const { page, size, ...filter } = searchSchema.parse(await searchParams);
 
   const [podcasts, total, facets] = await Promise.all([
-    listPodcasts({ page, size, ...filter, include: { characters: true } }),
+    listPodcasts({ page, size, ...filter }, listOptions),
     countPodcasts(filter),
     countFacets(filter, ["isPublished", "characters"], groupPodcasts),
   ]);

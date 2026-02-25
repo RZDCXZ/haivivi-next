@@ -12,15 +12,18 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+const listOptions = {
+  include: { character: true, ttsModel: true },
+} as const;
+
 export default async function VoicesPage({ searchParams }: PageProps) {
   const { page, size, q, published, characterId } = searchSchema.parse(
     await searchParams
   );
 
   const filter = { q, published, characterId };
-  // 角色 facet 不随角色筛选变化；是否上架 facet 随完整筛选变化
   const [voices, total, facets] = await Promise.all([
-    listVoices({ page, size, ...filter }),
+    listVoices({ page, size, ...filter }, listOptions),
     countVoices(filter),
     getVoiceFacets(filter, { characterFilter: { q, published } }),
   ]);

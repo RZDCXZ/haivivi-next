@@ -1,17 +1,15 @@
 "use client";
 
 import { type ColumnDef, createColumnHelper } from "@repo/next-table";
-import type { PodcastWithIncludes } from "@repo/services/haivivi";
 import { Avatar, AvatarFallback, AvatarImage, DetailLink } from "@repo/ui";
 
 import { PublishSwitch } from "@/features/common";
 import { sitemap } from "@/sitemap";
 import { updatePodcastAction } from "../actions";
+import type { PodcastListItem } from "../types";
 import { PodcastRowActions } from "./data-table-row-actions";
 
-export type PodcastRow = PodcastWithIncludes<{ characters: true }>;
-
-const columnHelper = createColumnHelper<PodcastRow>();
+const columnHelper = createColumnHelper<PodcastListItem>();
 
 export const columns = [
   columnHelper.accessor("title", {
@@ -56,7 +54,8 @@ export const columns = [
       if (!filterValue || filterValue.length === 0) {
         return true;
       }
-      const characters = row.getValue<PodcastRow["characters"]>("characters");
+      const characters =
+        row.getValue<PodcastListItem["characters"]>("characters");
       const characterIds = characters.map((character) => character.id);
       return filterValue.some((id) => characterIds.includes(id));
     },
@@ -103,4 +102,4 @@ export const columns = [
     meta: { width: 60 },
     cell: ({ row }) => <PodcastRowActions row={row} />,
   }),
-] as ColumnDef<PodcastRow>[];
+] as ColumnDef<PodcastListItem>[];

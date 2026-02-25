@@ -25,7 +25,7 @@ import { z } from "zod";
 
 import { CharacterSelect } from "@/features/character";
 import { PublishedSelect } from "@/features/common";
-import type { PodcastRow } from "./data-table-columns";
+import type { PodcastListItem } from "../types";
 
 const filterSchema = z.object({
   q: z.string().optional(),
@@ -34,7 +34,7 @@ const filterSchema = z.object({
 });
 
 type MoreFilterSheetProps = {
-  table: Table<PodcastRow>;
+  table: Table<PodcastListItem>;
   children?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;

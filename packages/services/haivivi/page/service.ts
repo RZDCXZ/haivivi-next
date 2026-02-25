@@ -1,4 +1,4 @@
-import { db } from "@repo/db";
+import { db, type Prisma } from "@repo/db";
 
 import type {
   CreatePageInput,
@@ -9,66 +9,57 @@ import type {
 } from "./types";
 
 /**
- * Page 服务函数
+ * 页面服务
  *
- * 服务层只负责数据库操作，输入验证由业务层（Actions）处理
+ * CRUD 与分页列表，仅做数据访问，入参校验由上层（Actions）负责。
  */
 
-const buildWhereClause = ({ search, ...rest }: PageFilter) => ({
-  ...rest,
-  ...(search && {
-    name: { contains: search, mode: "insensitive" as const },
-  }),
-});
+function buildWhereClause(filter: PageFilter): Prisma.PageWhereInput {
+  const { search, ...rest } = filter;
+  return {
+    ...rest,
+    ...(search && {
+      name: { contains: search, mode: "insensitive" as const },
+    }),
+  };
+}
 
-/** 获取页面列表 */
-export async function listPages(query: ListPagesQuery = {}): Promise<Page[]> {
+/** 分页查询页面列表 */
+export function listPages(query: ListPagesQuery = {}): Promise<Page[]> {
   const { page = 0, size = 20, ...filter } = query;
   const skip = page * size;
 
-  const pages = await db.page.findMany({
+  return db.page.findMany({
     where: buildWhereClause(filter),
     orderBy: { id: "desc" },
     skip,
     take: size,
   });
-
-  return pages;
 }
 
-/** 获取页面列表总数 */
-export async function countPages(filter: PageFilter = {}): Promise<number> {
-  return await db.page.count({
+/** 统计页面总数 */
+export function countPages(filter: PageFilter = {}): Promise<number> {
+  return db.page.count({
     where: buildWhereClause(filter),
   });
 }
 
-/** 获取单个页面 */
-export async function getPage(id: number): Promise<Page | null> {
-  return await db.page.findUnique({
-    where: { id },
-  });
+/** 按 ID 查询单个页面 */
+export function getPage(id: number): Promise<Page | null> {
+  return db.page.findUnique({ where: { id } });
 }
 
 /** 创建页面 */
-export async function createPage(data: CreatePageInput): Promise<Page> {
-  return await db.page.create({ data });
+export function createPage(data: CreatePageInput): Promise<Page> {
+  return db.page.create({ data });
 }
 
 /** 更新页面 */
-export async function updatePage(
-  id: number,
-  data: UpdatePageInput
-): Promise<Page> {
-  return await db.page.update({
-    where: { id },
-    data,
-  });
+export function updatePage(id: number, data: UpdatePageInput): Promise<Page> {
+  return db.page.update({ where: { id }, data });
 }
 
 /** 删除页面 */
-export async function deletePage(id: number): Promise<Page> {
-  return await db.page.delete({
-    where: { id },
-  });
+export function deletePage(id: number): Promise<Page> {
+  return db.page.delete({ where: { id } });
 }

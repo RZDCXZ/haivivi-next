@@ -6,10 +6,10 @@ import type { Row } from "@tanstack/react-table";
 import { toast } from "sonner";
 
 import { deleteAudioTrackAction } from "../actions";
-import type { AudioTrackRow } from "./data-table-columns";
+import type { AudioTrackListItem } from "../types";
 
 type DataTableRowActionsProps = {
-  row: Row<AudioTrackRow>;
+  row: Row<AudioTrackListItem>;
 };
 
 export function AudioTrackRowActions({ row }: DataTableRowActionsProps) {

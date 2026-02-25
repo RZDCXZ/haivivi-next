@@ -231,11 +231,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const devices = await listDevices({
-      ...buildFilter(query),
-      page: 0,
-      size: 10_000,
-    });
+    const devices = await listDevices(
+      { ...buildFilter(query), page: 0, size: 10_000 },
+      { include: { virtualDevice: true } }
+    );
 
     const dataColumns = extractDataColumns(header);
     const workbook = new ExcelJS.Workbook();

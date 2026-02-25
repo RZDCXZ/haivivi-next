@@ -6,12 +6,12 @@ import {
   createColumnHelper,
   MediaCell,
 } from "@repo/next-table";
-import type { Figurine } from "@repo/services/haivivi";
 
 import { sitemap } from "@/sitemap";
+import type { FigurineListItem } from "../types";
 import { RowActions } from "./row-actions";
 
-const columnHelper = createColumnHelper<Figurine>();
+const columnHelper = createColumnHelper<FigurineListItem>();
 
 export const columns = [
   columnHelper.accessor("name", {
@@ -78,4 +78,4 @@ export const columns = [
     meta: { width: 60 },
     cell: ({ row }) => <RowActions figurine={row.original} />,
   }),
-] as ColumnDef<Figurine>[];
+] as ColumnDef<FigurineListItem>[];

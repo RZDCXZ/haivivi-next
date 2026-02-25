@@ -1,69 +1,98 @@
+import type { Character, ChatTopic } from "@repo/db";
+
 import type { Query } from "../../types";
 
 /* -------------------------------------------------------------------------------------------------
- * ChatTopic 聊天主题
+ * ChatTopic 聊天主题 - Prisma re-exports
  * -----------------------------------------------------------------------------------------------*/
 
-/** 聊天主题关联的角色（Character）摘要 */
-export type ChatTopicCharacter = {
-  id: string;
-  name: string;
-  avatar: string | null;
-};
+export type { ChatTopic };
 
-/** 聊天主题（与 schema ChatTopic 一致） */
-export type ChatTopic = {
-  id: string;
-  /** 主题名称 */
-  name: string;
-  /** 切换语（进入该主题时的触发语） */
-  switchPrompt: string | null;
-  /** 是否内置 */
-  isBuiltin: boolean;
-  /** 是否上架 */
-  isPublished: boolean;
-  /** 简介 */
-  description: string | null;
-  /** 头像（资源 URL） */
-  avatar: string;
-  /** 广告头像（资源 URL） */
-  advertiseAvatar: string | null;
-  /** 封面图（资源 URL） */
-  cover: string | null;
-  /** 主题颜色 */
-  themeColor: string | null;
-  /** 提示词 */
-  prompt: string;
-  /** 关联角色（Character） */
-  characters: ChatTopicCharacter[];
-  /** 创建时间 */
-  createdAt: Date;
-  /** 更新时间 */
-  updatedAt: Date;
-};
-
-/** 更新聊天主题输入 */
+/**
+ * 更新聊天主题入参
+ *
+ * 字段均可选。
+ */
 export type UpdateChatTopicInput = Partial<
-  Omit<ChatTopic, "id" | "characters" | "createdAt" | "updatedAt">
+  Omit<ChatTopic, "id" | "createdAt" | "updatedAt">
 >;
 
-/** 聊天主题筛选条件 */
+/**
+ * 列表/统计筛选条件
+ *
+ * 用于 listChatTopics、countChatTopics 的 where。
+ */
 export type ChatTopicFilter = {
-  q?: string; // 按名称模糊搜索
-  isBuiltin?: boolean; // 是否内置
-  isPublished?: boolean; // 是否上架
-  characters?: string | string[]; // 关联角色（Character）ID
+  /** 按名称模糊搜索 */
+  q?: string;
+  /** 是否内置 */
+  isBuiltin?: boolean;
+  /** 是否上架 */
+  isPublished?: boolean;
+  /** 关联角色 ID（支持单个或数组） */
+  characters?: string | string[];
 };
+
+/* -------------------------------------------------------------------------------------------------
+ * ChatTopic 聊天主题 - 动态 Include
+ * -----------------------------------------------------------------------------------------------*/
+
+/** 聊天主题可包含的关联 */
+export type ChatTopicInclude = {
+  characters?: boolean;
+};
+
+/** 聊天主题关联实体映射 */
+export type ChatTopicRelations = {
+  characters: Character[];
+};
+
+/** 根据 ChatTopicInclude 提取关联字段 */
+type PickRelations<I extends ChatTopicInclude | undefined> =
+  I extends ChatTopicInclude
+    ? {
+        [K in keyof ChatTopicRelations as I[K & keyof I] extends true
+          ? K
+          : never]: ChatTopicRelations[K];
+      }
+    : unknown;
+
+/** 根据 include 推断聊天主题返回类型 */
+export type ChatTopicReturn<
+  I extends ChatTopicInclude | undefined = undefined,
+> = ChatTopic & PickRelations<I>;
+
+/** listChatTopics / getChatTopic 共用的 options */
+export type ChatTopicsOptions<
+  I extends ChatTopicInclude | undefined = undefined,
+> = {
+  include?: I;
+};
+
+/* -------------------------------------------------------------------------------------------------
+ * ChatTopic 聊天主题 - 聚合
+ * -----------------------------------------------------------------------------------------------*/
 
 /** 聊天主题可聚合字段 */
 export type ChatTopicGroupField = "isBuiltin" | "isPublished" | "characters";
 
-/** 聊天主题聚合结果（characters 经 JOIN 展开后为单个 character ID，而非原始 ChatTopicCharacter[]） */
+/** 聚合字段值类型映射 */
+type ChatTopicGroupFieldType = {
+  isBuiltin: boolean;
+  isPublished: boolean;
+  characters: string;
+};
+
+/** 聊天主题聚合结果 */
 export type ChatTopicGroupResult<F extends ChatTopicGroupField> = {
-  [K in F]: K extends "characters" ? string : ChatTopic[K];
+  [K in F]: ChatTopicGroupFieldType[K];
 } & {
   count: number;
 };
 
-/** 聊天主题列表查询参数 */
+/**
+ * 列表查询参数
+ *
+ * 分页（Query） + ChatTopicFilter。
+ */
 export type ListChatTopicsQuery = Query<ChatTopicFilter>;

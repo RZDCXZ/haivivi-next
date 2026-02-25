@@ -15,7 +15,7 @@ import { useMemo, useState } from "react";
 
 import { PublishedFacetedFilter } from "@/features/common";
 import { searchSchema } from "../schema";
-import type { AudioTrackRow } from "./data-table-columns";
+import type { AudioTrackListItem } from "../types";
 import { MoreFilterSheet } from "./sheet";
 
 const fieldMap: Record<string, string> = {
@@ -25,7 +25,7 @@ const fieldMap: Record<string, string> = {
 const excludedColumns = ["q"];
 
 type DataTableToolbarProps = {
-  table: Table<AudioTrackRow>;
+  table: Table<AudioTrackListItem>;
 };
 
 export function DataTableToolbar({ table }: DataTableToolbarProps) {

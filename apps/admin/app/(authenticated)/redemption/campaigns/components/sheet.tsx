@@ -6,7 +6,6 @@ import {
   setTableFilters,
   tableFilterToForm,
 } from "@repo/next-table";
-import type { Campaign } from "@repo/services/haivivi";
 import {
   Button,
   Input,
@@ -25,6 +24,7 @@ import { useMemo } from "react";
 import { z } from "zod";
 
 import { GtmTagSelect, TypeSelect } from "@/features/campaign";
+import type { CampaignListItem } from "../types";
 
 const filterSchema = z.object({
   q: z.string().optional(),
@@ -33,7 +33,7 @@ const filterSchema = z.object({
 });
 
 type MoreFilterSheetProps = {
-  table: Table<Campaign>;
+  table: Table<CampaignListItem>;
   children?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;

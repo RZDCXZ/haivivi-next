@@ -1,6 +1,5 @@
 "use client";
 
-import type { ChatTopic } from "@repo/services/haivivi";
 import {
   Button,
   confirm,
@@ -16,9 +15,10 @@ import { MoreHorizontalIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { deleteChatTopicAction } from "../actions";
+import type { ChatTopicListItem } from "../types";
 
 type DataTableRowActionsProps = {
-  row: Row<ChatTopic>;
+  row: Row<ChatTopicListItem>;
 };
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {

@@ -1,93 +1,20 @@
+import type { Character, CharacterTrigger } from "@repo/db";
+import { CharacterGender, CharacterType } from "@repo/db";
+
 import type { Query } from "../../types";
+import type { Album } from "../album/types";
+import type { ChatTopic } from "../chat-topic/types";
+import type { Figurine } from "../figurine/types";
+import type { Podcast } from "../podcast/types";
+import type { Tag } from "../tag/types";
+import type { Voice } from "../voice/types";
 
 /* -------------------------------------------------------------------------------------------------
- * Character 角色 - 枚举
+ * Character 角色 - Prisma re-exports
  * -----------------------------------------------------------------------------------------------*/
 
-/** 角色类型：经典 IP / 自定义 */
-export const CharacterType = {
-  /** 经典 IP */
-  IP: "IP",
-  /** 自定义 */
-  CUSTOM: "CUSTOM",
-} as const;
-
-export type CharacterType = (typeof CharacterType)[keyof typeof CharacterType];
-
-/** 角色性别 */
-export const CharacterGender = {
-  /** 男 */
-  MALE: "MALE",
-  /** 女 */
-  FEMALE: "FEMALE",
-  /** 未知 */
-  UNKNOWN: "UNKNOWN",
-} as const;
-
-export type CharacterGender =
-  (typeof CharacterGender)[keyof typeof CharacterGender];
-
-/* -------------------------------------------------------------------------------------------------
- * Character 角色 - 实体与入参
- * -----------------------------------------------------------------------------------------------*/
-
-/**
- * 角色实体
- *
- * 服务层类型，与 DB 解耦；DB 结果需经 toCharacter 转换。
- */
-export type Character = {
-  /** 主键 */
-  id: string;
-  /** 名称 */
-  name: string;
-  /** 类型（IP / 自定义） */
-  type: CharacterType;
-  /** 是否内置 */
-  isBuiltin: boolean;
-  /** 是否上架 */
-  isPublished: boolean;
-  /** 性别 */
-  gender: CharacterGender;
-  /** 年龄 */
-  age: number | null;
-  /** 自定义年龄 */
-  customAge: string | null;
-  /** 介绍 */
-  intro: string;
-  /** 故事 */
-  story: string | null;
-  /** 头像（资源 URL，可为图片或其他类型文件） */
-  avatar: string;
-  /** 广告头像（资源 URL，可为图片或其他类型文件） */
-  advertiseAvatar: string | null;
-  /** 肖像图（资源 URL，可为图片或其他类型文件） */
-  portrait: string | null;
-  /** 背景（资源 URL，可为图片或其他类型文件） */
-  background: string | null;
-  /** 是否布局大图展示 */
-  isLayoutLarge: boolean;
-  /** 背景颜色 */
-  bgColor: string | null;
-  /** 搜索关键字 */
-  keywords: string | null;
-  /** 其他语言 */
-  otherLanguages: string[];
-  /** 角色提示词 */
-  prompt: string;
-  /** 设计者名称 */
-  designerName: string;
-  /** 设计者头像（资源 URL，可为图片或其他类型文件） */
-  designerAvatar: string;
-  /** 动画者名称 */
-  animatorName: string;
-  /** 动画者头像（资源 URL，可为图片或其他类型文件） */
-  animatorAvatar: string;
-  /** 创建时间 */
-  createdAt: Date;
-  /** 更新时间 */
-  updatedAt: Date;
-};
+export type { Character, CharacterTrigger };
+export { CharacterGender, CharacterType };
 
 /**
  * 创建角色入参
@@ -128,32 +55,81 @@ export type CharacterFilter = {
   podcastIds?: string[];
 };
 
-/** 角色标签 */
-export type CharacterTag = {
-  id: string;
-  name: string;
-  color: string;
+/* -------------------------------------------------------------------------------------------------
+ * Character 角色 - 动态 Include / Count
+ * -----------------------------------------------------------------------------------------------*/
+
+/** 角色可包含的关联 */
+export type CharacterInclude = {
+  tags?: boolean;
+  voices?: boolean;
+  figurines?: boolean;
+  chatTopics?: boolean;
+  albums?: boolean;
+  podcasts?: boolean;
+  productSeries?: boolean;
+  triggers?: boolean;
 };
 
-/** 角色声音 */
-export type CharacterVoice = {
-  id: string;
-  name: string;
+/** 角色可计数的关联 */
+export type CharacterCount = {
+  figurines?: boolean;
+  chatTopics?: boolean;
+  albums?: boolean;
+  podcasts?: boolean;
+  productSeries?: boolean;
+  triggers?: boolean;
 };
 
-/** 列表项（包含关联字段与计数） */
-export type CharacterListItem = Character & {
-  tags: CharacterTag[];
-  voices: CharacterVoice[];
-  _count: {
-    figurines: number;
-    chatTopics: number;
-    albums: number;
-    podcasts: number;
-    productSeries: number;
-    triggers: number;
-  };
+/** 角色关联实体映射 */
+export type CharacterRelations = {
+  tags: Tag[];
+  voices: Voice[];
+  figurines: Figurine[];
+  chatTopics: ChatTopic[];
+  albums: Album[];
+  podcasts: Podcast[];
+  productSeries: string[];
+  triggers: CharacterTrigger[];
 };
+
+/** 根据 CharacterInclude 提取关联字段 */
+type PickRelations<I extends CharacterInclude | undefined> =
+  I extends CharacterInclude
+    ? {
+        [K in keyof CharacterRelations as I[K & keyof I] extends true
+          ? K
+          : never]: CharacterRelations[K];
+      }
+    : unknown;
+
+/** 根据 CharacterCount 提取计数字段 */
+type PickCounts<C extends CharacterCount | undefined> = C extends CharacterCount
+  ? {
+      _count: {
+        [K in keyof C as C[K] extends true ? K : never]: number;
+      };
+    }
+  : unknown;
+
+/** 根据 include 和 count 推断角色返回类型 */
+export type CharacterReturn<
+  I extends CharacterInclude | undefined = undefined,
+  C extends CharacterCount | undefined = undefined,
+> = Character & PickRelations<I> & PickCounts<C>;
+
+/** listCharacters / getCharacter 共用的 options */
+export type CharactersOptions<
+  I extends CharacterInclude | undefined = undefined,
+  C extends CharacterCount | undefined = undefined,
+> = {
+  include?: I;
+  count?: C;
+};
+
+/* -------------------------------------------------------------------------------------------------
+ * Character 角色 - 聚合
+ * -----------------------------------------------------------------------------------------------*/
 
 /** 角色可聚合字段 */
 export type CharacterGroupField = "type" | "isPublished";

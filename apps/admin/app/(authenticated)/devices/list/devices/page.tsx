@@ -15,8 +15,12 @@ export default async function DevicesPage({ searchParams }: PageProps) {
   const { page, size, activeAt, ...filter } = parsed;
   const normalizedFilter = { ...filter, activeAt };
 
+  const listOptions = {
+    include: { virtualDevice: true },
+  } as const;
+
   const [devices, total, facets] = await Promise.all([
-    listDevices({ page, size, ...normalizedFilter }),
+    listDevices({ page, size, ...normalizedFilter }, listOptions),
     countDevices(normalizedFilter),
     countFacets(normalizedFilter, ["state"], groupDevices),
   ]);

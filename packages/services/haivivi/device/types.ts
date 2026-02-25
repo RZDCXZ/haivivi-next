@@ -15,54 +15,36 @@ export type DeviceStockState = DbDeviceStockState;
 
 /* -------------------------------------------------------------------------------------------------
  * Device 设备 - 实体与入参
+ *
+ * 手写类型：Prisma Device 可空字段用 `?` 标记为可选，
+ * virtualDevice 关联使用自定义 VirtualDevice（含 JSON child 解析），
+ * 通过 toDevice() 转换。
  * -----------------------------------------------------------------------------------------------*/
 
 /** 设备实体 */
 export type Device = {
   id: string;
-  /** SN */
   sn: string;
-  /** SKU */
   sku: string;
-  /** 设备型号 */
   model: string;
-  /** 设备 EID */
   eid: string;
-  /** 制造商 ID */
   mfr: string;
-  /** 销售渠道 ID */
   seller: string;
-  /** 生产批次 */
   mfrWeek: string;
-  /** 保修期（天） */
   guaranteeDays: number;
-  /** 销售状态 */
   saleState: DeviceSaleState;
-  /** 库存状态 */
   stockState: DeviceStockState;
-  /** 订单号 */
   salesOrderNo: string;
-  /** 激活 IP */
   activateIp?: string | null;
-  /** 激活城市 */
   activateCity?: string | null;
-  /** 激活时间 */
   activeAt?: Date | null;
-  /** 设备状态 */
   state: DeviceState;
-  /** 上次链接时间 */
   lastSeenAt?: Date | null;
-  /** 销毁时间 */
   destroyAt?: Date | null;
-  /** 异常状态 */
   abnormalState?: DeviceAbnormalState;
-  /** IMEI */
   imei: string;
-  /** 关联记忆体 ID */
   virtualDevice?: VirtualDevice;
-  /** 创建时间 */
   createdAt: Date;
-  /** 更新时间 */
   updatedAt: Date;
 };
 
@@ -78,34 +60,36 @@ export type CreateDeviceInput = Omit<
 export type UpdateDeviceInput = Partial<CreateDeviceInput>;
 
 /* -------------------------------------------------------------------------------------------------
- * Device 设备 - 查询
+ * Device 设备 - 动态 Include / Options
+ * -----------------------------------------------------------------------------------------------*/
+
+/** 设备可包含的关联 */
+export type DeviceInclude = {
+  virtualDevice?: boolean;
+};
+
+/** listDevices / getDevice 共用的 options */
+export type DevicesOptions = {
+  include?: DeviceInclude;
+};
+
+/* -------------------------------------------------------------------------------------------------
+ * Device 设备 - 查询 / 聚合
  * -----------------------------------------------------------------------------------------------*/
 
 /** 设备筛选条件 */
 export type DeviceFilter = {
-  /** 关键词（SN / 订单号） */
   q?: string;
-  /** SKU */
   sku?: string;
-  /** 设备状态 */
   state?: DeviceState[];
-  /** SN */
   sn?: string;
-  /** 制造商 */
   mfr?: string[];
-  /** 销售渠道 */
   seller?: string[];
-  /** 激活城市 */
   activateCity?: string[];
-  /** 激活时间 */
   activeAt?: [Date, Date];
-  /** 订单号 */
   salesOrderNo?: string;
-  /** 库存状态 */
   stockState?: DeviceStockState[];
-  /** IMEI */
   imei?: string;
-  /** 销售状态 */
   saleState?: DeviceSaleState[];
 };
 

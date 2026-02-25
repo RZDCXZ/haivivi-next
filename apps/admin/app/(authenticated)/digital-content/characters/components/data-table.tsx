@@ -1,9 +1,10 @@
 "use client";
 
 import { DataTable, useDataTableSearch } from "@repo/next-table";
-import type { CharacterListItem, Facets } from "@repo/services/haivivi";
+import type { Facets } from "@repo/services/haivivi";
 
 import { searchSchema } from "../schema";
+import type { CharacterListItem } from "../types";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
 

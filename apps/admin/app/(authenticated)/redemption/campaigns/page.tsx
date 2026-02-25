@@ -19,8 +19,12 @@ export default async function CampaignsPage({ searchParams }: PageProps) {
   );
 
   const filter = { q, type, gtmTag };
+  const listOptions = {
+    include: { figurine: true },
+  } as const;
+
   const [campaigns, total, facets] = await Promise.all([
-    listCampaigns({ page, size, ...filter }),
+    listCampaigns({ page, size, ...filter }, listOptions),
     countCampaigns(filter),
     countFacets(filter, ["type", "gtmTag"], groupCampaigns),
   ]);

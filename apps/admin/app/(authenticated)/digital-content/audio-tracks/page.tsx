@@ -19,8 +19,12 @@ export default async function AudioTracksPage({ searchParams }: PageProps) {
   );
 
   const filter = { q, tags, isPublished };
+  const listOptions = {
+    include: { albums: true },
+  } as const;
+
   const [tracks, total, facets] = await Promise.all([
-    listAudioTracks({ page, size, ...filter, include: { albums: true } }),
+    listAudioTracks({ page, size, ...filter }, listOptions),
     countAudioTracks(filter),
     countFacets(filter, ["tags", "isPublished"], groupAudioTracks),
   ]);

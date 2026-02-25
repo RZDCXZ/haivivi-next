@@ -1,6 +1,5 @@
 "use client";
 
-import type { CharacterListItem } from "@repo/services/haivivi";
 import {
   Button,
   confirm,
@@ -18,6 +17,7 @@ import { toast } from "sonner";
 
 import { sitemap } from "@/sitemap";
 import { deleteCharacterAction } from "../actions";
+import type { CharacterListItem } from "../types";
 
 type DataTableRowActionsProps = {
   row: Row<CharacterListItem>;

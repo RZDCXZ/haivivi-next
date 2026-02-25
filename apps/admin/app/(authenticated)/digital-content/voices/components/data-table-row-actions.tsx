@@ -1,6 +1,5 @@
 "use client";
 
-import type { Voice } from "@repo/services/haivivi";
 import {
   Button,
   confirm,
@@ -20,9 +19,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { deleteVoiceAction, moveVoiceAction } from "../actions";
+import type { VoiceListItem } from "../types";
 
 type DataTableRowActionsProps = {
-  row: Row<Voice>;
+  row: Row<VoiceListItem>;
 };
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {

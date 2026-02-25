@@ -1,15 +1,15 @@
 "use client";
 
 import { type ColumnDef, createColumnHelper } from "@repo/next-table";
-import type { Campaign } from "@repo/services/haivivi";
 import { DetailLink } from "@repo/ui";
 
 import { ResourceLink } from "@/components/resource-link";
 import { gtmTagLabels, typeLabels } from "@/features/campaign";
 import { sitemap } from "@/sitemap";
+import type { CampaignListItem } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
 
-const columnHelper = createColumnHelper<Campaign>();
+const columnHelper = createColumnHelper<CampaignListItem>();
 
 export const columns = [
   columnHelper.accessor("name", {
@@ -75,4 +75,4 @@ export const columns = [
     meta: { width: 60 },
     cell: ({ row }) => <DataTableRowActions row={row} />,
   }),
-] as ColumnDef<Campaign>[];
+] as ColumnDef<CampaignListItem>[];

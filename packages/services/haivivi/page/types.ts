@@ -1,25 +1,38 @@
+import type { Page } from "@repo/db";
+
 import type { Query } from "../../types";
 
 /* -------------------------------------------------------------------------------------------------
- * Page 页面
+ * Page 页面 - Prisma re-exports
  * -----------------------------------------------------------------------------------------------*/
 
-/** 页面 */
-export type Page = {
-  id: number;
-  name: string; // 名称
-};
+export type { Page };
 
-/** 创建页面输入 */
+/**
+ * 创建页面入参
+ *
+ * 不含 id（自增）。
+ */
 export type CreatePageInput = Omit<Page, "id">;
 
-/** 更新页面输入 */
+/**
+ * 更新页面入参
+ *
+ * 字段均可选。
+ */
 export type UpdatePageInput = Partial<CreatePageInput>;
 
-/** 页面筛选条件 */
+/**
+ * 列表/统计筛选条件
+ */
 export type PageFilter = {
-  search?: string; // 搜索关键词
+  /** 搜索关键词 */
+  search?: string;
 };
 
-/** 页面列表查询参数 */
+/**
+ * 列表查询参数
+ *
+ * 分页（Query） + PageFilter。
+ */
 export type ListPagesQuery = Query<PageFilter>;

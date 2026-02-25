@@ -1,4 +1,4 @@
-import { db } from "@repo/db";
+import { db, type Prisma } from "@repo/db";
 
 import type {
   ListNotificationsQuery,
@@ -7,6 +7,13 @@ import type {
   NotificationRecord,
   NotificationStatus,
 } from "./types";
+
+/**
+ * 通知服务
+ *
+ * CRUD 与分页列表。status 为由 sentAt 推断的计算字段，
+ * 通过 toNotification 在查询结果上附加。
+ */
 
 /** 由 sentAt 推断通知状态 */
 export function inferStatus(sentAt: Date | null): NotificationStatus {
@@ -60,24 +67,23 @@ export function buildSentAtWhereClause(
   return { sentAt: conditions };
 }
 
-const buildWhereClause = ({
-  q,
-  status,
-  tags,
-  sentAtFrom,
-  sentAtTo,
-}: NotificationFilter) => ({
-  ...(q && {
-    OR: [
-      { title: { contains: q, mode: "insensitive" as const } },
-      { tags: { hasSome: [q] } },
-    ],
-  }),
-  ...buildSentAtWhereClause(status, sentAtFrom, sentAtTo),
-  ...(tags && tags.length > 0 && { tags: { hasSome: tags } }),
-});
+function buildWhereClause(
+  filter: NotificationFilter
+): Prisma.NotificationWhereInput {
+  const { q, status, tags, sentAtFrom, sentAtTo } = filter;
+  return {
+    ...(q && {
+      OR: [
+        { title: { contains: q, mode: "insensitive" as const } },
+        { tags: { hasSome: [q] } },
+      ],
+    }),
+    ...buildSentAtWhereClause(status, sentAtFrom, sentAtTo),
+    ...(tags && tags.length > 0 && { tags: { hasSome: tags } }),
+  };
+}
 
-/** 获取通知列表 */
+/** 分页查询通知列表 */
 export async function listNotifications(
   query: ListNotificationsQuery = {}
 ): Promise<Notification[]> {
@@ -94,11 +100,11 @@ export async function listNotifications(
   return records.map(toNotification);
 }
 
-/** 获取通知列表总数 */
-export async function countNotifications(
+/** 统计通知总数 */
+export function countNotifications(
   filter: NotificationFilter = {}
 ): Promise<number> {
-  return await db.notification.count({
+  return db.notification.count({
     where: buildWhereClause(filter),
   });
 }
@@ -133,20 +139,17 @@ export async function countNotificationsByStatus(
   ]);
 }
 
-/** 获取单个通知 */
+/** 按 ID 查询单个通知 */
 export async function getNotification(
   id: string
 ): Promise<Notification | null> {
-  const record = await db.notification.findUnique({
-    where: { id },
-  });
-
+  const record = await db.notification.findUnique({ where: { id } });
   return record ? toNotification(record) : null;
 }
 
 /** 删除通知 */
-export async function deleteNotification(id: string) {
-  return await db.notification.delete({ where: { id } });
+export function deleteNotification(id: string) {
+  return db.notification.delete({ where: { id } });
 }
 
 /* ---------------------------------------------------------------------------
@@ -161,10 +164,6 @@ export async function deleteNotification(id: string) {
 
 /**
  * 标记单条通知已读
- *
- * 1. 将 notificationId 加入 readNotificationIds（已存在则跳过）
- * 2. 检查水位线之后的所有已发送通知是否全部已读
- * 3. 若全部已读 → 推进水位线到最大 sentAt，清空 readNotificationIds
  */
 export async function markAsRead(notificationId: string, userId: string) {
   const user = await db.user.findUniqueOrThrow({
@@ -245,8 +244,6 @@ export async function markAllAsRead(userId: string) {
 
 /**
  * 查询用户的未读通知列表
- *
- * 返回 sentAt <= 当前时间（已发送）、面向该用户、且未读的通知。
  */
 export async function listUnreadNotifications(userId: string) {
   const now = new Date();
@@ -293,7 +290,6 @@ export async function countUnreadNotifications(
  * 内部工具函数
  * -------------------------------------------------------------------------*/
 
-/** 将数据库记录转为带推断状态的通知对象 */
 function toNotification(record: NotificationRecord): Notification {
   return { ...record, status: inferStatus(record.sentAt) };
 }
@@ -329,6 +325,5 @@ function isTargetedAtUser(
   if (targetLabels.length === 0) {
     return true;
   }
-  // 未来: return targetLabels.some(l => _userLabels.includes(l));
   return true;
 }

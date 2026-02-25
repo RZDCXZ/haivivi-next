@@ -6,7 +6,6 @@ import {
   setTableFilters,
   tableFilterToForm,
 } from "@repo/next-table";
-import type { CharacterListItem } from "@repo/services/haivivi";
 import {
   Button,
   Input,
@@ -29,6 +28,7 @@ import { CharacterTypeSelect } from "@/features/character";
 import { ChatTopicSelect } from "@/features/chat-topic";
 import { PublishedSelect } from "@/features/common";
 import { PodcastSelect } from "@/features/podcast";
+import type { CharacterListItem } from "../types";
 
 const filterSchema = z.object({
   q: z.string().optional(),

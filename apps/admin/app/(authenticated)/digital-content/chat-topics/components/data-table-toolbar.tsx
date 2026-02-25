@@ -8,7 +8,6 @@ import {
   DataTableViewOptions,
   useTableFilters,
 } from "@repo/next-table";
-import type { ChatTopic } from "@repo/services/haivivi";
 import {
   SearchInput,
   Switch,
@@ -23,6 +22,7 @@ import { useState } from "react";
 import { CharacterFacetedFilter } from "@/features/character";
 import { PublishedFacetedFilter } from "@/features/common";
 import { searchSchema } from "../schema";
+import type { ChatTopicListItem } from "../types";
 import { MoreFilterSheet } from "./sheet";
 
 const fieldMap: Record<string, string> = {
@@ -34,7 +34,7 @@ const fieldMap: Record<string, string> = {
 const excludedColumns = ["q", "isBuiltin"];
 
 type DataTableToolbarProps = {
-  table: Table<ChatTopic>;
+  table: Table<ChatTopicListItem>;
 };
 
 export function DataTableToolbar({ table }: DataTableToolbarProps) {

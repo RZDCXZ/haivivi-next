@@ -1,14 +1,14 @@
 "use client";
 
 import { DataTable, useDataTableSearch } from "@repo/next-table";
-import type { WishlistItem } from "@repo/services/haivivi";
+import type { Wishlist } from "@repo/services/haivivi";
 
 import { searchSchema } from "../schema";
 import { columns } from "./data-table-columns";
 import { DataTableToolbar } from "./data-table-toolbar";
 
 type WishlistDataTableProps = {
-  wishlists: WishlistItem[];
+  wishlists: Wishlist[];
   total: number;
 };
 

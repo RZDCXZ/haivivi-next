@@ -17,7 +17,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default async function VoiceInfoPage({ params }: PageProps) {
   const { id } = await params;
-  const voice = await getVoice(id);
+  const voice = await getVoice(id, { include: { character: true } });
 
   if (!voice) {
     notFound();

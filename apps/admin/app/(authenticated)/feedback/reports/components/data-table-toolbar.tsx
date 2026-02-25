@@ -33,7 +33,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
     [filters]
   );
 
-  const [searchValue, setSearchValue] = useState(currentSearch);
+  const [searchValue, setSearchValue] = useState(currentSearch ?? "");
 
   const createdAt = useMemo(() => {
     if (!(currentCreatedAt?.[0] && currentCreatedAt?.[1])) {
@@ -48,7 +48,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
   }, [currentCreatedAt]);
 
   useEffect(() => {
-    setSearchValue(currentSearch);
+    setSearchValue(currentSearch ?? "");
   }, [currentSearch]);
 
   // 处理搜索
