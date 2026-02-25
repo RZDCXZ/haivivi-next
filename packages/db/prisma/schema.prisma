@@ -389,7 +389,7 @@ model Voice {
   displayOrder                  Int         @default(0) @map("display_order") /// 排序
   externalModelId               String?     @unique @map("external_model_id") /// 外部模型 ID（业务唯一）
   name                          String /// 名称
-  originalVoice                 String?     @map("original_voice") @db.Text /// 原语音/试听资源
+  originalAudio                 String      @map("original_audio") @db.Text /// 原始音频资源
   parameter                     String?     @db.Text /// 扩展参数 JSON 字符串
   published                     Boolean     @default(false) /// 是否上架
   showcase                      String      @db.Text /// 演示文案

@@ -66,7 +66,7 @@ function SampleCell({ voice }: { voice: VoiceListItem }) {
       }
       renderWhenNoUrl
       title="试听"
-      url={voice.originalVoice}
+      url={voice.originalAudio}
     />
   );
 }
@@ -210,7 +210,7 @@ export const columns = [
     enableHiding: true,
     cell: ({ row }) => <AuthorCell voice={row.original} />,
   }),
-  columnHelper.accessor((row) => row.originalVoice, {
+  columnHelper.accessor((row) => row.originalAudio, {
     id: "sample",
     header: "原语音",
     meta: { width: 90 },

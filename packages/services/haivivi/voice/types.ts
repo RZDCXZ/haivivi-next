@@ -10,12 +10,18 @@ import type { Query } from "../../types";
 export type { Voice, TtsModel };
 export { VoiceStatus };
 
+/** 创建时必填的字段（非 nullable、无 @default） */
+type VoiceRequiredCreateFields = "name" | "showcase" | "originalAudio";
+
 /**
  * 创建声音入参
  *
- * 不含 id、createdAt、updatedAt。
+ * 仅 name、showcase 必填，其余字段（nullable 或有默认值）均可选。
  */
-export type CreateVoiceInput = Omit<Voice, "id" | "createdAt" | "updatedAt">;
+export type CreateVoiceInput = Pick<Voice, VoiceRequiredCreateFields> &
+  Partial<
+    Omit<Voice, "id" | "createdAt" | "updatedAt" | VoiceRequiredCreateFields>
+  >;
 
 /**
  * 更新声音入参

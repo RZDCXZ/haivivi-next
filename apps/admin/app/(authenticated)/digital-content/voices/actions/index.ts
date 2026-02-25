@@ -38,23 +38,7 @@ function toActionError(error: unknown, fallback: string) {
 export async function createVoiceAction(
   formData: FormData
 ): Promise<ActionResult> {
-  const rawData = {
-    name: formData.get("name"),
-    avatar: formData.get("avatar"),
-    voicer: formData.get("voicer"),
-    parameter: formData.get("parameter"),
-    showcase: formData.get("showcase"),
-    showcaseAudio: formData.get("showcaseAudio"),
-    authorName: formData.get("authorName"),
-    authorAvatarUrl: formData.get("authorAvatarUrl"),
-    originalVoice: formData.get("originalVoice"),
-    externalModelId: formData.get("externalModelId"),
-    characterId: formData.get("characterId"),
-    ttsModelId: formData.get("ttsModelId"),
-    published: formData.get("published"),
-  };
-
-  const result = createVoiceSchema.safeParse(rawData);
+  const result = createVoiceSchema.safeParse(Object.fromEntries(formData));
   if (!result.success) {
     return { success: false, error: result.error.issues[0].message };
   }
@@ -72,24 +56,10 @@ export async function updateVoiceAction(
   id: string,
   formData: FormData
 ): Promise<ActionResult> {
-  const rawData = {
+  const result = updateVoiceSchema.safeParse({
     id,
-    name: formData.get("name"),
-    avatar: formData.get("avatar"),
-    voicer: formData.get("voicer"),
-    parameter: formData.get("parameter"),
-    showcase: formData.get("showcase"),
-    showcaseAudio: formData.get("showcaseAudio"),
-    authorName: formData.get("authorName"),
-    authorAvatarUrl: formData.get("authorAvatarUrl"),
-    originalVoice: formData.get("originalVoice"),
-    externalModelId: formData.get("externalModelId"),
-    characterId: formData.get("characterId"),
-    ttsModelId: formData.get("ttsModelId"),
-    published: formData.get("published"),
-  };
-
-  const result = updateVoiceSchema.safeParse(rawData);
+    ...Object.fromEntries(formData),
+  });
   if (!result.success) {
     return { success: false, error: result.error.issues[0].message };
   }
