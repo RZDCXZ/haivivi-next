@@ -2,6 +2,7 @@
 
 import { ymd } from "@repo/lib/lang";
 import {
+  DataTableExportButton,
   DataTableExporter,
   DataTableRefreshButton,
   DataTableResetButton,
@@ -10,10 +11,9 @@ import {
   useDataTableExport,
 } from "@repo/next-table";
 import type { Lead } from "@repo/services/haivivi";
-import { Button, SearchInput, useUpdateEffect } from "@repo/ui";
+import { SearchInput, useUpdateEffect } from "@repo/ui";
 import type { Table } from "@tanstack/react-table";
 import dayjs from "dayjs";
-import { FileOutputIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { DateRangeTableFilter } from "@/components/data-table-filter";
@@ -112,18 +112,7 @@ export function DataTableToolbar({ table }: DataTableToolbarProps) {
         <DataTableViewOptions table={table} />
 
         {/* 导出按钮 */}
-        <Button
-          className="h-8 w-8"
-          onClick={() => exporter.onOpenChange(true)}
-          size="icon"
-          title="导出"
-          variant="ghost"
-        >
-          <FileOutputIcon
-            className="size-4 text-foreground/80 hover:text-foreground"
-            strokeWidth={1.5}
-          />
-        </Button>
+        <DataTableExportButton onClick={() => exporter.onOpenChange(true)} />
 
         {/* 导出对话框 */}
         <DataTableExporter
