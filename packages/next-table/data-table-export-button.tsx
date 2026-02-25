@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@repo/ui";
 import { Button } from "@repo/ui/components/shadcn/button";
 import {
   Tooltip,
@@ -16,7 +17,7 @@ type DataTableExportButtonProps = {
 
 /** 通用数据表格导出按钮 */
 export function DataTableExportButton({
-  className = "h-8 w-8",
+  className,
   label = "导出",
   onClick,
 }: DataTableExportButtonProps) {
@@ -25,7 +26,7 @@ export function DataTableExportButton({
       <TooltipTrigger asChild>
         <Button
           aria-label={label}
-          className={className}
+          className={cn("size-7", className)}
           onClick={onClick}
           size="icon"
           variant="ghost"
