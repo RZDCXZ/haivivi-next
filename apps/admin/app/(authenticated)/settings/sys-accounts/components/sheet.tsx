@@ -1,7 +1,11 @@
 "use client";
 
 import { Form, FormControl } from "@36node/next-form";
-import { setTableFilters, tableFilterToForm } from "@repo/next-table";
+import {
+  formToTableFilter,
+  setTableFilters,
+  tableFilterToForm,
+} from "@repo/next-table";
 import type { User } from "@repo/services/auth";
 import {
   Button,
@@ -45,7 +49,7 @@ export function MoreFilterSheet({
   );
 
   const handleFilterSubmit = (data: Record<string, unknown>) => {
-    const formObj = formToFilter(data);
+    const formObj = formToTableFilter(table, data);
     setTableFilters(table, formObj);
 
     const q = (data.q as string) || undefined;
@@ -97,13 +101,4 @@ export function MoreFilterSheet({
       </SheetContent>
     </Sheet>
   );
-}
-
-function formToFilter(data: Record<string, unknown>) {
-  const result: Record<string, unknown> = {};
-  const { q: _q, ...rest } = data;
-  for (const [key, value] of Object.entries(rest)) {
-    result[key] = value === "" ? undefined : value;
-  }
-  return result;
 }
