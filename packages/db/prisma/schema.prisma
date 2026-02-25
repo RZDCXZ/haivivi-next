@@ -395,12 +395,10 @@ model Voice {
   showcase                      String      @db.Text /// 演示文案
   showcaseAudio                 String?     @map("showcase_audio") /// 演示音频 URL
   showcaseAudioDurationMilliSec Int?        @map("showcase_audio_duration_milli_sec") /// 演示音频时长（毫秒）
-  showcaseAudioWaveSamples      Json?       @map("showcase_audio_wave_samples") /// 演示音频波形采样
   status                        VoiceStatus @default(PENDING) /// 状态
   statusMessage                 String?     @map("status_message") @db.Text /// 状态信息
   ttsModelId                    String?     @map("tts_model_id") /// 关联 TTS 模型 ID
   voicer                        String? /// 配音/说话人名称
-  voicePrompts                  Json?       @map("voice_prompts") /// 声音提示词
   createdAt                     DateTime    @default(now()) @map("created_at") /// 创建时间
   updatedAt                     DateTime    @updatedAt @map("updated_at") /// 更新时间
 
