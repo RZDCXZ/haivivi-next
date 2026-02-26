@@ -41,7 +41,7 @@
     "@larksuiteoapi/node-sdk": "^1.59.0",
     "@playwright/test": "^1.58.2",
     "@repo/typescript-config": "workspace:*",
-    "@turbo/gen": "^2.6.3",
+    "@turbo/gen": "^2.8.11",
     "@types/node": "^24.10.1",
     "dotenv": "^16.6.1",
     "husky": "^9.1.7",
