@@ -57,7 +57,7 @@
   },
   "packageManager": "pnpm@10.28.1",
   "dependencies": {
-    "@clack/prompts": "^0.11.0",
+    "@clack/prompts": "^1.0.1",
     "commander": "^14.0.3"
   },
   "pnpm": {
