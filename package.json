@@ -49,7 +49,7 @@
     "tsx": "^4.21.0",
     "turbo": "^2.7.2",
     "typescript": "^5.9.3",
-    "ultracite": "6.3.9",
+    "ultracite": "7.2.3",
     "vitest": "^4.0.15"
   },
   "engines": {
