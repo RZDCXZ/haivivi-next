@@ -160,7 +160,7 @@ jobs:
 
       - name: Docker meta for admin
         id: meta-admin
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.HARBOR_DOMAIN }}/${{ env.HARBOR_PROJECT }}/admin
           tags: |
@@ -171,7 +171,7 @@ jobs:
 
       - name: Docker meta for www
         id: meta-www
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.HARBOR_DOMAIN }}/${{ env.HARBOR_PROJECT }}/www
           tags: |
@@ -182,7 +182,7 @@ jobs:
 
       - name: Docker meta for db
         id: meta-db
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.HARBOR_DOMAIN }}/${{ env.HARBOR_PROJECT }}/db
           tags: |
